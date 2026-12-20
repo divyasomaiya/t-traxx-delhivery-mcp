@@ -65,11 +65,28 @@ export class TokenManager {
   private async mintToken(requestId: string): Promise<string> {
     let lastErrorMessage = "unknown error";
 
+    const tokenHost = (() => {
+      try {
+        return new URL(this.tokenUrl).host;
+      } catch {
+        return "invalid-url";
+      }
+    })();
+
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
 
       try {
+        console.log(
+          JSON.stringify({
+            event: "token_mint_start",
+            request_id: requestId,
+            attempt: attempt + 1,
+            token_host: tokenHost,
+          })
+        );
+
         const body = new URLSearchParams({
           grant_type: "client_credentials",
           client_id: this.clientId,
@@ -85,6 +102,15 @@ export class TokenManager {
           body: body.toString(),
           signal: controller.signal,
         });
+
+        console.log(
+          JSON.stringify({
+            event: "token_mint_http_status",
+            request_id: requestId,
+            attempt: attempt + 1,
+            status: response.status,
+          })
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
@@ -114,6 +140,18 @@ export class TokenManager {
         return accessToken;
       } catch (err) {
         lastErrorMessage = err instanceof Error ? err.message : "token mint failure";
+        console.log(
+          JSON.stringify({
+            event: "token_mint_failure",
+            request_id: requestId,
+            attempt: attempt + 1,
+            error_category: lastErrorMessage.startsWith("HTTP ")
+              ? lastErrorMessage
+              : err instanceof Error && err.name === "AbortError"
+                ? "timeout"
+                : "network_or_parse_error",
+          })
+        );
         if (attempt < MAX_RETRIES - 1) {
           const backoffMs = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
           await this.sleep(backoffMs);

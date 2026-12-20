@@ -23552,10 +23552,25 @@ var TokenManager = class {
   }
   async mintToken(requestId) {
     let lastErrorMessage = "unknown error";
+    const tokenHost = (() => {
+      try {
+        return new URL(this.tokenUrl).host;
+      } catch {
+        return "invalid-url";
+      }
+    })();
     for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
       try {
+        console.log(
+          JSON.stringify({
+            event: "token_mint_start",
+            request_id: requestId,
+            attempt: attempt + 1,
+            token_host: tokenHost
+          })
+        );
         const body = new URLSearchParams({
           grant_type: "client_credentials",
           client_id: this.clientId,
@@ -23570,6 +23585,14 @@ var TokenManager = class {
           body: body.toString(),
           signal: controller.signal
         });
+        console.log(
+          JSON.stringify({
+            event: "token_mint_http_status",
+            request_id: requestId,
+            attempt: attempt + 1,
+            status: response.status
+          })
+        );
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
@@ -23587,6 +23610,14 @@ var TokenManager = class {
         return accessToken;
       } catch (err2) {
         lastErrorMessage = err2 instanceof Error ? err2.message : "token mint failure";
+        console.log(
+          JSON.stringify({
+            event: "token_mint_failure",
+            request_id: requestId,
+            attempt: attempt + 1,
+            error_category: lastErrorMessage.startsWith("HTTP ") ? lastErrorMessage : err2 instanceof Error && err2.name === "AbortError" ? "timeout" : "network_or_parse_error"
+          })
+        );
         if (attempt < MAX_RETRIES - 1) {
           const backoffMs = Math.pow(2, attempt) * 1e3 + Math.random() * 1e3;
           await this.sleep(backoffMs);
@@ -23731,17 +23762,37 @@ var UpstreamMcpClient = class {
     const timeoutId = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS);
     try {
       const headers = await this.buildHeaders(requestId);
-      const response = await this.fetchImpl(this.config.mcpUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method,
-          params
-        }),
-        signal: controller.signal
-      });
+      console.log(
+        JSON.stringify({
+          event: "upstream_fetch_start",
+          request_id: requestId,
+          method
+        })
+      );
+      let response;
+      try {
+        response = await this.fetchImpl(this.config.mcpUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method,
+            params
+          }),
+          signal: controller.signal
+        });
+      } catch (fetchErr) {
+        console.log(
+          JSON.stringify({
+            event: "upstream_fetch_failure",
+            request_id: requestId,
+            method,
+            error_category: fetchErr instanceof Error && fetchErr.name === "AbortError" ? "timeout" : "network_error"
+          })
+        );
+        throw fetchErr;
+      }
       console.log(
         JSON.stringify({
           event: "upstream_rpc_response",
@@ -23858,7 +23909,20 @@ function createDelhiveryMcpServer(env, requestId, fetchImpl) {
   );
   const client = getUpstreamClient(env, fetchImpl);
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const allTools = await client.listTools(requestId);
+    let allTools;
+    try {
+      allTools = await client.listTools(requestId);
+    } catch (err2) {
+      const msg = err2 instanceof Error ? err2.message : "unknown";
+      console.log(
+        JSON.stringify({
+          event: "tools_list_handler_failure",
+          request_id: requestId,
+          error_category: msg.includes("mint upstream access token") ? "token_mint_failed" : msg.includes("Upstream MCP gateway returned HTTP") ? "upstream_http_error" : msg.includes("JSON-RPC error") ? "upstream_jsonrpc_error" : "upstream_list_failed"
+        })
+      );
+      throw err2;
+    }
     const allowedTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
     console.log(
       JSON.stringify({
@@ -23937,12 +24001,21 @@ async function handleMcpRequest(request, env, fetchImpl) {
     });
     await server.connect(transport);
     const response = await transport.handleRequest(request);
+    let errorCode;
+    try {
+      const respBody = await response.clone().json();
+      if (respBody?.error && respBody.error.code !== void 0) {
+        errorCode = respBody.error.code;
+      }
+    } catch {
+    }
     console.log(
       JSON.stringify({
         event: "mcp_http_response",
         request_id: requestId,
         jsonrpc_method: jsonrpcMethod,
-        status: response.status
+        status: response.status,
+        error_code: errorCode
       })
     );
     return response;

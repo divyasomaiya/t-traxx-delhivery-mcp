@@ -56,7 +56,26 @@ export function createDelhiveryMcpServer(
   const client = getUpstreamClient(env, fetchImpl);
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const allTools = await client.listTools(requestId);
+    let allTools;
+    try {
+      allTools = await client.listTools(requestId);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "unknown";
+      console.log(
+        JSON.stringify({
+          event: "tools_list_handler_failure",
+          request_id: requestId,
+          error_category: msg.includes("mint upstream access token")
+            ? "token_mint_failed"
+            : msg.includes("Upstream MCP gateway returned HTTP")
+              ? "upstream_http_error"
+              : msg.includes("JSON-RPC error")
+                ? "upstream_jsonrpc_error"
+                : "upstream_list_failed",
+        })
+      );
+      throw err;
+    }
     const allowedTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
     console.log(
       JSON.stringify({
@@ -161,12 +180,22 @@ export async function handleMcpRequest(
     });
     await server.connect(transport);
     const response = await transport.handleRequest(request);
+    let errorCode: unknown;
+    try {
+      const respBody = (await response.clone().json()) as { error?: { code?: unknown } };
+      if (respBody?.error && respBody.error.code !== undefined) {
+        errorCode = respBody.error.code;
+      }
+    } catch {
+      // Non-JSON or empty response (e.g. 202)
+    }
     console.log(
       JSON.stringify({
         event: "mcp_http_response",
         request_id: requestId,
         jsonrpc_method: jsonrpcMethod,
         status: response.status,
+        error_code: errorCode,
       })
     );
     return response;

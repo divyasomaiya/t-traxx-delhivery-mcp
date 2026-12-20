@@ -96,17 +96,40 @@ export class UpstreamMcpClient {
 
     try {
       const headers = await this.buildHeaders(requestId);
-      const response = await this.fetchImpl(this.config.mcpUrl, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
+      console.log(
+        JSON.stringify({
+          event: "upstream_fetch_start",
+          request_id: requestId,
           method,
-          params,
-        }),
-        signal: controller.signal,
-      });
+        })
+      );
+      let response: Response;
+      try {
+        response = await this.fetchImpl(this.config.mcpUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method,
+            params,
+          }),
+          signal: controller.signal,
+        });
+      } catch (fetchErr) {
+        console.log(
+          JSON.stringify({
+            event: "upstream_fetch_failure",
+            request_id: requestId,
+            method,
+            error_category:
+              fetchErr instanceof Error && fetchErr.name === "AbortError"
+                ? "timeout"
+                : "network_error",
+          })
+        );
+        throw fetchErr;
+      }
 
       console.log(
         JSON.stringify({
