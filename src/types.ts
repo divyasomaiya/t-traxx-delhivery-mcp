@@ -1,0 +1,46 @@
+export interface Env {
+  D1_AUTH_URL: string;
+  D1_MCP_URL: string;
+  D1_USER_EMAIL?: string;
+  D1_CLIENT_ID?: string;
+  D1_CLIENT_SECRET?: string;
+  D1_REALM?: string;
+  D1_CLIENT_CMS?: string;
+  GATEWAY_API_KEY?: string;
+}
+
+export interface ValidatedConfig {
+  authUrl: string;
+  mcpUrl: string;
+  tokenUrl: string;
+  realm: string;
+  clientId: string;
+  clientSecret: string;
+  clientCms: string;
+  userEmail: string;
+  gatewayApiKey: string;
+}
+
+export interface JsonRpcRequest {
+  jsonrpc: "2.0";
+  id?: string | number | null;
+  method: string;
+  params?: Record<string, unknown>;
+}
+
+export interface JsonRpcResponse {
+  jsonrpc: "2.0";
+  id: string | number | null;
+  result?: unknown;
+  error?: {
+    code: number;
+    message: string;
+    data?: Record<string, unknown>;
+  };
+}
+
+export interface McpTool {
+  name: string;
+  description?: string;
+  inputSchema?: Record<string, unknown>;
+}
