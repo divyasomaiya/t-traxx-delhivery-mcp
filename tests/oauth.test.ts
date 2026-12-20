@@ -299,5 +299,16 @@ describe("OAuth 2.1 D1 atomic replay protection & fail-closed behavior", () => {
     for (const tool of blocked) {
       assert.equal(evaluateToolPolicy(tool).allowed, false, `Expected ${tool} to be blocked`);
     }
+
+    const verifiedReal = [
+      "get-wallet-details",
+      "list-client-mappings",
+      "lrn-shipment-search",
+      "get-shipment-details-by-awb",
+      "get-awb-transit-history",
+    ];
+    for (const tool of verifiedReal) {
+      assert.equal(evaluateToolPolicy(tool).allowed, true, `Expected ${tool} to be allowed`);
+    }
   });
 });

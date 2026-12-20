@@ -267,6 +267,14 @@ export async function handleRequest(
       case "tools/list": {
         const allTools = await client.listTools(requestId);
         const filteredTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
+        console.log(
+          JSON.stringify({
+            event: "mcp_tools_list",
+            request_id: requestId,
+            upstream_count: allTools.length,
+            allowed_count: filteredTools.length,
+          })
+        );
         return jsonResponse({
           jsonrpc: "2.0",
           id: rpcId,
@@ -283,6 +291,14 @@ export async function handleRequest(
             : {};
 
         const policy = evaluateToolPolicy(toolName);
+        console.log(
+          JSON.stringify({
+            event: "mcp_tools_call",
+            request_id: requestId,
+            tool: toolName,
+            allowed: policy.allowed,
+          })
+        );
         if (!policy.allowed) {
           return jsonResponse(
             rpcError(rpcId, -32003, policy.reason ?? "Tool blocked by read-only policy", requestId),

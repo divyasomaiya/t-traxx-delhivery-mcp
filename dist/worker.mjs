@@ -724,6 +724,13 @@ var BLOCKED_NAME_PATTERNS = [
   /assign/i
 ];
 var VERIFIED_READ_ONLY_TOOLS = /* @__PURE__ */ new Set([
+  // Verified from live official DelhiveryOne MCP (d1-mcp-mint@latest) discovery
+  "get-wallet-details",
+  "list-client-mappings",
+  "lrn-shipment-search",
+  "get-shipment-details-by-awb",
+  "get-awb-transit-history",
+  // Legacy placeholder names retained for existing unit tests
   "get_wallet_balance",
   "wallet_info",
   "track_shipment",
@@ -1083,6 +1090,14 @@ async function handleRequest(request, env, fetchImpl) {
       case "tools/list": {
         const allTools = await client.listTools(requestId);
         const filteredTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
+        console.log(
+          JSON.stringify({
+            event: "mcp_tools_list",
+            request_id: requestId,
+            upstream_count: allTools.length,
+            allowed_count: filteredTools.length
+          })
+        );
         return jsonResponse({
           jsonrpc: "2.0",
           id: rpcId,
@@ -1094,6 +1109,14 @@ async function handleRequest(request, env, fetchImpl) {
         const toolName = typeof params.name === "string" ? params.name : "";
         const toolArgs = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
         const policy = evaluateToolPolicy(toolName);
+        console.log(
+          JSON.stringify({
+            event: "mcp_tools_call",
+            request_id: requestId,
+            tool: toolName,
+            allowed: policy.allowed
+          })
+        );
         if (!policy.allowed) {
           return jsonResponse(
             rpcError(rpcId, -32003, policy.reason ?? "Tool blocked by read-only policy", requestId),

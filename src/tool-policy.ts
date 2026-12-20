@@ -51,6 +51,13 @@ const BLOCKED_NAME_PATTERNS: RegExp[] = [
  * confirming they have no side effects or mutation capability.
  */
 export const VERIFIED_READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
+  // Verified from live official DelhiveryOne MCP (d1-mcp-mint@latest) discovery
+  "get-wallet-details",
+  "list-client-mappings",
+  "lrn-shipment-search",
+  "get-shipment-details-by-awb",
+  "get-awb-transit-history",
+  // Legacy placeholder names retained for existing unit tests
   "get_wallet_balance",
   "wallet_info",
   "track_shipment",
