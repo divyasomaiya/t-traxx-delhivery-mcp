@@ -4,6 +4,7 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 var __commonJS = (cb, mod) => function __require() {
   try {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
@@ -39,10 +40,16 @@ var require_code = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
     var _CodeOrName = class {
+      static {
+        __name(this, "_CodeOrName");
+      }
     };
     exports._CodeOrName = _CodeOrName;
     exports.IDENTIFIER = /^[a-z$_][a-z$_0-9]*$/i;
     var Name = class extends _CodeOrName {
+      static {
+        __name(this, "Name");
+      }
       constructor(s) {
         super();
         if (!exports.IDENTIFIER.test(s))
@@ -61,6 +68,9 @@ var require_code = __commonJS({
     };
     exports.Name = Name;
     var _Code = class extends _CodeOrName {
+      static {
+        __name(this, "_Code");
+      }
       constructor(code) {
         super();
         this._items = typeof code === "string" ? [code] : code;
@@ -98,6 +108,7 @@ var require_code = __commonJS({
       }
       return new _Code(code);
     }
+    __name(_, "_");
     exports._ = _;
     var plus = new _Code("+");
     function str(strs, ...args) {
@@ -111,6 +122,7 @@ var require_code = __commonJS({
       optimize(expr);
       return new _Code(expr);
     }
+    __name(str, "str");
     exports.str = str;
     function addCodeArg(code, arg) {
       if (arg instanceof _Code)
@@ -120,6 +132,7 @@ var require_code = __commonJS({
       else
         code.push(interpolate(arg));
     }
+    __name(addCodeArg, "addCodeArg");
     exports.addCodeArg = addCodeArg;
     function optimize(expr) {
       let i = 1;
@@ -135,6 +148,7 @@ var require_code = __commonJS({
         i++;
       }
     }
+    __name(optimize, "optimize");
     function mergeExprItems(a, b) {
       if (b === '""')
         return a;
@@ -153,24 +167,30 @@ var require_code = __commonJS({
         return `"${a}${b.slice(1)}`;
       return;
     }
+    __name(mergeExprItems, "mergeExprItems");
     function strConcat(c1, c2) {
       return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str`${c1}${c2}`;
     }
+    __name(strConcat, "strConcat");
     exports.strConcat = strConcat;
     function interpolate(x) {
       return typeof x == "number" || typeof x == "boolean" || x === null ? x : safeStringify(Array.isArray(x) ? x.join(",") : x);
     }
+    __name(interpolate, "interpolate");
     function stringify(x) {
       return new _Code(safeStringify(x));
     }
+    __name(stringify, "stringify");
     exports.stringify = stringify;
     function safeStringify(x) {
       return JSON.stringify(x).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
     }
+    __name(safeStringify, "safeStringify");
     exports.safeStringify = safeStringify;
     function getProperty(key) {
       return typeof key == "string" && exports.IDENTIFIER.test(key) ? new _Code(`.${key}`) : _`[${key}]`;
     }
+    __name(getProperty, "getProperty");
     exports.getProperty = getProperty;
     function getEsmExportName(key) {
       if (typeof key == "string" && exports.IDENTIFIER.test(key)) {
@@ -178,10 +198,12 @@ var require_code = __commonJS({
       }
       throw new Error(`CodeGen: invalid export name: ${key}, use explicit $id name mapping`);
     }
+    __name(getEsmExportName, "getEsmExportName");
     exports.getEsmExportName = getEsmExportName;
     function regexpCode(rx) {
       return new _Code(rx.toString());
     }
+    __name(regexpCode, "regexpCode");
     exports.regexpCode = regexpCode;
   }
 });
@@ -194,6 +216,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
+      static {
+        __name(this, "ValueError");
+      }
       constructor(name) {
         super(`CodeGen: "code" for ${name} not defined`);
         this.value = name.value;
@@ -210,6 +235,9 @@ var require_scope = __commonJS({
       var: new code_1.Name("var")
     };
     var Scope = class {
+      static {
+        __name(this, "Scope");
+      }
       constructor({ prefixes, parent } = {}) {
         this._names = {};
         this._prefixes = prefixes;
@@ -235,6 +263,9 @@ var require_scope = __commonJS({
     };
     exports.Scope = Scope;
     var ValueScopeName = class extends code_1.Name {
+      static {
+        __name(this, "ValueScopeName");
+      }
       constructor(prefix, nameStr) {
         super(nameStr);
         this.prefix = prefix;
@@ -247,6 +278,9 @@ var require_scope = __commonJS({
     exports.ValueScopeName = ValueScopeName;
     var line = (0, code_1._)`\n`;
     var ValueScope = class extends Scope {
+      static {
+        __name(this, "ValueScope");
+      }
       constructor(opts) {
         super(opts);
         this._values = {};
@@ -340,43 +374,43 @@ var require_codegen = __commonJS({
     var code_1 = require_code();
     var scope_1 = require_scope();
     var code_2 = require_code();
-    Object.defineProperty(exports, "_", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "_", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2._;
-    } });
-    Object.defineProperty(exports, "str", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "str", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.str;
-    } });
-    Object.defineProperty(exports, "strConcat", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "strConcat", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.strConcat;
-    } });
-    Object.defineProperty(exports, "nil", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "nil", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.nil;
-    } });
-    Object.defineProperty(exports, "getProperty", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "getProperty", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.getProperty;
-    } });
-    Object.defineProperty(exports, "stringify", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "stringify", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.stringify;
-    } });
-    Object.defineProperty(exports, "regexpCode", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "regexpCode", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.regexpCode;
-    } });
-    Object.defineProperty(exports, "Name", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "Name", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return code_2.Name;
-    } });
+    }, "get") });
     var scope_2 = require_scope();
-    Object.defineProperty(exports, "Scope", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "Scope", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return scope_2.Scope;
-    } });
-    Object.defineProperty(exports, "ValueScope", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "ValueScope", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return scope_2.ValueScope;
-    } });
-    Object.defineProperty(exports, "ValueScopeName", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "ValueScopeName", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return scope_2.ValueScopeName;
-    } });
-    Object.defineProperty(exports, "varKinds", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "varKinds", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return scope_2.varKinds;
-    } });
+    }, "get") });
     exports.operators = {
       GT: new code_1._Code(">"),
       GTE: new code_1._Code(">="),
@@ -390,6 +424,9 @@ var require_codegen = __commonJS({
       ADD: new code_1._Code("+")
     };
     var Node = class {
+      static {
+        __name(this, "Node");
+      }
       optimizeNodes() {
         return this;
       }
@@ -398,6 +435,9 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node {
+      static {
+        __name(this, "Def");
+      }
       constructor(varKind, name, rhs) {
         super();
         this.varKind = varKind;
@@ -421,6 +461,9 @@ var require_codegen = __commonJS({
       }
     };
     var Assign = class extends Node {
+      static {
+        __name(this, "Assign");
+      }
       constructor(lhs, rhs, sideEffects) {
         super();
         this.lhs = lhs;
@@ -442,6 +485,9 @@ var require_codegen = __commonJS({
       }
     };
     var AssignOp = class extends Assign {
+      static {
+        __name(this, "AssignOp");
+      }
       constructor(lhs, op, rhs, sideEffects) {
         super(lhs, rhs, sideEffects);
         this.op = op;
@@ -451,6 +497,9 @@ var require_codegen = __commonJS({
       }
     };
     var Label = class extends Node {
+      static {
+        __name(this, "Label");
+      }
       constructor(label) {
         super();
         this.label = label;
@@ -461,6 +510,9 @@ var require_codegen = __commonJS({
       }
     };
     var Break = class extends Node {
+      static {
+        __name(this, "Break");
+      }
       constructor(label) {
         super();
         this.label = label;
@@ -472,6 +524,9 @@ var require_codegen = __commonJS({
       }
     };
     var Throw = class extends Node {
+      static {
+        __name(this, "Throw");
+      }
       constructor(error2) {
         super();
         this.error = error2;
@@ -484,6 +539,9 @@ var require_codegen = __commonJS({
       }
     };
     var AnyCode = class extends Node {
+      static {
+        __name(this, "AnyCode");
+      }
       constructor(code) {
         super();
         this.code = code;
@@ -503,6 +561,9 @@ var require_codegen = __commonJS({
       }
     };
     var ParentNode = class extends Node {
+      static {
+        __name(this, "ParentNode");
+      }
       constructor(nodes = []) {
         super();
         this.nodes = nodes;
@@ -541,16 +602,28 @@ var require_codegen = __commonJS({
       }
     };
     var BlockNode = class extends ParentNode {
+      static {
+        __name(this, "BlockNode");
+      }
       render(opts) {
         return "{" + opts._n + super.render(opts) + "}" + opts._n;
       }
     };
     var Root = class extends ParentNode {
+      static {
+        __name(this, "Root");
+      }
     };
     var Else = class extends BlockNode {
+      static {
+        __name(this, "Else");
+      }
     };
     Else.kind = "else";
     var If = class _If extends BlockNode {
+      static {
+        __name(this, "If");
+      }
       constructor(condition, nodes) {
         super(nodes);
         this.condition = condition;
@@ -600,9 +673,15 @@ var require_codegen = __commonJS({
     };
     If.kind = "if";
     var For = class extends BlockNode {
+      static {
+        __name(this, "For");
+      }
     };
     For.kind = "for";
     var ForLoop = class extends For {
+      static {
+        __name(this, "ForLoop");
+      }
       constructor(iteration) {
         super();
         this.iteration = iteration;
@@ -621,6 +700,9 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
+      static {
+        __name(this, "ForRange");
+      }
       constructor(varKind, name, from, to) {
         super();
         this.varKind = varKind;
@@ -639,6 +721,9 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
+      static {
+        __name(this, "ForIter");
+      }
       constructor(loop, varKind, name, iterable) {
         super();
         this.loop = loop;
@@ -660,6 +745,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
+      static {
+        __name(this, "Func");
+      }
       constructor(name, args, async) {
         super();
         this.name = name;
@@ -673,12 +761,18 @@ var require_codegen = __commonJS({
     };
     Func.kind = "func";
     var Return = class extends ParentNode {
+      static {
+        __name(this, "Return");
+      }
       render(opts) {
         return "return " + super.render(opts);
       }
     };
     Return.kind = "return";
     var Try = class extends BlockNode {
+      static {
+        __name(this, "Try");
+      }
       render(opts) {
         let code = "try" + super.render(opts);
         if (this.catch)
@@ -711,6 +805,9 @@ var require_codegen = __commonJS({
       }
     };
     var Catch = class extends BlockNode {
+      static {
+        __name(this, "Catch");
+      }
       constructor(error2) {
         super();
         this.error = error2;
@@ -721,12 +818,18 @@ var require_codegen = __commonJS({
     };
     Catch.kind = "catch";
     var Finally = class extends BlockNode {
+      static {
+        __name(this, "Finally");
+      }
       render(opts) {
         return "finally" + super.render(opts);
       }
     };
     Finally.kind = "finally";
     var CodeGen = class {
+      static {
+        __name(this, "CodeGen");
+      }
       constructor(extScope, opts = {}) {
         this._values = {};
         this._blockStarts = [];
@@ -996,9 +1099,11 @@ var require_codegen = __commonJS({
         names[n] = (names[n] || 0) + (from[n] || 0);
       return names;
     }
+    __name(addNames, "addNames");
     function addExprNames(names, from) {
       return from instanceof code_1._CodeOrName ? addNames(names, from.names) : names;
     }
+    __name(addExprNames, "addExprNames");
     function optimizeExpr(expr, names, constants) {
       if (expr instanceof code_1.Name)
         return replaceName(expr);
@@ -1020,34 +1125,43 @@ var require_codegen = __commonJS({
         delete names[n.str];
         return c;
       }
+      __name(replaceName, "replaceName");
       function canOptimize(e) {
         return e instanceof code_1._Code && e._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants[c.str] !== void 0);
       }
+      __name(canOptimize, "canOptimize");
     }
+    __name(optimizeExpr, "optimizeExpr");
     function subtractNames(names, from) {
       for (const n in from)
         names[n] = (names[n] || 0) - (from[n] || 0);
     }
+    __name(subtractNames, "subtractNames");
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
     }
+    __name(not, "not");
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
     function and(...args) {
       return args.reduce(andCode);
     }
+    __name(and, "and");
     exports.and = and;
     var orCode = mappend(exports.operators.OR);
     function or(...args) {
       return args.reduce(orCode);
     }
+    __name(or, "or");
     exports.or = or;
     function mappend(op) {
       return (x, y) => x === code_1.nil ? y : y === code_1.nil ? x : (0, code_1._)`${par(x)} ${op} ${par(y)}`;
     }
+    __name(mappend, "mappend");
     function par(x) {
       return x instanceof code_1.Name ? x : (0, code_1._)`(${x})`;
     }
+    __name(par, "par");
   }
 });
 
@@ -1065,6 +1179,7 @@ var require_util = __commonJS({
         hash[item] = true;
       return hash;
     }
+    __name(toHash, "toHash");
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema) {
       if (typeof schema == "boolean")
@@ -1074,6 +1189,7 @@ var require_util = __commonJS({
       checkUnknownRules(it, schema);
       return !schemaHasRules(schema, it.self.RULES.all);
     }
+    __name(alwaysValidSchema, "alwaysValidSchema");
     exports.alwaysValidSchema = alwaysValidSchema;
     function checkUnknownRules(it, schema = it.schema) {
       const { opts, self } = it;
@@ -1087,6 +1203,7 @@ var require_util = __commonJS({
           checkStrictMode(it, `unknown keyword: "${key}"`);
       }
     }
+    __name(checkUnknownRules, "checkUnknownRules");
     exports.checkUnknownRules = checkUnknownRules;
     function schemaHasRules(schema, rules) {
       if (typeof schema == "boolean")
@@ -1096,6 +1213,7 @@ var require_util = __commonJS({
           return true;
       return false;
     }
+    __name(schemaHasRules, "schemaHasRules");
     exports.schemaHasRules = schemaHasRules;
     function schemaHasRulesButRef(schema, RULES) {
       if (typeof schema == "boolean")
@@ -1105,6 +1223,7 @@ var require_util = __commonJS({
           return true;
       return false;
     }
+    __name(schemaHasRulesButRef, "schemaHasRulesButRef");
     exports.schemaHasRulesButRef = schemaHasRulesButRef;
     function schemaRefOrVal({ topSchemaRef, schemaPath }, schema, keyword, $data) {
       if (!$data) {
@@ -1115,24 +1234,29 @@ var require_util = __commonJS({
       }
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword)}`;
     }
+    __name(schemaRefOrVal, "schemaRefOrVal");
     exports.schemaRefOrVal = schemaRefOrVal;
     function unescapeFragment(str) {
       return unescapeJsonPointer(decodeURIComponent(str));
     }
+    __name(unescapeFragment, "unescapeFragment");
     exports.unescapeFragment = unescapeFragment;
     function escapeFragment(str) {
       return encodeURIComponent(escapeJsonPointer(str));
     }
+    __name(escapeFragment, "escapeFragment");
     exports.escapeFragment = escapeFragment;
     function escapeJsonPointer(str) {
       if (typeof str == "number")
         return `${str}`;
       return str.replace(/~/g, "~0").replace(/\//g, "~1");
     }
+    __name(escapeJsonPointer, "escapeJsonPointer");
     exports.escapeJsonPointer = escapeJsonPointer;
     function unescapeJsonPointer(str) {
       return str.replace(/~1/g, "/").replace(/~0/g, "~");
     }
+    __name(unescapeJsonPointer, "unescapeJsonPointer");
     exports.unescapeJsonPointer = unescapeJsonPointer;
     function eachItem(xs, f) {
       if (Array.isArray(xs)) {
@@ -1142,6 +1266,7 @@ var require_util = __commonJS({
         f(xs);
       }
     }
+    __name(eachItem, "eachItem");
     exports.eachItem = eachItem;
     function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues2, resultToName }) {
       return (gen, from, to, toName) => {
@@ -1149,27 +1274,28 @@ var require_util = __commonJS({
         return toName === codegen_1.Name && !(res instanceof codegen_1.Name) ? resultToName(gen, res) : res;
       };
     }
+    __name(makeMergeEvaluated, "makeMergeEvaluated");
     exports.mergeEvaluated = {
       props: makeMergeEvaluated({
-        mergeNames: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => {
+        mergeNames: /* @__PURE__ */ __name((gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => {
           gen.if((0, codegen_1._)`${from} === true`, () => gen.assign(to, true), () => gen.assign(to, (0, codegen_1._)`${to} || {}`).code((0, codegen_1._)`Object.assign(${to}, ${from})`));
-        }),
-        mergeToName: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => {
+        }), "mergeNames"),
+        mergeToName: /* @__PURE__ */ __name((gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => {
           if (from === true) {
             gen.assign(to, true);
           } else {
             gen.assign(to, (0, codegen_1._)`${to} || {}`);
             setEvaluated(gen, to, from);
           }
-        }),
-        mergeValues: (from, to) => from === true ? true : { ...from, ...to },
+        }), "mergeToName"),
+        mergeValues: /* @__PURE__ */ __name((from, to) => from === true ? true : { ...from, ...to }, "mergeValues"),
         resultToName: evaluatedPropsToName
       }),
       items: makeMergeEvaluated({
-        mergeNames: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => gen.assign(to, (0, codegen_1._)`${from} === true ? true : ${to} > ${from} ? ${to} : ${from}`)),
-        mergeToName: (gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => gen.assign(to, from === true ? true : (0, codegen_1._)`${to} > ${from} ? ${to} : ${from}`)),
-        mergeValues: (from, to) => from === true ? true : Math.max(from, to),
-        resultToName: (gen, items) => gen.var("items", items)
+        mergeNames: /* @__PURE__ */ __name((gen, from, to) => gen.if((0, codegen_1._)`${to} !== true && ${from} !== undefined`, () => gen.assign(to, (0, codegen_1._)`${from} === true ? true : ${to} > ${from} ? ${to} : ${from}`)), "mergeNames"),
+        mergeToName: /* @__PURE__ */ __name((gen, from, to) => gen.if((0, codegen_1._)`${to} !== true`, () => gen.assign(to, from === true ? true : (0, codegen_1._)`${to} > ${from} ? ${to} : ${from}`)), "mergeToName"),
+        mergeValues: /* @__PURE__ */ __name((from, to) => from === true ? true : Math.max(from, to), "mergeValues"),
+        resultToName: /* @__PURE__ */ __name((gen, items) => gen.var("items", items), "resultToName")
       })
     };
     function evaluatedPropsToName(gen, ps) {
@@ -1180,10 +1306,12 @@ var require_util = __commonJS({
         setEvaluated(gen, props, ps);
       return props;
     }
+    __name(evaluatedPropsToName, "evaluatedPropsToName");
     exports.evaluatedPropsToName = evaluatedPropsToName;
     function setEvaluated(gen, props, ps) {
       Object.keys(ps).forEach((p) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p)}`, true));
     }
+    __name(setEvaluated, "setEvaluated");
     exports.setEvaluated = setEvaluated;
     var snippets = {};
     function useFunc(gen, f) {
@@ -1192,6 +1320,7 @@ var require_util = __commonJS({
         code: snippets[f.code] || (snippets[f.code] = new code_1._Code(f.code))
       });
     }
+    __name(useFunc, "useFunc");
     exports.useFunc = useFunc;
     var Type;
     (function(Type2) {
@@ -1205,6 +1334,7 @@ var require_util = __commonJS({
       }
       return jsPropertySyntax ? (0, codegen_1.getProperty)(dataProp).toString() : "/" + escapeJsonPointer(dataProp);
     }
+    __name(getErrorPath, "getErrorPath");
     exports.getErrorPath = getErrorPath;
     function checkStrictMode(it, msg, mode = it.opts.strictSchema) {
       if (!mode)
@@ -1214,6 +1344,7 @@ var require_util = __commonJS({
         throw new Error(msg);
       it.self.logger.warn(msg);
     }
+    __name(checkStrictMode, "checkStrictMode");
     exports.checkStrictMode = checkStrictMode;
   }
 });
@@ -1267,10 +1398,10 @@ var require_errors = __commonJS({
     var util_1 = require_util();
     var names_1 = require_names();
     exports.keywordError = {
-      message: ({ keyword }) => (0, codegen_1.str)`must pass "${keyword}" keyword validation`
+      message: /* @__PURE__ */ __name(({ keyword }) => (0, codegen_1.str)`must pass "${keyword}" keyword validation`, "message")
     };
     exports.keyword$DataError = {
-      message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)`
+      message: /* @__PURE__ */ __name(({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)`, "message")
     };
     function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
       const { it } = cxt;
@@ -1282,6 +1413,7 @@ var require_errors = __commonJS({
         returnErrors(it, (0, codegen_1._)`[${errObj}]`);
       }
     }
+    __name(reportError, "reportError");
     exports.reportError = reportError;
     function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
       const { it } = cxt;
@@ -1292,11 +1424,13 @@ var require_errors = __commonJS({
         returnErrors(it, names_1.default.vErrors);
       }
     }
+    __name(reportExtraError, "reportExtraError");
     exports.reportExtraError = reportExtraError;
     function resetErrorsCount(gen, errsCount) {
       gen.assign(names_1.default.errors, errsCount);
       gen.if((0, codegen_1._)`${names_1.default.vErrors} !== null`, () => gen.if(errsCount, () => gen.assign((0, codegen_1._)`${names_1.default.vErrors}.length`, errsCount), () => gen.assign(names_1.default.vErrors, null)));
     }
+    __name(resetErrorsCount, "resetErrorsCount");
     exports.resetErrorsCount = resetErrorsCount;
     function extendErrors({ gen, keyword, schemaValue, data, errsCount, it }) {
       if (errsCount === void 0)
@@ -1312,12 +1446,14 @@ var require_errors = __commonJS({
         }
       });
     }
+    __name(extendErrors, "extendErrors");
     exports.extendErrors = extendErrors;
     function addError(gen, errObj) {
       const err2 = gen.const("err", errObj);
       gen.if((0, codegen_1._)`${names_1.default.vErrors} === null`, () => gen.assign(names_1.default.vErrors, (0, codegen_1._)`[${err2}]`), (0, codegen_1._)`${names_1.default.vErrors}.push(${err2})`);
       gen.code((0, codegen_1._)`${names_1.default.errors}++`);
     }
+    __name(addError, "addError");
     function returnErrors(it, errs) {
       const { gen, validateName, schemaEnv } = it;
       if (schemaEnv.$async) {
@@ -1327,6 +1463,7 @@ var require_errors = __commonJS({
         gen.return(false);
       }
     }
+    __name(returnErrors, "returnErrors");
     var E = {
       keyword: new codegen_1.Name("keyword"),
       schemaPath: new codegen_1.Name("schemaPath"),
@@ -1343,6 +1480,7 @@ var require_errors = __commonJS({
         return (0, codegen_1._)`{}`;
       return errorObject(cxt, error2, errorPaths);
     }
+    __name(errorObjectCode, "errorObjectCode");
     function errorObject(cxt, error2, errorPaths = {}) {
       const { gen, it } = cxt;
       const keyValues = [
@@ -1352,10 +1490,12 @@ var require_errors = __commonJS({
       extraErrorProps(cxt, error2, keyValues);
       return gen.object(...keyValues);
     }
+    __name(errorObject, "errorObject");
     function errorInstancePath({ errorPath }, { instancePath }) {
       const instPath = instancePath ? (0, codegen_1.str)`${errorPath}${(0, util_1.getErrorPath)(instancePath, util_1.Type.Str)}` : errorPath;
       return [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, instPath)];
     }
+    __name(errorInstancePath, "errorInstancePath");
     function errorSchemaPath({ keyword, it: { errSchemaPath } }, { schemaPath, parentSchema }) {
       let schPath = parentSchema ? errSchemaPath : (0, codegen_1.str)`${errSchemaPath}/${keyword}`;
       if (schemaPath) {
@@ -1363,6 +1503,7 @@ var require_errors = __commonJS({
       }
       return [E.schemaPath, schPath];
     }
+    __name(errorSchemaPath, "errorSchemaPath");
     function extraErrorProps(cxt, { params, message }, keyValues) {
       const { keyword, data, schemaValue, it } = cxt;
       const { opts, propertyName, topSchemaRef, schemaPath } = it;
@@ -1376,6 +1517,7 @@ var require_errors = __commonJS({
       if (propertyName)
         keyValues.push([E.propertyName, propertyName]);
     }
+    __name(extraErrorProps, "extraErrorProps");
   }
 });
 
@@ -1402,6 +1544,7 @@ var require_boolSchema = __commonJS({
         gen.return(true);
       }
     }
+    __name(topBoolOrEmptySchema, "topBoolOrEmptySchema");
     exports.topBoolOrEmptySchema = topBoolOrEmptySchema;
     function boolOrEmptySchema(it, valid) {
       const { gen, schema } = it;
@@ -1412,6 +1555,7 @@ var require_boolSchema = __commonJS({
         gen.var(valid, true);
       }
     }
+    __name(boolOrEmptySchema, "boolOrEmptySchema");
     exports.boolOrEmptySchema = boolOrEmptySchema;
     function falseSchemaError(it, overrideAllErrors) {
       const { gen, data } = it;
@@ -1427,6 +1571,7 @@ var require_boolSchema = __commonJS({
       };
       (0, errors_1.reportError)(cxt, boolError, void 0, overrideAllErrors);
     }
+    __name(falseSchemaError, "falseSchemaError");
   }
 });
 
@@ -1441,6 +1586,7 @@ var require_rules = __commonJS({
     function isJSONType(x) {
       return typeof x == "string" && jsonTypes.has(x);
     }
+    __name(isJSONType, "isJSONType");
     exports.isJSONType = isJSONType;
     function getRules() {
       const groups = {
@@ -1457,6 +1603,7 @@ var require_rules = __commonJS({
         keywords: {}
       };
     }
+    __name(getRules, "getRules");
     exports.getRules = getRules;
   }
 });
@@ -1471,15 +1618,18 @@ var require_applicability = __commonJS({
       const group = self.RULES.types[type];
       return group && group !== true && shouldUseGroup(schema, group);
     }
+    __name(schemaHasRulesForType, "schemaHasRulesForType");
     exports.schemaHasRulesForType = schemaHasRulesForType;
     function shouldUseGroup(schema, group) {
       return group.rules.some((rule) => shouldUseRule(schema, rule));
     }
+    __name(shouldUseGroup, "shouldUseGroup");
     exports.shouldUseGroup = shouldUseGroup;
     function shouldUseRule(schema, rule) {
       var _a3;
       return schema[rule.keyword] !== void 0 || ((_a3 = rule.definition.implements) === null || _a3 === void 0 ? void 0 : _a3.some((kwd) => schema[kwd] !== void 0));
     }
+    __name(shouldUseRule, "shouldUseRule");
     exports.shouldUseRule = shouldUseRule;
   }
 });
@@ -1515,6 +1665,7 @@ var require_dataType = __commonJS({
       }
       return types;
     }
+    __name(getSchemaTypes, "getSchemaTypes");
     exports.getSchemaTypes = getSchemaTypes;
     function getJSONTypes(ts) {
       const types = Array.isArray(ts) ? ts : ts ? [ts] : [];
@@ -1522,6 +1673,7 @@ var require_dataType = __commonJS({
         return types;
       throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
     }
+    __name(getJSONTypes, "getJSONTypes");
     exports.getJSONTypes = getJSONTypes;
     function coerceAndCheckDataType(it, types) {
       const { gen, data, opts } = it;
@@ -1538,11 +1690,13 @@ var require_dataType = __commonJS({
       }
       return checkTypes;
     }
+    __name(coerceAndCheckDataType, "coerceAndCheckDataType");
     exports.coerceAndCheckDataType = coerceAndCheckDataType;
     var COERCIBLE = /* @__PURE__ */ new Set(["string", "number", "integer", "boolean", "null"]);
     function coerceToTypes(types, coerceTypes) {
       return coerceTypes ? types.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
     }
+    __name(coerceToTypes, "coerceToTypes");
     function coerceData(it, types, coerceTo) {
       const { gen, data, opts } = it;
       const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
@@ -1588,10 +1742,13 @@ var require_dataType = __commonJS({
               || ${dataType} === "boolean" || ${data} === null`).assign(coerced, (0, codegen_1._)`[${data}]`);
         }
       }
+      __name(coerceSpecificType, "coerceSpecificType");
     }
+    __name(coerceData, "coerceData");
     function assignParentData({ gen, parentData, parentDataProperty }, expr) {
       gen.if((0, codegen_1._)`${parentData} !== undefined`, () => gen.assign((0, codegen_1._)`${parentData}[${parentDataProperty}]`, expr));
     }
+    __name(assignParentData, "assignParentData");
     function checkDataType(dataType, data, strictNums, correct = DataType.Correct) {
       const EQ = correct === DataType.Correct ? codegen_1.operators.EQ : codegen_1.operators.NEQ;
       let cond;
@@ -1617,7 +1774,9 @@ var require_dataType = __commonJS({
       function numCond(_cond = codegen_1.nil) {
         return (0, codegen_1.and)((0, codegen_1._)`typeof ${data} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data})` : codegen_1.nil);
       }
+      __name(numCond, "numCond");
     }
+    __name(checkDataType, "checkDataType");
     exports.checkDataType = checkDataType;
     function checkDataTypes(dataTypes, data, strictNums, correct) {
       if (dataTypes.length === 1) {
@@ -1640,15 +1799,17 @@ var require_dataType = __commonJS({
         cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
       return cond;
     }
+    __name(checkDataTypes, "checkDataTypes");
     exports.checkDataTypes = checkDataTypes;
     var typeError = {
-      message: ({ schema }) => `must be ${schema}`,
-      params: ({ schema, schemaValue }) => typeof schema == "string" ? (0, codegen_1._)`{type: ${schema}}` : (0, codegen_1._)`{type: ${schemaValue}}`
+      message: /* @__PURE__ */ __name(({ schema }) => `must be ${schema}`, "message"),
+      params: /* @__PURE__ */ __name(({ schema, schemaValue }) => typeof schema == "string" ? (0, codegen_1._)`{type: ${schema}}` : (0, codegen_1._)`{type: ${schemaValue}}`, "params")
     };
     function reportTypeError(it) {
       const cxt = getTypeErrorContext(it);
       (0, errors_1.reportError)(cxt, typeError);
     }
+    __name(reportTypeError, "reportTypeError");
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
       const { gen, data, schema } = it;
@@ -1665,6 +1826,7 @@ var require_dataType = __commonJS({
         it
       };
     }
+    __name(getTypeErrorContext, "getTypeErrorContext");
   }
 });
 
@@ -1686,6 +1848,7 @@ var require_defaults = __commonJS({
         items.forEach((sch, i) => assignDefault(it, i, sch.default));
       }
     }
+    __name(assignDefaults, "assignDefaults");
     exports.assignDefaults = assignDefaults;
     function assignDefault(it, prop, defaultValue) {
       const { gen, compositeRule, data, opts } = it;
@@ -1702,6 +1865,7 @@ var require_defaults = __commonJS({
       }
       gen.if(condition, (0, codegen_1._)`${childData} = ${(0, codegen_1.stringify)(defaultValue)}`);
     }
+    __name(assignDefault, "assignDefault");
   }
 });
 
@@ -1722,15 +1886,18 @@ var require_code2 = __commonJS({
         cxt.error();
       });
     }
+    __name(checkReportMissingProp, "checkReportMissingProp");
     exports.checkReportMissingProp = checkReportMissingProp;
     function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
       return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
+    __name(checkMissingProp, "checkMissingProp");
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
       cxt.setParams({ missingProperty: missing }, true);
       cxt.error();
     }
+    __name(reportMissingProp, "reportMissingProp");
     exports.reportMissingProp = reportMissingProp;
     function hasPropFunc(gen) {
       return gen.scopeValue("func", {
@@ -1739,28 +1906,34 @@ var require_code2 = __commonJS({
         code: (0, codegen_1._)`Object.prototype.hasOwnProperty`
       });
     }
+    __name(hasPropFunc, "hasPropFunc");
     exports.hasPropFunc = hasPropFunc;
     function isOwnProperty(gen, data, property) {
       return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data}, ${property})`;
     }
+    __name(isOwnProperty, "isOwnProperty");
     exports.isOwnProperty = isOwnProperty;
     function propertyInData(gen, data, property, ownProperties) {
       const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} !== undefined`;
       return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data, property)}` : cond;
     }
+    __name(propertyInData, "propertyInData");
     exports.propertyInData = propertyInData;
     function noPropertyInData(gen, data, property, ownProperties) {
       const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} === undefined`;
       return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data, property))) : cond;
     }
+    __name(noPropertyInData, "noPropertyInData");
     exports.noPropertyInData = noPropertyInData;
     function allSchemaProperties(schemaMap) {
       return schemaMap ? Object.keys(schemaMap).filter((p) => p !== "__proto__") : [];
     }
+    __name(allSchemaProperties, "allSchemaProperties");
     exports.allSchemaProperties = allSchemaProperties;
     function schemaProperties(it, schemaMap) {
       return allSchemaProperties(schemaMap).filter((p) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p]));
     }
+    __name(schemaProperties, "schemaProperties");
     exports.schemaProperties = schemaProperties;
     function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
       const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
@@ -1775,6 +1948,7 @@ var require_code2 = __commonJS({
       const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
       return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args})` : (0, codegen_1._)`${func}(${args})`;
     }
+    __name(callValidateCode, "callValidateCode");
     exports.callValidateCode = callValidateCode;
     var newRegExp = (0, codegen_1._)`new RegExp`;
     function usePattern({ gen, it: { opts } }, pattern) {
@@ -1787,6 +1961,7 @@ var require_code2 = __commonJS({
         code: (0, codegen_1._)`${regExp.code === "new RegExp" ? newRegExp : (0, util_2.useFunc)(gen, regExp)}(${pattern}, ${u})`
       });
     }
+    __name(usePattern, "usePattern");
     exports.usePattern = usePattern;
     function validateArray(cxt) {
       const { gen, data, keyword, it } = cxt;
@@ -1810,7 +1985,9 @@ var require_code2 = __commonJS({
           gen.if((0, codegen_1.not)(valid), notValid);
         });
       }
+      __name(validateItems, "validateItems");
     }
+    __name(validateArray, "validateArray");
     exports.validateArray = validateArray;
     function validateUnion(cxt) {
       const { gen, schema, keyword, it } = cxt;
@@ -1834,6 +2011,7 @@ var require_code2 = __commonJS({
       }));
       cxt.result(valid, () => cxt.reset(), () => cxt.error(true));
     }
+    __name(validateUnion, "validateUnion");
     exports.validateUnion = validateUnion;
   }
 });
@@ -1864,6 +2042,7 @@ var require_keyword = __commonJS({
       }, valid);
       cxt.pass(valid, () => cxt.error(true));
     }
+    __name(macroKeywordCode, "macroKeywordCode");
     exports.macroKeywordCode = macroKeywordCode;
     function funcKeywordCode(cxt, def) {
       var _a3;
@@ -1887,32 +2066,39 @@ var require_keyword = __commonJS({
           reportErrs(() => addErrs(cxt, ruleErrs));
         }
       }
+      __name(validateKeyword, "validateKeyword");
       function validateAsync3() {
         const ruleErrs = gen.let("ruleErrs", null);
         gen.try(() => assignValid((0, codegen_1._)`await `), (e) => gen.assign(valid, false).if((0, codegen_1._)`${e} instanceof ${it.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e}.errors`), () => gen.throw(e)));
         return ruleErrs;
       }
+      __name(validateAsync3, "validateAsync");
       function validateSync() {
         const validateErrs = (0, codegen_1._)`${validateRef}.errors`;
         gen.assign(validateErrs, null);
         assignValid(codegen_1.nil);
         return validateErrs;
       }
+      __name(validateSync, "validateSync");
       function assignValid(_await = def.async ? (0, codegen_1._)`await ` : codegen_1.nil) {
         const passCxt = it.opts.passContext ? names_1.default.this : names_1.default.self;
         const passSchema = !("compile" in def && !$data || def.schema === false);
         gen.assign(valid, (0, codegen_1._)`${_await}${(0, code_1.callValidateCode)(cxt, validateRef, passCxt, passSchema)}`, def.modifying);
       }
+      __name(assignValid, "assignValid");
       function reportErrs(errors) {
         var _a4;
         gen.if((0, codegen_1.not)((_a4 = def.valid) !== null && _a4 !== void 0 ? _a4 : valid), errors);
       }
+      __name(reportErrs, "reportErrs");
     }
+    __name(funcKeywordCode, "funcKeywordCode");
     exports.funcKeywordCode = funcKeywordCode;
     function modifyData(cxt) {
       const { gen, data, it } = cxt;
       gen.if(it.parentData, () => gen.assign(data, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
     }
+    __name(modifyData, "modifyData");
     function addErrs(cxt, errs) {
       const { gen } = cxt;
       gen.if((0, codegen_1._)`Array.isArray(${errs})`, () => {
@@ -1920,18 +2106,22 @@ var require_keyword = __commonJS({
         (0, errors_1.extendErrors)(cxt);
       }, () => cxt.error());
     }
+    __name(addErrs, "addErrs");
     function checkAsyncKeyword({ schemaEnv }, def) {
       if (def.async && !schemaEnv.$async)
         throw new Error("async keyword in sync schema");
     }
+    __name(checkAsyncKeyword, "checkAsyncKeyword");
     function useKeyword(gen, keyword, result) {
       if (result === void 0)
         throw new Error(`keyword "${keyword}" failed to compile`);
       return gen.scopeValue("keyword", typeof result == "function" ? { ref: result } : { ref: result, code: (0, codegen_1.stringify)(result) });
     }
+    __name(useKeyword, "useKeyword");
     function validSchemaType(schema, schemaType, allowUndefined = false) {
       return !schemaType.length || schemaType.some((st) => st === "array" ? Array.isArray(schema) : st === "object" ? schema && typeof schema == "object" && !Array.isArray(schema) : typeof schema == st || allowUndefined && typeof schema == "undefined");
     }
+    __name(validSchemaType, "validSchemaType");
     exports.validSchemaType = validSchemaType;
     function validateKeywordUsage({ schema, opts, self, errSchemaPath }, def, keyword) {
       if (Array.isArray(def.keyword) ? !def.keyword.includes(keyword) : def.keyword !== keyword) {
@@ -1952,6 +2142,7 @@ var require_keyword = __commonJS({
         }
       }
     }
+    __name(validateKeywordUsage, "validateKeywordUsage");
     exports.validateKeywordUsage = validateKeywordUsage;
   }
 });
@@ -1993,6 +2184,7 @@ var require_subschema = __commonJS({
       }
       throw new Error('either "keyword" or "schema" must be passed');
     }
+    __name(getSubschema, "getSubschema");
     exports.getSubschema = getSubschema;
     function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
       if (data !== void 0 && dataProp !== void 0) {
@@ -2023,7 +2215,9 @@ var require_subschema = __commonJS({
         subschema.parentData = it.data;
         subschema.dataNames = [...it.dataNames, _nextData];
       }
+      __name(dataContextProps, "dataContextProps");
     }
+    __name(extendSubschemaData, "extendSubschemaData");
     exports.extendSubschemaData = extendSubschemaData;
     function extendSubschemaMode(subschema, { jtdDiscriminator, jtdMetadata, compositeRule, createErrors, allErrors }) {
       if (compositeRule !== void 0)
@@ -2035,6 +2229,7 @@ var require_subschema = __commonJS({
       subschema.jtdDiscriminator = jtdDiscriminator;
       subschema.jtdMetadata = jtdMetadata;
     }
+    __name(extendSubschemaMode, "extendSubschemaMode");
     exports.extendSubschemaMode = extendSubschemaMode;
   }
 });
@@ -2043,7 +2238,7 @@ var require_subschema = __commonJS({
 var require_fast_deep_equal = __commonJS({
   "node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
-    module.exports = function equal(a, b) {
+    module.exports = /* @__PURE__ */ __name(function equal(a, b) {
       if (a === b) return true;
       if (a && b && typeof a == "object" && typeof b == "object") {
         if (a.constructor !== b.constructor) return false;
@@ -2070,7 +2265,7 @@ var require_fast_deep_equal = __commonJS({
         return true;
       }
       return a !== a && b !== b;
-    };
+    }, "equal");
   }
 });
 
@@ -2156,9 +2351,11 @@ var require_json_schema_traverse = __commonJS({
         post(schema, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
+    __name(_traverse, "_traverse");
     function escapeJsonPtr(str) {
       return str.replace(/~/g, "~0").replace(/\//g, "~1");
     }
+    __name(escapeJsonPtr, "escapeJsonPtr");
   }
 });
 
@@ -2198,6 +2395,7 @@ var require_resolve = __commonJS({
         return false;
       return countKeys(schema) <= limit;
     }
+    __name(inlineRef, "inlineRef");
     exports.inlineRef = inlineRef;
     var REF_KEYWORDS = /* @__PURE__ */ new Set([
       "$ref",
@@ -2218,6 +2416,7 @@ var require_resolve = __commonJS({
       }
       return false;
     }
+    __name(hasRef, "hasRef");
     function countKeys(schema) {
       let count = 0;
       for (const key in schema) {
@@ -2234,27 +2433,32 @@ var require_resolve = __commonJS({
       }
       return count;
     }
+    __name(countKeys, "countKeys");
     function getFullPath(resolver, id = "", normalize) {
       if (normalize !== false)
         id = normalizeId(id);
       const p = resolver.parse(id);
       return _getFullPath(resolver, p);
     }
+    __name(getFullPath, "getFullPath");
     exports.getFullPath = getFullPath;
     function _getFullPath(resolver, p) {
       const serialized = resolver.serialize(p);
       return serialized.split("#")[0] + "#";
     }
+    __name(_getFullPath, "_getFullPath");
     exports._getFullPath = _getFullPath;
     var TRAILING_SLASH_HASH = /#\/?$/;
     function normalizeId(id) {
       return id ? id.replace(TRAILING_SLASH_HASH, "") : "";
     }
+    __name(normalizeId, "normalizeId");
     exports.normalizeId = normalizeId;
     function resolveUrl(resolver, baseId, id) {
       id = normalizeId(id);
       return resolver.resolve(baseId, id);
     }
+    __name(resolveUrl, "resolveUrl");
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
     function getSchemaRefs(schema, baseId) {
@@ -2297,6 +2501,7 @@ var require_resolve = __commonJS({
           }
           return ref;
         }
+        __name(addRef, "addRef");
         function addAnchor(anchor2) {
           if (typeof anchor2 == "string") {
             if (!ANCHOR.test(anchor2))
@@ -2304,16 +2509,20 @@ var require_resolve = __commonJS({
             addRef.call(this, `#${anchor2}`);
           }
         }
+        __name(addAnchor, "addAnchor");
       });
       return localRefs;
       function checkAmbiguosRef(sch1, sch2, ref) {
         if (sch2 !== void 0 && !equal(sch1, sch2))
           throw ambiguos(ref);
       }
+      __name(checkAmbiguosRef, "checkAmbiguosRef");
       function ambiguos(ref) {
         return new Error(`reference "${ref}" resolves to more than one schema`);
       }
+      __name(ambiguos, "ambiguos");
     }
+    __name(getSchemaRefs, "getSchemaRefs");
     exports.getSchemaRefs = getSchemaRefs;
   }
 });
@@ -2346,6 +2555,7 @@ var require_validate = __commonJS({
       }
       validateFunction(it, () => (0, boolSchema_1.topBoolOrEmptySchema)(it));
     }
+    __name(validateFunctionCode, "validateFunctionCode");
     exports.validateFunctionCode = validateFunctionCode;
     function validateFunction({ gen, validateName, schema, schemaEnv, opts }, body) {
       if (opts.code.es5) {
@@ -2358,9 +2568,11 @@ var require_validate = __commonJS({
         gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${destructureValCxt(opts)}`, schemaEnv.$async, () => gen.code(funcSourceUrl(schema, opts)).code(body));
       }
     }
+    __name(validateFunction, "validateFunction");
     function destructureValCxt(opts) {
       return (0, codegen_1._)`{${names_1.default.instancePath}="", ${names_1.default.parentData}, ${names_1.default.parentDataProperty}, ${names_1.default.rootData}=${names_1.default.data}${opts.dynamicRef ? (0, codegen_1._)`, ${names_1.default.dynamicAnchors}={}` : codegen_1.nil}}={}`;
     }
+    __name(destructureValCxt, "destructureValCxt");
     function destructureValCxtES5(gen, opts) {
       gen.if(names_1.default.valCxt, () => {
         gen.var(names_1.default.instancePath, (0, codegen_1._)`${names_1.default.valCxt}.${names_1.default.instancePath}`);
@@ -2378,6 +2590,7 @@ var require_validate = __commonJS({
           gen.var(names_1.default.dynamicAnchors, (0, codegen_1._)`{}`);
       });
     }
+    __name(destructureValCxtES5, "destructureValCxtES5");
     function topSchemaObjCode(it) {
       const { schema, opts, gen } = it;
       validateFunction(it, () => {
@@ -2393,16 +2606,19 @@ var require_validate = __commonJS({
       });
       return;
     }
+    __name(topSchemaObjCode, "topSchemaObjCode");
     function resetEvaluated(it) {
       const { gen, validateName } = it;
       it.evaluated = gen.const("evaluated", (0, codegen_1._)`${validateName}.evaluated`);
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicProps`, () => gen.assign((0, codegen_1._)`${it.evaluated}.props`, (0, codegen_1._)`undefined`));
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicItems`, () => gen.assign((0, codegen_1._)`${it.evaluated}.items`, (0, codegen_1._)`undefined`));
     }
+    __name(resetEvaluated, "resetEvaluated");
     function funcSourceUrl(schema, opts) {
       const schId = typeof schema == "object" && schema[opts.schemaId];
       return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${schId} */` : codegen_1.nil;
     }
+    __name(funcSourceUrl, "funcSourceUrl");
     function subschemaCode(it, valid) {
       if (isSchemaObj(it)) {
         checkKeywords(it);
@@ -2413,6 +2629,7 @@ var require_validate = __commonJS({
       }
       (0, boolSchema_1.boolOrEmptySchema)(it, valid);
     }
+    __name(subschemaCode, "subschemaCode");
     function schemaCxtHasRules({ schema, self }) {
       if (typeof schema == "boolean")
         return !schema;
@@ -2421,9 +2638,11 @@ var require_validate = __commonJS({
           return true;
       return false;
     }
+    __name(schemaCxtHasRules, "schemaCxtHasRules");
     function isSchemaObj(it) {
       return typeof it.schema != "boolean";
     }
+    __name(isSchemaObj, "isSchemaObj");
     function subSchemaObjCode(it, valid) {
       const { schema, gen, opts } = it;
       if (opts.$comment && schema.$comment)
@@ -2434,10 +2653,12 @@ var require_validate = __commonJS({
       typeAndKeywords(it, errsCount);
       gen.var(valid, (0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
     }
+    __name(subSchemaObjCode, "subSchemaObjCode");
     function checkKeywords(it) {
       (0, util_1.checkUnknownRules)(it);
       checkRefsAndKeywords(it);
     }
+    __name(checkKeywords, "checkKeywords");
     function typeAndKeywords(it, errsCount) {
       if (it.opts.jtd)
         return schemaKeywords(it, [], false, errsCount);
@@ -2445,27 +2666,32 @@ var require_validate = __commonJS({
       const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types);
       schemaKeywords(it, types, !checkedTypes, errsCount);
     }
+    __name(typeAndKeywords, "typeAndKeywords");
     function checkRefsAndKeywords(it) {
       const { schema, errSchemaPath, opts, self } = it;
       if (schema.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema, self.RULES)) {
         self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`);
       }
     }
+    __name(checkRefsAndKeywords, "checkRefsAndKeywords");
     function checkNoDefault(it) {
       const { schema, opts } = it;
       if (schema.default !== void 0 && opts.useDefaults && opts.strictSchema) {
         (0, util_1.checkStrictMode)(it, "default is ignored in the schema root");
       }
     }
+    __name(checkNoDefault, "checkNoDefault");
     function updateContext(it) {
       const schId = it.schema[it.opts.schemaId];
       if (schId)
         it.baseId = (0, resolve_1.resolveUrl)(it.opts.uriResolver, it.baseId, schId);
     }
+    __name(updateContext, "updateContext");
     function checkAsyncSchema(it) {
       if (it.schema.$async && !it.schemaEnv.$async)
         throw new Error("async schema in sync schema");
     }
+    __name(checkAsyncSchema, "checkAsyncSchema");
     function commentKeyword({ gen, schemaEnv, schema, errSchemaPath, opts }) {
       const msg = schema.$comment;
       if (opts.$comment === true) {
@@ -2476,6 +2702,7 @@ var require_validate = __commonJS({
         gen.code((0, codegen_1._)`${names_1.default.self}.opts.$comment(${msg}, ${schemaPath}, ${rootName}.schema)`);
       }
     }
+    __name(commentKeyword, "commentKeyword");
     function returnResults(it) {
       const { gen, schemaEnv, validateName, ValidationError, opts } = it;
       if (schemaEnv.$async) {
@@ -2487,12 +2714,14 @@ var require_validate = __commonJS({
         gen.return((0, codegen_1._)`${names_1.default.errors} === 0`);
       }
     }
+    __name(returnResults, "returnResults");
     function assignEvaluated({ gen, evaluated, props, items }) {
       if (props instanceof codegen_1.Name)
         gen.assign((0, codegen_1._)`${evaluated}.props`, props);
       if (items instanceof codegen_1.Name)
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
+    __name(assignEvaluated, "assignEvaluated");
     function schemaKeywords(it, types, typeErrors, errsCount) {
       const { gen, schema, data, allErrors, opts, self } = it;
       const { RULES } = self;
@@ -2524,7 +2753,9 @@ var require_validate = __commonJS({
         if (!allErrors)
           gen.if((0, codegen_1._)`${names_1.default.errors} === ${errsCount || 0}`);
       }
+      __name(groupKeywords, "groupKeywords");
     }
+    __name(schemaKeywords, "schemaKeywords");
     function iterateKeywords(it, group) {
       const { gen, schema, opts: { useDefaults } } = it;
       if (useDefaults)
@@ -2537,6 +2768,7 @@ var require_validate = __commonJS({
         }
       });
     }
+    __name(iterateKeywords, "iterateKeywords");
     function checkStrictTypes(it, types) {
       if (it.schemaEnv.meta || !it.opts.strictTypes)
         return;
@@ -2545,6 +2777,7 @@ var require_validate = __commonJS({
         checkMultipleTypes(it, types);
       checkKeywordTypes(it, it.dataTypes);
     }
+    __name(checkStrictTypes, "checkStrictTypes");
     function checkContextTypes(it, types) {
       if (!types.length)
         return;
@@ -2559,11 +2792,13 @@ var require_validate = __commonJS({
       });
       narrowSchemaTypes(it, types);
     }
+    __name(checkContextTypes, "checkContextTypes");
     function checkMultipleTypes(it, ts) {
       if (ts.length > 1 && !(ts.length === 2 && ts.includes("null"))) {
         strictTypesError(it, "use allowUnionTypes to allow union type keyword");
       }
     }
+    __name(checkMultipleTypes, "checkMultipleTypes");
     function checkKeywordTypes(it, ts) {
       const rules = it.self.RULES.all;
       for (const keyword in rules) {
@@ -2576,12 +2811,15 @@ var require_validate = __commonJS({
         }
       }
     }
+    __name(checkKeywordTypes, "checkKeywordTypes");
     function hasApplicableType(schTs, kwdT) {
       return schTs.includes(kwdT) || kwdT === "number" && schTs.includes("integer");
     }
+    __name(hasApplicableType, "hasApplicableType");
     function includesType(ts, t) {
       return ts.includes(t) || t === "integer" && ts.includes("number");
     }
+    __name(includesType, "includesType");
     function narrowSchemaTypes(it, withTypes) {
       const ts = [];
       for (const t of it.dataTypes) {
@@ -2592,12 +2830,17 @@ var require_validate = __commonJS({
       }
       it.dataTypes = ts;
     }
+    __name(narrowSchemaTypes, "narrowSchemaTypes");
     function strictTypesError(it, msg) {
       const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
       msg += ` at "${schemaPath}" (strictTypes)`;
       (0, util_1.checkStrictMode)(it, msg, it.opts.strictTypes);
     }
+    __name(strictTypesError, "strictTypesError");
     var KeywordCxt = class {
+      static {
+        __name(this, "KeywordCxt");
+      }
       constructor(it, def, keyword) {
         (0, keyword_1.validateKeywordUsage)(it, def, keyword);
         this.gen = it.gen;
@@ -2732,6 +2975,7 @@ var require_validate = __commonJS({
           }
           return codegen_1.nil;
         }
+        __name(wrong$DataType, "wrong$DataType");
         function invalid$DataSchema() {
           if (def.validateSchema) {
             const validateSchemaRef = gen.scopeValue("validate$data", { ref: def.validateSchema });
@@ -2739,6 +2983,7 @@ var require_validate = __commonJS({
           }
           return codegen_1.nil;
         }
+        __name(invalid$DataSchema, "invalid$DataSchema");
       }
       subschema(appl, valid) {
         const subschema = (0, subschema_1.getSubschema)(this.it, appl);
@@ -2780,6 +3025,7 @@ var require_validate = __commonJS({
         (0, keyword_1.funcKeywordCode)(cxt, def);
       }
     }
+    __name(keywordCode, "keywordCode");
     var JSON_POINTER = /^\/(?:[^~]|~0|~1)*$/;
     var RELATIVE_JSON_POINTER = /^([0-9]+)(#|\/(?:[^~]|~0|~1)*)?$/;
     function getData($data, { dataLevel, dataNames, dataPathArr }) {
@@ -2821,7 +3067,9 @@ var require_validate = __commonJS({
       function errorMsg(pointerType, up) {
         return `Cannot access ${pointerType} ${up} levels up, current level is ${dataLevel}`;
       }
+      __name(errorMsg, "errorMsg");
     }
+    __name(getData, "getData");
     exports.getData = getData;
   }
 });
@@ -2832,6 +3080,9 @@ var require_validation_error = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
+      static {
+        __name(this, "ValidationError");
+      }
       constructor(errors) {
         super("validation failed");
         this.errors = errors;
@@ -2849,6 +3100,9 @@ var require_ref_error = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
     var MissingRefError = class extends Error {
+      static {
+        __name(this, "MissingRefError");
+      }
       constructor(resolver, baseId, ref, msg) {
         super(msg || `can't resolve reference ${ref} from id ${baseId}`);
         this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref);
@@ -2872,6 +3126,9 @@ var require_compile = __commonJS({
     var util_1 = require_util();
     var validate_1 = require_validate();
     var SchemaEnv = class {
+      static {
+        __name(this, "SchemaEnv");
+      }
       constructor(env) {
         var _a3;
         this.refs = {};
@@ -2976,6 +3233,7 @@ var require_compile = __commonJS({
         this._compilations.delete(sch);
       }
     }
+    __name(compileSchema, "compileSchema");
     exports.compileSchema = compileSchema;
     function resolveRef(root, baseId, ref) {
       var _a3;
@@ -2994,28 +3252,33 @@ var require_compile = __commonJS({
         return;
       return root.refs[ref] = inlineOrCompile.call(this, _sch);
     }
+    __name(resolveRef, "resolveRef");
     exports.resolveRef = resolveRef;
     function inlineOrCompile(sch) {
       if ((0, resolve_1.inlineRef)(sch.schema, this.opts.inlineRefs))
         return sch.schema;
       return sch.validate ? sch : compileSchema.call(this, sch);
     }
+    __name(inlineOrCompile, "inlineOrCompile");
     function getCompilingSchema(schEnv) {
       for (const sch of this._compilations) {
         if (sameSchemaEnv(sch, schEnv))
           return sch;
       }
     }
+    __name(getCompilingSchema, "getCompilingSchema");
     exports.getCompilingSchema = getCompilingSchema;
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
+    __name(sameSchemaEnv, "sameSchemaEnv");
     function resolve(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
       return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
     }
+    __name(resolve, "resolve");
     function resolveSchema(root, ref) {
       const p = this.opts.uriResolver.parse(ref);
       const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
@@ -3045,6 +3308,7 @@ var require_compile = __commonJS({
       }
       return getJsonPointer.call(this, p, schOrRef);
     }
+    __name(resolveSchema, "resolveSchema");
     exports.resolveSchema = resolveSchema;
     var PREVENT_SCOPE_CHANGE = /* @__PURE__ */ new Set([
       "properties",
@@ -3080,6 +3344,7 @@ var require_compile = __commonJS({
         return env;
       return void 0;
     }
+    __name(getJsonPointer, "getJsonPointer");
   }
 });
 
@@ -3130,6 +3395,7 @@ var require_utils = __commonJS({
       }
       return BYTE_HEX[240 | cp >> 18] + BYTE_HEX[128 | cp >> 12 & 63] + BYTE_HEX[128 | cp >> 6 & 63] + BYTE_HEX[128 | cp & 63];
     }
+    __name(percentEncodeNonAscii, "percentEncodeNonAscii");
     function stringArrayToHexStripped(input) {
       let acc = "";
       let code = 0;
@@ -3154,6 +3420,7 @@ var require_utils = __commonJS({
       }
       return acc;
     }
+    __name(stringArrayToHexStripped, "stringArrayToHexStripped");
     var isHextet = RegExp.prototype.test.bind(/^[\dA-Fa-f]{1,4}$/);
     var isIPvFuture = RegExp.prototype.test.bind(/^[vV][\dA-Fa-f]+\.[A-Za-z\d\-._~!$&'()*+,;=:]+$/);
     var isZoneCharacter = RegExp.prototype.test.bind(/^[A-Za-z\d\-._~]$/);
@@ -3170,6 +3437,7 @@ var require_utils = __commonJS({
       }
       return true;
     }
+    __name(isZoneIdentifier, "isZoneIdentifier");
     function compressIPv6ZeroRun(hextets) {
       let bestStart = -1;
       let bestLength = 0;
@@ -3193,6 +3461,7 @@ var require_utils = __commonJS({
       const tail = hextets.slice(bestStart + bestLength).join(":");
       return head + "::" + tail;
     }
+    __name(compressIPv6ZeroRun, "compressIPv6ZeroRun");
     function normalizeIPv6Address(input) {
       const compression = input.indexOf("::");
       if (compression !== -1 && input.indexOf("::", compression + 1) !== -1) return void 0;
@@ -3226,6 +3495,7 @@ var require_utils = __commonJS({
       for (let i = left.length; i < parts.length; i++) expanded.push(parts[i]);
       return compressIPv6ZeroRun(expanded);
     }
+    __name(normalizeIPv6Address, "normalizeIPv6Address");
     function normalizeIPv6(host) {
       const bracketed = host[0] === "[" && host[host.length - 1] === "]";
       const hasBracket = host[0] === "[" || host[host.length - 1] === "]";
@@ -3254,6 +3524,7 @@ var require_utils = __commonJS({
         isIPV6: true
       };
     }
+    __name(normalizeIPv6, "normalizeIPv6");
     function findToken(str, token) {
       let ind = 0;
       for (let i = 0; i < str.length; i++) {
@@ -3261,6 +3532,7 @@ var require_utils = __commonJS({
       }
       return ind;
     }
+    __name(findToken, "findToken");
     function removeDotSegments(path) {
       let input = path;
       const output = [];
@@ -3336,6 +3608,7 @@ var require_utils = __commonJS({
       }
       return output.join("");
     }
+    __name(removeDotSegments, "removeDotSegments");
     function removeDotSegmentsRelative(path) {
       if (path === "" || path[0] === "/") {
         return removeDotSegments(path);
@@ -3367,6 +3640,7 @@ var require_utils = __commonJS({
       }
       return output.join("/");
     }
+    __name(removeDotSegmentsRelative, "removeDotSegmentsRelative");
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
@@ -3375,6 +3649,7 @@ var require_utils = __commonJS({
       re.lastIndex = 0;
       return host.replace(re, (ch) => HOST_DELIMS[ch]);
     }
+    __name(reescapeHostDelimiters, "reescapeHostDelimiters");
     function normalizePercentEncoding(input, decodeUnreserved = false) {
       if (input.indexOf("%") === -1) {
         return input;
@@ -3399,6 +3674,7 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(normalizePercentEncoding, "normalizePercentEncoding");
     function normalizePathEncoding(input) {
       let output = "";
       for (let i = 0; i < input.length; i++) {
@@ -3440,6 +3716,7 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(normalizePathEncoding, "normalizePathEncoding");
     function serializePathEncoding(input, pathNoScheme = false) {
       let output = "";
       let firstSegment = pathNoScheme && input[0] !== "/";
@@ -3479,6 +3756,7 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(serializePathEncoding, "serializePathEncoding");
     function encodeComponent(input, isAllowed) {
       let output = "";
       for (let i = 0; i < input.length; i++) {
@@ -3514,18 +3792,23 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(encodeComponent, "encodeComponent");
     function encodeUserinfo(input) {
       return encodeComponent(input, isUserinfoCharacter);
     }
+    __name(encodeUserinfo, "encodeUserinfo");
     function encodeQuery(input) {
       return encodeComponent(input, isQueryFragmentCharacter);
     }
+    __name(encodeQuery, "encodeQuery");
     function encodeFragment(input) {
       return encodeComponent(input, isQueryFragmentCharacter);
     }
+    __name(encodeFragment, "encodeFragment");
     function isEscapeSafe(cp) {
       return cp >= 48 && cp <= 57 || cp >= 65 && cp <= 90 || cp >= 97 && cp <= 122 || cp === 42 || cp === 43 || cp === 45 || cp === 46 || cp === 47 || cp === 64 || cp === 95;
     }
+    __name(isEscapeSafe, "isEscapeSafe");
     function normalizeQueryFragmentEncoding(input) {
       let output = "";
       for (let i = 0; i < input.length; i++) {
@@ -3567,6 +3850,7 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(normalizeQueryFragmentEncoding, "normalizeQueryFragmentEncoding");
     function escapePreservingEscapes(input) {
       let output = "";
       for (let i = 0; i < input.length; i++) {
@@ -3582,6 +3866,7 @@ var require_utils = __commonJS({
       }
       return output;
     }
+    __name(escapePreservingEscapes, "escapePreservingEscapes");
     function recomposeAuthority(component) {
       const uriTokens = [];
       if (component.userinfo !== void 0) {
@@ -3614,6 +3899,7 @@ var require_utils = __commonJS({
       }
       return uriTokens.length ? uriTokens.join("") : void 0;
     }
+    __name(recomposeAuthority, "recomposeAuthority");
     module.exports = {
       nonSimpleDomain,
       recomposeAuthority,
@@ -3659,6 +3945,7 @@ var require_schemes = __commonJS({
         name
       ) !== -1;
     }
+    __name(isValidSchemeName, "isValidSchemeName");
     function wsIsSecure(wsComponent) {
       if (wsComponent.secure === true) {
         return true;
@@ -3670,12 +3957,14 @@ var require_schemes = __commonJS({
         return false;
       }
     }
+    __name(wsIsSecure, "wsIsSecure");
     function httpParse(component) {
       if (!component.host) {
         component.error = component.error || "HTTP URIs must have a host.";
       }
       return component;
     }
+    __name(httpParse, "httpParse");
     function httpSerialize(component) {
       const secure = String(component.scheme).toLowerCase() === "https";
       if (component.port === (secure ? 443 : 80) || component.port === "") {
@@ -3686,6 +3975,7 @@ var require_schemes = __commonJS({
       }
       return component;
     }
+    __name(httpSerialize, "httpSerialize");
     function wsParse(wsComponent) {
       wsComponent.secure = wsIsSecure(wsComponent);
       wsComponent.resourceName = (wsComponent.path || "/") + (wsComponent.query ? "?" + wsComponent.query : "");
@@ -3693,6 +3983,7 @@ var require_schemes = __commonJS({
       wsComponent.query = void 0;
       return wsComponent;
     }
+    __name(wsParse, "wsParse");
     function wsSerialize(wsComponent) {
       if (wsComponent.port === (wsIsSecure(wsComponent) ? 443 : 80) || wsComponent.port === "") {
         wsComponent.port = void 0;
@@ -3711,6 +4002,7 @@ var require_schemes = __commonJS({
       wsComponent.fragment = void 0;
       return wsComponent;
     }
+    __name(wsSerialize, "wsSerialize");
     function urnParse(urnComponent, options) {
       if (!urnComponent.path) {
         urnComponent.error = "URN can not be parsed";
@@ -3732,6 +4024,7 @@ var require_schemes = __commonJS({
       }
       return urnComponent;
     }
+    __name(urnParse, "urnParse");
     function urnSerialize(urnComponent, options) {
       if (urnComponent.nid === void 0) {
         throw new Error("URN without nid cannot be serialized");
@@ -3749,6 +4042,7 @@ var require_schemes = __commonJS({
       options.skipEscape = true;
       return uriComponent;
     }
+    __name(urnSerialize, "urnSerialize");
     function urnuuidParse(urnComponent, options) {
       const uuidComponent = urnComponent;
       uuidComponent.uuid = uuidComponent.nss;
@@ -3758,11 +4052,13 @@ var require_schemes = __commonJS({
       }
       return uuidComponent;
     }
+    __name(urnuuidParse, "urnuuidParse");
     function urnuuidSerialize(uuidComponent) {
       const urnComponent = uuidComponent;
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
+    __name(urnuuidSerialize, "urnuuidSerialize");
     var http = (
       /** @type {SchemeHandler} */
       {
@@ -3838,6 +4134,7 @@ var require_schemes = __commonJS({
         scheme.toLowerCase()
       ]) || void 0;
     }
+    __name(getSchemeHandler, "getSchemeHandler");
     module.exports = {
       wsIsSecure,
       SCHEMES,
@@ -3864,6 +4161,7 @@ var require_fast_uri = __commonJS({
       }
       return stringScheme;
     }
+    __name(validateScheme, "validateScheme");
     function normalize(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
@@ -3874,6 +4172,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
+    __name(normalize, "normalize");
     function resolve(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
@@ -3910,6 +4209,7 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
+    __name(resolve, "resolve");
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
@@ -3964,11 +4264,13 @@ var require_fast_uri = __commonJS({
       target.fragment = relative.fragment;
       return target;
     }
+    __name(resolveComponent, "resolveComponent");
     function equal(uriA, uriB, options) {
       const normalizedA = normalizeComparableURI(uriA, options);
       const normalizedB = normalizeComparableURI(uriB, options);
       return normalizedA !== void 0 && normalizedB !== void 0 && normalizedA === normalizedB;
     }
+    __name(equal, "equal");
     function serialize(cmpts, opts) {
       const component = {
         host: cmpts.host,
@@ -4038,6 +4340,7 @@ var require_fast_uri = __commonJS({
       }
       return uriTokens.join("");
     }
+    __name(serialize, "serialize");
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
     var AUTHORITY_PREFIX = /^(?:[^#/:?]+:)?\/\/([^/?#]*)/;
     var AUTHORITY_INTRODUCER_REGION = /^(?:[^#/:?]+:)?([/\\\t\n\r]*)/;
@@ -4050,6 +4353,7 @@ var require_fast_uri = __commonJS({
       }
       return void 0;
     }
+    __name(getParseError, "getParseError");
     function hasMalformedPercentEncoding(component) {
       if (component === void 0) return false;
       let percent = component.indexOf("%");
@@ -4061,13 +4365,16 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
+    __name(hasMalformedPercentEncoding, "hasMalformedPercentEncoding");
     function isIPLiteral(host) {
       return host[0] === "[" && host[host.length - 1] === "]";
     }
+    __name(isIPLiteral, "isIPLiteral");
     function hasMalformedComponentPercentEncoding(matches) {
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
+    __name(hasMalformedComponentPercentEncoding, "hasMalformedComponentPercentEncoding");
     function canonicalizeHost(parsed, options, schemeHandler, isIP) {
       if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
@@ -4089,14 +4396,17 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
+    __name(canonicalizeHost, "canonicalizeHost");
     function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
       return Boolean(
         parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
+    __name(hasForbiddenDomainHost, "hasForbiddenDomainHost");
     function isHostOnlyURL(url) {
       return url.username === "" && url.password === "" && url.port === "" && url.pathname === "/" && url.search === "" && url.hash === "" && url.hostname !== "";
     }
+    __name(isHostOnlyURL, "isHostOnlyURL");
     function parseWithStatus(uri, opts) {
       const options = Object.assign({}, opts);
       const parsed = {
@@ -4232,12 +4542,15 @@ var require_fast_uri = __commonJS({
       }
       return { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme };
     }
+    __name(parseWithStatus, "parseWithStatus");
     function parse3(uri, opts) {
       return parseWithStatus(uri, opts).parsed;
     }
+    __name(parse3, "parse");
     function normalizeString(uri, opts) {
       return normalizeStringWithStatus(uri, opts).normalized;
     }
+    __name(normalizeString, "normalizeString");
     function normalizeStringWithStatus(uri, opts) {
       const { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = parseWithStatus(uri, opts);
       return {
@@ -4249,6 +4562,7 @@ var require_fast_uri = __commonJS({
         malformedScheme
       };
     }
+    __name(normalizeStringWithStatus, "normalizeStringWithStatus");
     function normalizeComparableURI(uri, opts) {
       if (typeof uri !== "string" && typeof uri !== "object") {
         return void 0;
@@ -4262,6 +4576,7 @@ var require_fast_uri = __commonJS({
       const { normalized, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = normalizeStringWithStatus(value, opts);
       return malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? void 0 : normalized;
     }
+    __name(normalizeComparableURI, "normalizeComparableURI");
     var fastUri = {
       SCHEMES,
       normalize,
@@ -4295,28 +4610,28 @@ var require_core = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
     var validate_1 = require_validate();
-    Object.defineProperty(exports, "KeywordCxt", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "KeywordCxt", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return validate_1.KeywordCxt;
-    } });
+    }, "get") });
     var codegen_1 = require_codegen();
-    Object.defineProperty(exports, "_", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "_", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1._;
-    } });
-    Object.defineProperty(exports, "str", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "str", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.str;
-    } });
-    Object.defineProperty(exports, "stringify", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "stringify", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.stringify;
-    } });
-    Object.defineProperty(exports, "nil", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "nil", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.nil;
-    } });
-    Object.defineProperty(exports, "Name", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "Name", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.Name;
-    } });
-    Object.defineProperty(exports, "CodeGen", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "CodeGen", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.CodeGen;
-    } });
+    }, "get") });
     var validation_error_1 = require_validation_error();
     var ref_error_1 = require_ref_error();
     var rules_1 = require_rules();
@@ -4327,7 +4642,7 @@ var require_core = __commonJS({
     var util_1 = require_util();
     var $dataRefSchema = require_data();
     var uri_1 = require_uri();
-    var defaultRegExp = (str, flags) => new RegExp(str, flags);
+    var defaultRegExp = /* @__PURE__ */ __name((str, flags) => new RegExp(str, flags), "defaultRegExp");
     defaultRegExp.code = "new RegExp";
     var META_IGNORE_OPTIONS = ["removeAdditional", "useDefaults", "coerceTypes"];
     var EXT_SCOPE_NAMES = /* @__PURE__ */ new Set([
@@ -4396,7 +4711,11 @@ var require_core = __commonJS({
         uriResolver
       };
     }
+    __name(requiredOptions, "requiredOptions");
     var Ajv2 = class {
+      static {
+        __name(this, "Ajv");
+      }
       constructor(opts = {}) {
         this.schemas = {};
         this.refs = {};
@@ -4472,11 +4791,13 @@ var require_core = __commonJS({
           const sch = this._addSchema(_schema, _meta);
           return sch.validate || _compileAsync.call(this, sch);
         }
+        __name(runCompileAsync, "runCompileAsync");
         async function loadMetaSchema($ref) {
           if ($ref && !this.getSchema($ref)) {
             await runCompileAsync.call(this, { $ref }, true);
           }
         }
+        __name(loadMetaSchema, "loadMetaSchema");
         async function _compileAsync(sch) {
           try {
             return this._compileSchemaEnv(sch);
@@ -4488,11 +4809,13 @@ var require_core = __commonJS({
             return _compileAsync.call(this, sch);
           }
         }
+        __name(_compileAsync, "_compileAsync");
         function checkLoaded({ missingSchema: ref, missingRef }) {
           if (this.refs[ref]) {
             throw new Error(`AnySchema ${ref} is loaded but ${missingRef} cannot be resolved`);
           }
         }
+        __name(checkLoaded, "checkLoaded");
         async function loadMissingSchema(ref) {
           const _schema = await _loadSchema.call(this, ref);
           if (!this.refs[ref])
@@ -4500,6 +4823,7 @@ var require_core = __commonJS({
           if (!this.refs[ref])
             this.addSchema(_schema, ref, meta2);
         }
+        __name(loadMissingSchema, "loadMissingSchema");
         async function _loadSchema(ref) {
           const p = this._loading[ref];
           if (p)
@@ -4510,6 +4834,7 @@ var require_core = __commonJS({
             delete this._loading[ref];
           }
         }
+        __name(_loadSchema, "_loadSchema");
       }
       // Adds schema to the instance
       addSchema(schema, key, _meta, _validateSchema = this.opts.validateSchema) {
@@ -4776,10 +5101,12 @@ var require_core = __commonJS({
           this.logger[log](`${msg}: option ${key}. ${checkOpts[opt]}`);
       }
     }
+    __name(checkOptions, "checkOptions");
     function getSchEnv(keyRef) {
       keyRef = (0, resolve_1.normalizeId)(keyRef);
       return this.schemas[keyRef] || this.refs[keyRef];
     }
+    __name(getSchEnv, "getSchEnv");
     function addInitialSchemas() {
       const optsSchemas = this.opts.schemas;
       if (!optsSchemas)
@@ -4790,6 +5117,7 @@ var require_core = __commonJS({
         for (const key in optsSchemas)
           this.addSchema(optsSchemas[key], key);
     }
+    __name(addInitialSchemas, "addInitialSchemas");
     function addInitialFormats() {
       for (const name in this.opts.formats) {
         const format = this.opts.formats[name];
@@ -4797,6 +5125,7 @@ var require_core = __commonJS({
           this.addFormat(name, format);
       }
     }
+    __name(addInitialFormats, "addInitialFormats");
     function addInitialKeywords(defs) {
       if (Array.isArray(defs)) {
         this.addVocabulary(defs);
@@ -4810,12 +5139,14 @@ var require_core = __commonJS({
         this.addKeyword(def);
       }
     }
+    __name(addInitialKeywords, "addInitialKeywords");
     function getMetaSchemaOptions() {
       const metaOpts = { ...this.opts };
       for (const opt of META_IGNORE_OPTIONS)
         delete metaOpts[opt];
       return metaOpts;
     }
+    __name(getMetaSchemaOptions, "getMetaSchemaOptions");
     var noLogs = { log() {
     }, warn() {
     }, error() {
@@ -4829,6 +5160,7 @@ var require_core = __commonJS({
         return logger;
       throw new Error("logger must implement log, warn and error methods");
     }
+    __name(getLogger, "getLogger");
     var KEYWORD_NAME = /^[a-z_$][a-z0-9_$:-]*$/i;
     function checkKeyword(keyword, def) {
       const { RULES } = this;
@@ -4844,6 +5176,7 @@ var require_core = __commonJS({
         throw new Error('$data keyword must have "code" or "validate" function');
       }
     }
+    __name(checkKeyword, "checkKeyword");
     function addRule(keyword, definition, dataType) {
       var _a3;
       const post = definition === null || definition === void 0 ? void 0 : definition.post;
@@ -4873,6 +5206,7 @@ var require_core = __commonJS({
       RULES.all[keyword] = rule;
       (_a3 = definition.implements) === null || _a3 === void 0 ? void 0 : _a3.forEach((kwd) => this.addKeyword(kwd));
     }
+    __name(addRule, "addRule");
     function addBeforeRule(ruleGroup, rule, before) {
       const i = ruleGroup.rules.findIndex((_rule) => _rule.keyword === before);
       if (i >= 0) {
@@ -4882,6 +5216,7 @@ var require_core = __commonJS({
         this.logger.warn(`rule ${before} is not defined`);
       }
     }
+    __name(addBeforeRule, "addBeforeRule");
     function keywordMetaschema(def) {
       let { metaSchema } = def;
       if (metaSchema === void 0)
@@ -4890,12 +5225,14 @@ var require_core = __commonJS({
         metaSchema = schemaOrData(metaSchema);
       def.validateSchema = this.compile(metaSchema, true);
     }
+    __name(keywordMetaschema, "keywordMetaschema");
     var $dataRef = {
       $ref: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#"
     };
     function schemaOrData(schema) {
       return { anyOf: [schema, $dataRef] };
     }
+    __name(schemaOrData, "schemaOrData");
   }
 });
 
@@ -4947,10 +5284,12 @@ var require_ref = __commonJS({
           const rootName = gen.scopeValue("root", { ref: root });
           return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root, root.$async);
         }
+        __name(callRootRef, "callRootRef");
         function callValidate(sch) {
           const v = getValidate(cxt, sch);
           callRef(cxt, v, sch, sch.$async);
         }
+        __name(callValidate, "callValidate");
         function inlineRefSchema(sch) {
           const schName = gen.scopeValue("schema", opts.code.source === true ? { ref: sch, code: (0, codegen_1.stringify)(sch) } : { ref: sch });
           const valid = gen.name("valid");
@@ -4964,12 +5303,14 @@ var require_ref = __commonJS({
           cxt.mergeEvaluated(schCxt);
           cxt.ok(valid);
         }
+        __name(inlineRefSchema, "inlineRefSchema");
       }
     };
     function getValidate(cxt, sch) {
       const { gen } = cxt;
       return sch.validate ? gen.scopeValue("validate", { ref: sch.validate }) : (0, codegen_1._)`${gen.scopeValue("wrapper", { ref: sch })}.validate`;
     }
+    __name(getValidate, "getValidate");
     exports.getValidate = getValidate;
     function callRef(cxt, v, sch, $async) {
       const { gen, it } = cxt;
@@ -4996,14 +5337,17 @@ var require_ref = __commonJS({
         });
         cxt.ok(valid);
       }
+      __name(callAsyncRef, "callAsyncRef");
       function callSyncRef() {
         cxt.result((0, code_1.callValidateCode)(cxt, v, passCxt), () => addEvaluatedFrom(v), () => addErrorsFrom(v));
       }
+      __name(callSyncRef, "callSyncRef");
       function addErrorsFrom(source) {
         const errs = (0, codegen_1._)`${source}.errors`;
         gen.assign(names_1.default.vErrors, (0, codegen_1._)`${names_1.default.vErrors} === null ? ${errs} : ${names_1.default.vErrors}.concat(${errs})`);
         gen.assign(names_1.default.errors, (0, codegen_1._)`${names_1.default.vErrors}.length`);
       }
+      __name(addErrorsFrom, "addErrorsFrom");
       function addEvaluatedFrom(source) {
         var _a3;
         if (!it.opts.unevaluated)
@@ -5030,7 +5374,9 @@ var require_ref = __commonJS({
           }
         }
       }
+      __name(addEvaluatedFrom, "addEvaluatedFrom");
     }
+    __name(callRef, "callRef");
     exports.callRef = callRef;
     exports.default = def;
   }
@@ -5071,8 +5417,8 @@ var require_limitNumber = __commonJS({
       exclusiveMinimum: { okStr: ">", ok: ops.GT, fail: ops.LTE }
     };
     var error2 = {
-      message: ({ keyword, schemaCode }) => (0, codegen_1.str)`must be ${KWDs[keyword].okStr} ${schemaCode}`,
-      params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
+      message: /* @__PURE__ */ __name(({ keyword, schemaCode }) => (0, codegen_1.str)`must be ${KWDs[keyword].okStr} ${schemaCode}`, "message"),
+      params: /* @__PURE__ */ __name(({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: Object.keys(KWDs),
@@ -5096,8 +5442,8 @@ var require_multipleOf = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
     var error2 = {
-      message: ({ schemaCode }) => (0, codegen_1.str)`must be multiple of ${schemaCode}`,
-      params: ({ schemaCode }) => (0, codegen_1._)`{multipleOf: ${schemaCode}}`
+      message: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1.str)`must be multiple of ${schemaCode}`, "message"),
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{multipleOf: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: "multipleOf",
@@ -5138,6 +5484,7 @@ var require_ucs2length = __commonJS({
       }
       return length;
     }
+    __name(ucs2length, "ucs2length");
     exports.default = ucs2length;
     ucs2length.code = 'require("ajv/dist/runtime/ucs2length").default';
   }
@@ -5156,7 +5503,7 @@ var require_limitLength = __commonJS({
         const comp = keyword === "maxLength" ? "more" : "fewer";
         return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} characters`;
       },
-      params: ({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: ["maxLength", "minLength"],
@@ -5184,8 +5531,8 @@ var require_pattern = __commonJS({
     var util_1 = require_util();
     var codegen_1 = require_codegen();
     var error2 = {
-      message: ({ schemaCode }) => (0, codegen_1.str)`must match pattern "${schemaCode}"`,
-      params: ({ schemaCode }) => (0, codegen_1._)`{pattern: ${schemaCode}}`
+      message: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1.str)`must match pattern "${schemaCode}"`, "message"),
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{pattern: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: "pattern",
@@ -5223,7 +5570,7 @@ var require_limitProperties = __commonJS({
         const comp = keyword === "maxProperties" ? "more" : "fewer";
         return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} properties`;
       },
-      params: ({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: ["maxProperties", "minProperties"],
@@ -5250,8 +5597,8 @@ var require_required = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error2 = {
-      message: ({ params: { missingProperty } }) => (0, codegen_1.str)`must have required property '${missingProperty}'`,
-      params: ({ params: { missingProperty } }) => (0, codegen_1._)`{missingProperty: ${missingProperty}}`
+      message: /* @__PURE__ */ __name(({ params: { missingProperty } }) => (0, codegen_1.str)`must have required property '${missingProperty}'`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { missingProperty } }) => (0, codegen_1._)`{missingProperty: ${missingProperty}}`, "params")
     };
     var def = {
       keyword: "required",
@@ -5289,6 +5636,7 @@ var require_required = __commonJS({
             }
           }
         }
+        __name(allErrorsMode, "allErrorsMode");
         function exitOnErrorMode() {
           const missing = gen.let("missing");
           if (useLoop || $data) {
@@ -5301,12 +5649,14 @@ var require_required = __commonJS({
             gen.else();
           }
         }
+        __name(exitOnErrorMode, "exitOnErrorMode");
         function loopAllRequired() {
           gen.forOf("prop", schemaCode, (prop) => {
             cxt.setParams({ missingProperty: prop });
             gen.if((0, code_1.noPropertyInData)(gen, data, prop, opts.ownProperties), () => cxt.error());
           });
         }
+        __name(loopAllRequired, "loopAllRequired");
         function loopUntilMissing(missing, valid) {
           cxt.setParams({ missingProperty: missing });
           gen.forOf(missing, schemaCode, () => {
@@ -5317,6 +5667,7 @@ var require_required = __commonJS({
             });
           }, codegen_1.nil);
         }
+        __name(loopUntilMissing, "loopUntilMissing");
       }
     };
     exports.default = def;
@@ -5334,7 +5685,7 @@ var require_limitItems = __commonJS({
         const comp = keyword === "maxItems" ? "more" : "fewer";
         return (0, codegen_1.str)`must NOT have ${comp} than ${schemaCode} items`;
       },
-      params: ({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: ["maxItems", "minItems"],
@@ -5373,8 +5724,8 @@ var require_uniqueItems = __commonJS({
     var util_1 = require_util();
     var equal_1 = require_equal();
     var error2 = {
-      message: ({ params: { i, j } }) => (0, codegen_1.str)`must NOT have duplicate items (items ## ${j} and ${i} are identical)`,
-      params: ({ params: { i, j } }) => (0, codegen_1._)`{i: ${i}, j: ${j}}`
+      message: /* @__PURE__ */ __name(({ params: { i, j } }) => (0, codegen_1.str)`must NOT have duplicate items (items ## ${j} and ${i} are identical)`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { i, j } }) => (0, codegen_1._)`{i: ${i}, j: ${j}}`, "params")
     };
     var def = {
       keyword: "uniqueItems",
@@ -5397,9 +5748,11 @@ var require_uniqueItems = __commonJS({
           gen.assign(valid, true);
           gen.if((0, codegen_1._)`${i} > 1`, () => (canOptimize() ? loopN : loopN2)(i, j));
         }
+        __name(validateUniqueItems, "validateUniqueItems");
         function canOptimize() {
           return itemTypes.length > 0 && !itemTypes.some((t) => t === "object" || t === "array");
         }
+        __name(canOptimize, "canOptimize");
         function loopN(i, j) {
           const item = gen.name("item");
           const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it.opts.strictNumbers, dataType_1.DataType.Wrong);
@@ -5416,6 +5769,7 @@ var require_uniqueItems = __commonJS({
             }).code((0, codegen_1._)`${indices}[${item}] = ${i}`);
           });
         }
+        __name(loopN, "loopN");
         function loopN2(i, j) {
           const eql = (0, util_1.useFunc)(gen, equal_1.default);
           const outer = gen.name("outer");
@@ -5424,6 +5778,7 @@ var require_uniqueItems = __commonJS({
             gen.assign(valid, false).break(outer);
           })));
         }
+        __name(loopN2, "loopN2");
       }
     };
     exports.default = def;
@@ -5440,7 +5795,7 @@ var require_const = __commonJS({
     var equal_1 = require_equal();
     var error2 = {
       message: "must be equal to constant",
-      params: ({ schemaCode }) => (0, codegen_1._)`{allowedValue: ${schemaCode}}`
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{allowedValue: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: "const",
@@ -5469,7 +5824,7 @@ var require_enum = __commonJS({
     var equal_1 = require_equal();
     var error2 = {
       message: "must be equal to one of the allowed values",
-      params: ({ schemaCode }) => (0, codegen_1._)`{allowedValues: ${schemaCode}}`
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{allowedValues: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: "enum",
@@ -5482,7 +5837,7 @@ var require_enum = __commonJS({
           throw new Error("enum must have non-empty array");
         const useLoop = schema.length >= it.opts.loopEnum;
         let eql;
-        const getEql = () => eql !== null && eql !== void 0 ? eql : eql = (0, util_1.useFunc)(gen, equal_1.default);
+        const getEql = /* @__PURE__ */ __name(() => eql !== null && eql !== void 0 ? eql : eql = (0, util_1.useFunc)(gen, equal_1.default), "getEql");
         let valid;
         if (useLoop || $data) {
           valid = gen.let("valid");
@@ -5498,10 +5853,12 @@ var require_enum = __commonJS({
           gen.assign(valid, false);
           gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid, true).break()));
         }
+        __name(loopEnum, "loopEnum");
         function equalCode(vSchema, i) {
           const sch = schema[i];
           return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
         }
+        __name(equalCode, "equalCode");
       }
     };
     exports.default = def;
@@ -5555,8 +5912,8 @@ var require_additionalItems = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error2 = {
-      message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
-      params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
+      message: /* @__PURE__ */ __name(({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`, "params")
     };
     var def = {
       keyword: "additionalItems",
@@ -5593,7 +5950,9 @@ var require_additionalItems = __commonJS({
             gen.if((0, codegen_1.not)(valid), () => gen.break());
         });
       }
+      __name(validateItems, "validateItems");
     }
+    __name(validateAdditionalItems, "validateAdditionalItems");
     exports.validateAdditionalItems = validateAdditionalItems;
     exports.default = def;
   }
@@ -5650,7 +6009,9 @@ var require_items = __commonJS({
           (0, util_1.checkStrictMode)(it, msg, opts.strictTuples);
         }
       }
+      __name(checkStrictTuple, "checkStrictTuple");
     }
+    __name(validateTuple, "validateTuple");
     exports.validateTuple = validateTuple;
     exports.default = def;
   }
@@ -5667,7 +6028,7 @@ var require_prefixItems = __commonJS({
       type: "array",
       schemaType: ["array"],
       before: "uniqueItems",
-      code: (cxt) => (0, items_1.validateTuple)(cxt, "items")
+      code: /* @__PURE__ */ __name((cxt) => (0, items_1.validateTuple)(cxt, "items"), "code")
     };
     exports.default = def;
   }
@@ -5683,8 +6044,8 @@ var require_items2020 = __commonJS({
     var code_1 = require_code2();
     var additionalItems_1 = require_additionalItems();
     var error2 = {
-      message: ({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`,
-      params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
+      message: /* @__PURE__ */ __name(({ params: { len } }) => (0, codegen_1.str)`must NOT have more than ${len} items`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`, "params")
     };
     var def = {
       keyword: "items",
@@ -5716,8 +6077,8 @@ var require_contains = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error2 = {
-      message: ({ params: { min, max } }) => max === void 0 ? (0, codegen_1.str)`must contain at least ${min} valid item(s)` : (0, codegen_1.str)`must contain at least ${min} and no more than ${max} valid item(s)`,
-      params: ({ params: { min, max } }) => max === void 0 ? (0, codegen_1._)`{minContains: ${min}}` : (0, codegen_1._)`{minContains: ${min}, maxContains: ${max}}`
+      message: /* @__PURE__ */ __name(({ params: { min, max } }) => max === void 0 ? (0, codegen_1.str)`must contain at least ${min} valid item(s)` : (0, codegen_1.str)`must contain at least ${min} and no more than ${max} valid item(s)`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { min, max } }) => max === void 0 ? (0, codegen_1._)`{minContains: ${min}}` : (0, codegen_1._)`{minContains: ${min}, maxContains: ${max}}`, "params")
     };
     var def = {
       keyword: "contains",
@@ -5773,6 +6134,7 @@ var require_contains = __commonJS({
           const count = gen.let("count", 0);
           validateItems(schValid, () => gen.if(schValid, () => checkLimits(count)));
         }
+        __name(validateItemsWithCount, "validateItemsWithCount");
         function validateItems(_valid, block) {
           gen.forRange("i", 0, len, (i) => {
             cxt.subschema({
@@ -5784,6 +6146,7 @@ var require_contains = __commonJS({
             block();
           });
         }
+        __name(validateItems, "validateItems");
         function checkLimits(count) {
           gen.code((0, codegen_1._)`${count}++`);
           if (max === void 0) {
@@ -5796,6 +6159,7 @@ var require_contains = __commonJS({
               gen.if((0, codegen_1._)`${count} >= ${min}`, () => gen.assign(valid, true));
           }
         }
+        __name(checkLimits, "checkLimits");
       }
     };
     exports.default = def;
@@ -5812,14 +6176,14 @@ var require_dependencies = __commonJS({
     var util_1 = require_util();
     var code_1 = require_code2();
     exports.error = {
-      message: ({ params: { property, depsCount, deps } }) => {
+      message: /* @__PURE__ */ __name(({ params: { property, depsCount, deps } }) => {
         const property_ies = depsCount === 1 ? "property" : "properties";
         return (0, codegen_1.str)`must have ${property_ies} ${deps} when property ${property} is present`;
-      },
-      params: ({ params: { property, depsCount, deps, missingProperty } }) => (0, codegen_1._)`{property: ${property},
+      }, "message"),
+      params: /* @__PURE__ */ __name(({ params: { property, depsCount, deps, missingProperty } }) => (0, codegen_1._)`{property: ${property},
     missingProperty: ${missingProperty},
     depsCount: ${depsCount},
-    deps: ${deps}}`
+    deps: ${deps}}`, "params")
       // TODO change to reference
     };
     var def = {
@@ -5844,6 +6208,7 @@ var require_dependencies = __commonJS({
       }
       return [propertyDeps, schemaDeps];
     }
+    __name(splitDependencies, "splitDependencies");
     function validatePropertyDeps(cxt, propertyDeps = cxt.schema) {
       const { gen, data, it } = cxt;
       if (Object.keys(propertyDeps).length === 0)
@@ -5872,6 +6237,7 @@ var require_dependencies = __commonJS({
         }
       }
     }
+    __name(validatePropertyDeps, "validatePropertyDeps");
     exports.validatePropertyDeps = validatePropertyDeps;
     function validateSchemaDeps(cxt, schemaDeps = cxt.schema) {
       const { gen, data, keyword, it } = cxt;
@@ -5891,6 +6257,7 @@ var require_dependencies = __commonJS({
         cxt.ok(valid);
       }
     }
+    __name(validateSchemaDeps, "validateSchemaDeps");
     exports.validateSchemaDeps = validateSchemaDeps;
     exports.default = def;
   }
@@ -5905,7 +6272,7 @@ var require_propertyNames = __commonJS({
     var util_1 = require_util();
     var error2 = {
       message: "property name must be valid",
-      params: ({ params }) => (0, codegen_1._)`{propertyName: ${params.propertyName}}`
+      params: /* @__PURE__ */ __name(({ params }) => (0, codegen_1._)`{propertyName: ${params.propertyName}}`, "params")
     };
     var def = {
       keyword: "propertyNames",
@@ -5950,7 +6317,7 @@ var require_additionalProperties = __commonJS({
     var util_1 = require_util();
     var error2 = {
       message: "must NOT have additional properties",
-      params: ({ params }) => (0, codegen_1._)`{additionalProperty: ${params.additionalProperty}}`
+      params: /* @__PURE__ */ __name(({ params }) => (0, codegen_1._)`{additionalProperty: ${params.additionalProperty}}`, "params")
     };
     var def = {
       keyword: "additionalProperties",
@@ -5979,6 +6346,7 @@ var require_additionalProperties = __commonJS({
               gen.if(isAdditional(key), () => additionalPropertyCode(key));
           });
         }
+        __name(checkAdditionalProperties, "checkAdditionalProperties");
         function isAdditional(key) {
           let definedProp;
           if (props.length > 8) {
@@ -5994,9 +6362,11 @@ var require_additionalProperties = __commonJS({
           }
           return (0, codegen_1.not)(definedProp);
         }
+        __name(isAdditional, "isAdditional");
         function deleteAdditional(key) {
           gen.code((0, codegen_1._)`delete ${data}[${key}]`);
         }
+        __name(deleteAdditional, "deleteAdditional");
         function additionalPropertyCode(key) {
           if (opts.removeAdditional === "all" || opts.removeAdditional && schema === false) {
             deleteAdditional(key);
@@ -6024,6 +6394,7 @@ var require_additionalProperties = __commonJS({
             }
           }
         }
+        __name(additionalPropertyCode, "additionalPropertyCode");
         function applyAdditionalSchema(key, valid, errors) {
           const subschema = {
             keyword: "additionalProperties",
@@ -6039,6 +6410,7 @@ var require_additionalProperties = __commonJS({
           }
           cxt.subschema(subschema, valid);
         }
+        __name(applyAdditionalSchema, "applyAdditionalSchema");
       }
     };
     exports.default = def;
@@ -6090,6 +6462,7 @@ var require_properties = __commonJS({
         function hasDefault(prop) {
           return it.opts.useDefaults && !it.compositeRule && schema[prop].default !== void 0;
         }
+        __name(hasDefault, "hasDefault");
         function applyPropertySchema(prop) {
           cxt.subschema({
             keyword: "properties",
@@ -6097,6 +6470,7 @@ var require_properties = __commonJS({
             dataProp: prop
           }, valid);
         }
+        __name(applyPropertySchema, "applyPropertySchema");
       }
     };
     exports.default = def;
@@ -6144,6 +6518,7 @@ var require_patternProperties = __commonJS({
             }
           }
         }
+        __name(validatePatternProperties, "validatePatternProperties");
         function checkMatchingProperties(pat) {
           for (const prop in checkProperties) {
             if (new RegExp(pat).test(prop)) {
@@ -6151,6 +6526,7 @@ var require_patternProperties = __commonJS({
             }
           }
         }
+        __name(checkMatchingProperties, "checkMatchingProperties");
         function validateProperties(pat) {
           gen.forIn("key", data, (key) => {
             gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key})`, () => {
@@ -6171,6 +6547,7 @@ var require_patternProperties = __commonJS({
             });
           });
         }
+        __name(validateProperties, "validateProperties");
       }
     };
     exports.default = def;
@@ -6234,7 +6611,7 @@ var require_oneOf = __commonJS({
     var util_1 = require_util();
     var error2 = {
       message: "must match exactly one schema in oneOf",
-      params: ({ params }) => (0, codegen_1._)`{passingSchemas: ${params.passing}}`
+      params: /* @__PURE__ */ __name(({ params }) => (0, codegen_1._)`{passingSchemas: ${params.passing}}`, "params")
     };
     var def = {
       keyword: "oneOf",
@@ -6277,6 +6654,7 @@ var require_oneOf = __commonJS({
             });
           });
         }
+        __name(validateOneOf, "validateOneOf");
       }
     };
     exports.default = def;
@@ -6318,8 +6696,8 @@ var require_if = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     var error2 = {
-      message: ({ params }) => (0, codegen_1.str)`must match "${params.ifClause}" schema`,
-      params: ({ params }) => (0, codegen_1._)`{failingKeyword: ${params.ifClause}}`
+      message: /* @__PURE__ */ __name(({ params }) => (0, codegen_1.str)`must match "${params.ifClause}" schema`, "message"),
+      params: /* @__PURE__ */ __name(({ params }) => (0, codegen_1._)`{failingKeyword: ${params.ifClause}}`, "params")
     };
     var def = {
       keyword: "if",
@@ -6358,6 +6736,7 @@ var require_if = __commonJS({
           }, schValid);
           cxt.mergeEvaluated(schCxt);
         }
+        __name(validateIf, "validateIf");
         function validateClause(keyword, ifClause) {
           return () => {
             const schCxt = cxt.subschema({ keyword }, schValid);
@@ -6369,12 +6748,14 @@ var require_if = __commonJS({
               cxt.setParams({ ifClause: keyword });
           };
         }
+        __name(validateClause, "validateClause");
       }
     };
     function hasSchema(it, keyword) {
       const schema = it.schema[keyword];
       return schema !== void 0 && !(0, util_1.alwaysValidSchema)(it, schema);
     }
+    __name(hasSchema, "hasSchema");
     exports.default = def;
   }
 });
@@ -6441,6 +6822,7 @@ var require_applicator = __commonJS({
       applicator.push(contains_1.default);
       return applicator;
     }
+    __name(getApplicator, "getApplicator");
     exports.default = getApplicator;
   }
 });
@@ -6452,8 +6834,8 @@ var require_format = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
     var error2 = {
-      message: ({ schemaCode }) => (0, codegen_1.str)`must match format "${schemaCode}"`,
-      params: ({ schemaCode }) => (0, codegen_1._)`{format: ${schemaCode}}`
+      message: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1.str)`must match format "${schemaCode}"`, "message"),
+      params: /* @__PURE__ */ __name(({ schemaCode }) => (0, codegen_1._)`{format: ${schemaCode}}`, "params")
     };
     var def = {
       keyword: "format",
@@ -6485,12 +6867,15 @@ var require_format = __commonJS({
               return codegen_1.nil;
             return (0, codegen_1._)`${schemaCode} && !${format}`;
           }
+          __name(unknownFmt, "unknownFmt");
           function invalidFmt() {
             const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format}(${data}) : ${format}(${data}))` : (0, codegen_1._)`${format}(${data})`;
             const validData = (0, codegen_1._)`(typeof ${format} == "function" ? ${callFormat} : ${format}.test(${data}))`;
             return (0, codegen_1._)`${format} && ${format} !== true && ${fType} === ${ruleType} && !${validData}`;
           }
+          __name(invalidFmt, "invalidFmt");
         }
+        __name(validate$DataFormat, "validate$DataFormat");
         function validateFormat() {
           const formatDef = self.formats[schema];
           if (!formatDef) {
@@ -6511,7 +6896,9 @@ var require_format = __commonJS({
             function unknownMsg() {
               return `unknown format "${schema}" ignored in schema at path "${errSchemaPath}"`;
             }
+            __name(unknownMsg, "unknownMsg");
           }
+          __name(unknownFormat, "unknownFormat");
           function getFormat(fmtDef) {
             const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema)}` : void 0;
             const fmt = gen.scopeValue("formats", { key: schema, ref: fmtDef, code });
@@ -6520,6 +6907,7 @@ var require_format = __commonJS({
             }
             return ["string", fmtDef, fmt];
           }
+          __name(getFormat, "getFormat");
           function validCondition() {
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
               if (!schemaEnv.$async)
@@ -6528,7 +6916,9 @@ var require_format = __commonJS({
             }
             return typeof format == "function" ? (0, codegen_1._)`${fmtRef}(${data})` : (0, codegen_1._)`${fmtRef}.test(${data})`;
           }
+          __name(validCondition, "validCondition");
         }
+        __name(validateFormat, "validateFormat");
       }
     };
     exports.default = def;
@@ -6616,8 +7006,8 @@ var require_discriminator = __commonJS({
     var ref_error_1 = require_ref_error();
     var util_1 = require_util();
     var error2 = {
-      message: ({ params: { discrError, tagName } }) => discrError === types_1.DiscrError.Tag ? `tag "${tagName}" must be string` : `value of tag "${tagName}" must be in oneOf`,
-      params: ({ params: { discrError, tag, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag}}`
+      message: /* @__PURE__ */ __name(({ params: { discrError, tagName } }) => discrError === types_1.DiscrError.Tag ? `tag "${tagName}" must be string` : `value of tag "${tagName}" must be in oneOf`, "message"),
+      params: /* @__PURE__ */ __name(({ params: { discrError, tag, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag}}`, "params")
     };
     var def = {
       keyword: "discriminator",
@@ -6652,12 +7042,14 @@ var require_discriminator = __commonJS({
           cxt.error(false, { discrError: types_1.DiscrError.Mapping, tag, tagName });
           gen.endIf();
         }
+        __name(validateMapping, "validateMapping");
         function applyTagSchema(schemaProp) {
           const _valid = gen.name("valid");
           const schCxt = cxt.subschema({ keyword: "oneOf", schemaProp }, _valid);
           cxt.mergeEvaluated(schCxt, codegen_1.Name);
           return _valid;
         }
+        __name(applyTagSchema, "applyTagSchema");
         function getMapping() {
           var _a3;
           const oneOfMapping = {};
@@ -6686,6 +7078,7 @@ var require_discriminator = __commonJS({
           function hasRequired({ required: required2 }) {
             return Array.isArray(required2) && required2.includes(tagName);
           }
+          __name(hasRequired, "hasRequired");
           function addMappings(sch, i) {
             if (sch.const) {
               addMapping(sch.const, i);
@@ -6697,13 +7090,16 @@ var require_discriminator = __commonJS({
               throw new Error(`discriminator: "properties/${tagName}" must have "const" or "enum"`);
             }
           }
+          __name(addMappings, "addMappings");
           function addMapping(tagValue, i) {
             if (typeof tagValue != "string" || tagValue in oneOfMapping) {
               throw new Error(`discriminator: "${tagName}" values must be unique strings`);
             }
             oneOfMapping[tagValue] = i;
           }
+          __name(addMapping, "addMapping");
         }
+        __name(getMapping, "getMapping");
       }
     };
     exports.default = def;
@@ -6880,6 +7276,9 @@ var require_ajv = __commonJS({
     var META_SUPPORT_DATA = ["/properties"];
     var META_SCHEMA_ID = "http://json-schema.org/draft-07/schema";
     var Ajv2 = class extends core_1.default {
+      static {
+        __name(this, "Ajv");
+      }
       _addVocabularies() {
         super._addVocabularies();
         draft7_1.default.forEach((v) => this.addVocabulary(v));
@@ -6904,36 +7303,36 @@ var require_ajv = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = Ajv2;
     var validate_1 = require_validate();
-    Object.defineProperty(exports, "KeywordCxt", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "KeywordCxt", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return validate_1.KeywordCxt;
-    } });
+    }, "get") });
     var codegen_1 = require_codegen();
-    Object.defineProperty(exports, "_", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "_", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1._;
-    } });
-    Object.defineProperty(exports, "str", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "str", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.str;
-    } });
-    Object.defineProperty(exports, "stringify", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "stringify", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.stringify;
-    } });
-    Object.defineProperty(exports, "nil", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "nil", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.nil;
-    } });
-    Object.defineProperty(exports, "Name", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "Name", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.Name;
-    } });
-    Object.defineProperty(exports, "CodeGen", { enumerable: true, get: function() {
+    }, "get") });
+    Object.defineProperty(exports, "CodeGen", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return codegen_1.CodeGen;
-    } });
+    }, "get") });
     var validation_error_1 = require_validation_error();
-    Object.defineProperty(exports, "ValidationError", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "ValidationError", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return validation_error_1.default;
-    } });
+    }, "get") });
     var ref_error_1 = require_ref_error();
-    Object.defineProperty(exports, "MissingRefError", { enumerable: true, get: function() {
+    Object.defineProperty(exports, "MissingRefError", { enumerable: true, get: /* @__PURE__ */ __name(function() {
       return ref_error_1.default;
-    } });
+    }, "get") });
   }
 });
 
@@ -6946,6 +7345,7 @@ var require_formats = __commonJS({
     function fmtDef(validate2, compare) {
       return { validate: validate2, compare };
     }
+    __name(fmtDef, "fmtDef");
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
       date: fmtDef(date3, compareDate),
@@ -7012,6 +7412,7 @@ var require_formats = __commonJS({
     function isLeapYear(year) {
       return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     }
+    __name(isLeapYear, "isLeapYear");
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date3(str) {
@@ -7023,6 +7424,7 @@ var require_formats = __commonJS({
       const day = +matches[3];
       return month >= 1 && month <= 12 && day >= 1 && day <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
+    __name(date3, "date");
     function compareDate(d1, d2) {
       if (!(d1 && d2))
         return void 0;
@@ -7032,9 +7434,10 @@ var require_formats = __commonJS({
         return -1;
       return 0;
     }
+    __name(compareDate, "compareDate");
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
-      return function time3(str) {
+      return /* @__PURE__ */ __name(function time3(str) {
         const matches = TIME.exec(str);
         if (!matches)
           return false;
@@ -7052,8 +7455,9 @@ var require_formats = __commonJS({
         const utcMin = min - tzM * tzSign;
         const utcHr = hr - tzH * tzSign - (utcMin < 0 ? 1 : 0);
         return (utcHr === 23 || utcHr === -1) && (utcMin === 59 || utcMin === -1) && sec < 61;
-      };
+      }, "time");
     }
+    __name(getTime, "getTime");
     function compareTime(s1, s2) {
       if (!(s1 && s2))
         return void 0;
@@ -7063,6 +7467,7 @@ var require_formats = __commonJS({
         return void 0;
       return t1 - t2;
     }
+    __name(compareTime, "compareTime");
     function compareIsoTime(t1, t2) {
       if (!(t1 && t2))
         return void 0;
@@ -7078,14 +7483,16 @@ var require_formats = __commonJS({
         return -1;
       return 0;
     }
+    __name(compareIsoTime, "compareIsoTime");
     var DATE_TIME_SEPARATOR = /t|\s/i;
     function getDateTime(strictTimeZone) {
       const time3 = getTime(strictTimeZone);
-      return function date_time(str) {
+      return /* @__PURE__ */ __name(function date_time(str) {
         const dateTime = str.split(DATE_TIME_SEPARATOR);
         return dateTime.length === 2 && date3(dateTime[0]) && time3(dateTime[1]);
-      };
+      }, "date_time");
     }
+    __name(getDateTime, "getDateTime");
     function compareDateTime(dt1, dt2) {
       if (!(dt1 && dt2))
         return void 0;
@@ -7095,6 +7502,7 @@ var require_formats = __commonJS({
         return void 0;
       return d1 - d2;
     }
+    __name(compareDateTime, "compareDateTime");
     function compareIsoDateTime(dt1, dt2) {
       if (!(dt1 && dt2))
         return void 0;
@@ -7105,27 +7513,33 @@ var require_formats = __commonJS({
         return void 0;
       return res || compareTime(t1, t2);
     }
+    __name(compareIsoDateTime, "compareIsoDateTime");
     var NOT_URI_FRAGMENT = /\/|:/;
     var URI = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
     function uri(str) {
       return NOT_URI_FRAGMENT.test(str) && URI.test(str);
     }
+    __name(uri, "uri");
     var BYTE = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/gm;
     function byte(str) {
       BYTE.lastIndex = 0;
       return BYTE.test(str);
     }
+    __name(byte, "byte");
     var MIN_INT32 = -(2 ** 31);
     var MAX_INT32 = 2 ** 31 - 1;
     function validateInt32(value) {
       return Number.isInteger(value) && value <= MAX_INT32 && value >= MIN_INT32;
     }
+    __name(validateInt32, "validateInt32");
     function validateInt64(value) {
       return Number.isInteger(value);
     }
+    __name(validateInt64, "validateInt64");
     function validateNumber() {
       return true;
     }
+    __name(validateNumber, "validateNumber");
     var Z_ANCHOR = /[^\\]\\Z/;
     function regex(str) {
       if (Z_ANCHOR.test(str))
@@ -7137,6 +7551,7 @@ var require_formats = __commonJS({
         return false;
       }
     }
+    __name(regex, "regex");
   }
 });
 
@@ -7156,8 +7571,8 @@ var require_limit = __commonJS({
       formatExclusiveMinimum: { okStr: ">", ok: ops.GT, fail: ops.LTE }
     };
     var error2 = {
-      message: ({ keyword, schemaCode }) => (0, codegen_1.str)`should be ${KWDs[keyword].okStr} ${schemaCode}`,
-      params: ({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`
+      message: /* @__PURE__ */ __name(({ keyword, schemaCode }) => (0, codegen_1.str)`should be ${KWDs[keyword].okStr} ${schemaCode}`, "message"),
+      params: /* @__PURE__ */ __name(({ keyword, schemaCode }) => (0, codegen_1._)`{comparison: ${KWDs[keyword].okStr}, limit: ${schemaCode}}`, "params")
     };
     exports.formatLimitDefinition = {
       keyword: Object.keys(KWDs),
@@ -7183,6 +7598,7 @@ var require_limit = __commonJS({
           const fmt = gen.const("fmt", (0, codegen_1._)`${fmts}[${fCxt.schemaCode}]`);
           cxt.fail$data((0, codegen_1.or)((0, codegen_1._)`typeof ${fmt} != "object"`, (0, codegen_1._)`${fmt} instanceof RegExp`, (0, codegen_1._)`typeof ${fmt}.compare != "function"`, compareCode(fmt)));
         }
+        __name(validate$DataFormat, "validate$DataFormat");
         function validateFormat() {
           const format = fCxt.schema;
           const fmtDef = self.formats[format];
@@ -7198,16 +7614,18 @@ var require_limit = __commonJS({
           });
           cxt.fail$data(compareCode(fmt));
         }
+        __name(validateFormat, "validateFormat");
         function compareCode(fmt) {
           return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
+        __name(compareCode, "compareCode");
       },
       dependencies: ["format"]
     };
-    var formatLimitPlugin = (ajv) => {
+    var formatLimitPlugin = /* @__PURE__ */ __name((ajv) => {
       ajv.addKeyword(exports.formatLimitDefinition);
       return ajv;
-    };
+    }, "formatLimitPlugin");
     exports.default = formatLimitPlugin;
   }
 });
@@ -7222,7 +7640,7 @@ var require_dist = __commonJS({
     var codegen_1 = require_codegen();
     var fullName = new codegen_1.Name("fullFormats");
     var fastName = new codegen_1.Name("fastFormats");
-    var formatsPlugin = (ajv, opts = { keywords: true }) => {
+    var formatsPlugin = /* @__PURE__ */ __name((ajv, opts = { keywords: true }) => {
       if (Array.isArray(opts)) {
         addFormats(ajv, opts, formats_1.fullFormats, fullName);
         return ajv;
@@ -7233,7 +7651,7 @@ var require_dist = __commonJS({
       if (opts.keywords)
         (0, limit_1.default)(ajv);
       return ajv;
-    };
+    }, "formatsPlugin");
     formatsPlugin.get = (name, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
       const f = formats[name];
@@ -7248,6 +7666,7 @@ var require_dist = __commonJS({
       for (const f of list)
         ajv.addFormat(f, fs[f]);
     }
+    __name(addFormats, "addFormats");
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.default = formatsPlugin;
@@ -7289,6 +7708,7 @@ var require_content_type = __commonJS({
       }
       return string3;
     }
+    __name(format, "format");
     function parse3(string3) {
       if (!string3) {
         throw new TypeError("argument string is required");
@@ -7329,6 +7749,7 @@ var require_content_type = __commonJS({
       }
       return obj;
     }
+    __name(parse3, "parse");
     function getcontenttype(obj) {
       var header;
       if (typeof obj.getHeader === "function") {
@@ -7341,6 +7762,7 @@ var require_content_type = __commonJS({
       }
       return header;
     }
+    __name(getcontenttype, "getcontenttype");
     function qstring(val) {
       var str = String(val);
       if (TOKEN_REGEXP.test(str)) {
@@ -7351,10 +7773,12 @@ var require_content_type = __commonJS({
       }
       return '"' + str.replace(QUOTE_REGEXP, "\\$1") + '"';
     }
+    __name(qstring, "qstring");
     function ContentType(type) {
       this.parameters = /* @__PURE__ */ Object.create(null);
       this.type = type;
     }
+    __name(ContentType, "ContentType");
   }
 });
 
@@ -7370,6 +7794,7 @@ function authorizationErrorRedirect(request, code, description) {
   if (request.issuer) redirect.searchParams.set("iss", request.issuer);
   return redirect.href;
 }
+__name(authorizationErrorRedirect, "authorizationErrorRedirect");
 var ERROR_RESPONSE_PARAMETERS = [
   "error",
   "error_description",
@@ -7378,6 +7803,9 @@ var ERROR_RESPONSE_PARAMETERS = [
   "iss"
 ];
 var AuthorizationError = class extends Error {
+  static {
+    __name(this, "AuthorizationError");
+  }
   constructor(code, options) {
     super(options.description);
     this.name = "AuthorizationError";
@@ -7400,6 +7828,7 @@ function safeErrorRedirect(code, options) {
     return;
   }
 }
+__name(safeErrorRedirect, "safeErrorRedirect");
 function withAuthorizationRedirect(error2, redirectUri, state, issuer) {
   return new AuthorizationError(error2.code, {
     description: error2.description,
@@ -7408,6 +7837,7 @@ function withAuthorizationRedirect(error2, redirectUri, state, issuer) {
     issuer
   });
 }
+__name(withAuthorizationRedirect, "withAuthorizationRedirect");
 function buildOAuthServerCapabilities(options) {
   return {
     grantTypes: [
@@ -7426,6 +7856,7 @@ function buildOAuthServerCapabilities(options) {
     allowPrivateUseRedirectUris: options.allowPrivateUseRedirectUris
   };
 }
+__name(buildOAuthServerCapabilities, "buildOAuthServerCapabilities");
 function validateClientCapabilities(server, client) {
   if (!server.tokenEndpointAuthMethods.includes(client.tokenEndpointAuthMethod)) throw new Error(`Unsupported token_endpoint_auth_method: ${client.tokenEndpointAuthMethod}`);
   const unsupportedGrant = client.grantTypes.find((grantType) => !server.grantTypes.includes(grantType));
@@ -7434,6 +7865,7 @@ function validateClientCapabilities(server, client) {
   if (unsupportedResponse) throw new Error(`Unsupported response_type: ${unsupportedResponse}`);
   if (client.grantTypes.includes("authorization_code") !== client.responseTypes.includes("code")) throw new Error("grant_types authorization_code and response_types code must be registered together");
 }
+__name(validateClientCapabilities, "validateClientCapabilities");
 var SHARED_SECRET_TOKEN_ENDPOINT_AUTH_METHODS = /* @__PURE__ */ new Set([
   "client_secret_basic",
   "client_secret_post",
@@ -7448,6 +7880,7 @@ function negotiateTokenEndpointAuthMethod(options) {
   const advertised = [.../* @__PURE__ */ new Set([...preferredMethod === void 0 ? [] : [preferredMethod], ...advertisedMethods])];
   throw new Error(`${context} does not support an accepted token endpoint authentication method. Supported methods: ${acceptedMethods.join(", ")}. Client advertised: ${advertised.length > 0 ? advertised.join(", ") : "(none)"}`);
 }
+__name(negotiateTokenEndpointAuthMethod, "negotiateTokenEndpointAuthMethod");
 var PRIVATE_KEY_JWT = "private_key_jwt";
 function negotiateCimdTokenEndpointAuthMethods(server, preferredMethod, supportedMethods, privateKeyJwt) {
   if (preferredMethod !== void 0 && SHARED_SECRET_TOKEN_ENDPOINT_AUTH_METHODS.has(preferredMethod)) throw new Error(`CIMD clients cannot use symmetric token endpoint authentication method: ${preferredMethod}`);
@@ -7459,6 +7892,7 @@ function negotiateCimdTokenEndpointAuthMethods(server, preferredMethod, supporte
   const advertised = [.../* @__PURE__ */ new Set([...preferredMethod === void 0 ? [] : [preferredMethod], ...advertisedMethods])];
   throw new Error(`CIMD client does not support an accepted token endpoint authentication method. Supported methods: ${acceptedMethods.join(", ")}. Client advertised: ${advertised.length > 0 ? advertised.join(", ") : "(none)"}`);
 }
+__name(negotiateCimdTokenEndpointAuthMethods, "negotiateCimdTokenEndpointAuthMethods");
 function negotiateDynamicClientRegistrationCapabilities(server, client) {
   const grantTypes = client.grantTypes.filter((grantType) => server.grantTypes.includes(grantType));
   if (grantTypes.length === 0) throw new Error(`No supported grant types requested. This server supports: ${server.grantTypes.join(", ")}`);
@@ -7476,6 +7910,7 @@ function negotiateDynamicClientRegistrationCapabilities(server, client) {
   validateClientCapabilities(server, effective);
   return effective;
 }
+__name(negotiateDynamicClientRegistrationCapabilities, "negotiateDynamicClientRegistrationCapabilities");
 function negotiateCimdClientCapabilities(server, client, options = { privateKeyJwt: false }) {
   const tokenEndpointAuthMethods = negotiateCimdTokenEndpointAuthMethods(server, client.tokenEndpointAuthMethod, client.tokenEndpointAuthMethodsSupported, options.privateKeyJwt);
   const effective = {
@@ -7490,21 +7925,25 @@ function negotiateCimdClientCapabilities(server, client, options = { privateKeyJ
   }, effective);
   return effective;
 }
+__name(negotiateCimdClientCapabilities, "negotiateCimdClientCapabilities");
 function validateAuthorizationResponseType(server, responseType, clientResponseTypes) {
   if (!responseType) throw new AuthorizationError("invalid_request", { description: "response_type is required" });
   if (!server.responseTypes.includes(responseType)) throw new AuthorizationError("unsupported_response_type", { description: `The authorization server does not support response_type ${responseType}` });
   if (!(clientResponseTypes ?? ["code"]).includes(responseType)) throw new AuthorizationError("unauthorized_client", { description: `The client is not registered for response_type ${responseType}` });
 }
+__name(validateAuthorizationResponseType, "validateAuthorizationResponseType");
 function normalizePkceCodeChallengeMethod(method) {
   const effectiveMethod = method ?? "plain";
   if (effectiveMethod !== "plain" && effectiveMethod !== "S256") throw new AuthorizationError("invalid_request", { description: `Unsupported PKCE code_challenge_method: ${effectiveMethod}` });
   return effectiveMethod;
 }
+__name(normalizePkceCodeChallengeMethod, "normalizePkceCodeChallengeMethod");
 function validatePkceCodeChallengeMethod(server, method) {
   const effectiveMethod = normalizePkceCodeChallengeMethod(method);
   if (!server.codeChallengeMethods.includes(effectiveMethod)) throw new AuthorizationError("invalid_request", { description: "The plain PKCE method is not allowed. Use S256 instead." });
   return effectiveMethod;
 }
+__name(validatePkceCodeChallengeMethod, "validatePkceCodeChallengeMethod");
 function validateAuthorizationPkce(server, request, client) {
   if (request.codeChallenge) {
     validatePkceCodeChallengeMethod(server, request.codeChallengeMethod);
@@ -7513,26 +7952,30 @@ function validateAuthorizationPkce(server, request, client) {
   if (request.codeChallengeMethod) throw new AuthorizationError("invalid_request", { description: "PKCE code_challenge is required when code_challenge_method is provided." });
   if (request.responseType === "code" && client.tokenEndpointAuthMethod === "none") throw new AuthorizationError("invalid_request", { description: "Public clients must use PKCE with the authorization code flow." });
 }
+__name(validateAuthorizationPkce, "validateAuthorizationPkce");
 function validateAuthorizationServerScopes(scopes) {
   if (!scopes) return;
   if (scopes.some((scope) => !isValidOAuthScopeToken(scope))) throw new TypeError("scopesSupported must contain valid OAuth scope tokens");
   if (new Set(scopes).size !== scopes.length) throw new TypeError("scopesSupported must not contain duplicate values");
 }
+__name(validateAuthorizationServerScopes, "validateAuthorizationServerScopes");
 function isValidOAuthScopeToken(scopeToken) {
   return OAUTH_SCOPE_TOKEN_PATTERN.test(scopeToken);
 }
+__name(isValidOAuthScopeToken, "isValidOAuthScopeToken");
 var version = "1.5.0";
 var OUTBOUND_USER_AGENT = `workers-oauth-provider/${version} (+https://github.com/cloudflare/workers-oauth-provider)`;
 function isRedirectResponse(response) {
   return response.redirected || response.status >= 300 && response.status < 400;
 }
+__name(isRedirectResponse, "isRedirectResponse");
 function withCorsHeaders(response, request) {
   const origin = request.headers.get("Origin");
   if (!origin) return response;
   const cors = new Response(response.body, response);
-  const setUnlessPresent = (name, value) => {
+  const setUnlessPresent = /* @__PURE__ */ __name((name, value) => {
     if (!cors.headers.has(name)) cors.headers.set(name, value);
-  };
+  }, "setUnlessPresent");
   setUnlessPresent("Access-Control-Allow-Origin", origin);
   setUnlessPresent("Access-Control-Allow-Methods", "*");
   setUnlessPresent("Access-Control-Allow-Headers", "Authorization, *");
@@ -7542,20 +7985,27 @@ function withCorsHeaders(response, request) {
   appendHeaderValue(cors.headers, "Access-Control-Expose-Headers", "Retry-After");
   return cors;
 }
+__name(withCorsHeaders, "withCorsHeaders");
 function appendHeaderValue(headers, name, value) {
   const values = (headers.get(name) ?? "").split(",").map((item) => item.trim()).filter(Boolean);
   if (!values.some((item) => item.toLowerCase() === value.toLowerCase())) values.push(value);
   headers.set(name, values.join(", "));
 }
+__name(appendHeaderValue, "appendHeaderValue");
 function resolveRequiredScopes(requiredScopes, deprecatedScopesSupported) {
   if (requiredScopes !== void 0 && deprecatedScopesSupported !== void 0) throw new TypeError("Set requiredScopes only: resourceMetadata.scopes_supported is deprecated in its favour");
   const scopes = requiredScopes ?? deprecatedScopesSupported;
   return scopes === void 0 ? void 0 : [...scopes];
 }
+__name(resolveRequiredScopes, "resolveRequiredScopes");
 function baselineResourceScopes(scopes) {
   return [...new Set(scopes)].filter((scope) => scope !== "offline_access");
 }
+__name(baselineResourceScopes, "baselineResourceScopes");
 var OAuthError = class extends Error {
+  static {
+    __name(this, "OAuthError");
+  }
   constructor(code, options) {
     super(options.description);
     this.name = "OAuthError";
@@ -7596,14 +8046,14 @@ var EMA_SUPPORTED_JWT_ALGORITHMS = /* @__PURE__ */ new Set([
   "ES384",
   ...EMA_ML_DSA_JWT_ALGORITHMS
 ]);
-var ok = (value) => ({
+var ok = /* @__PURE__ */ __name((value) => ({
   ok: true,
   value
-});
-var err = (error2) => ({
+}), "ok");
+var err = /* @__PURE__ */ __name((error2) => ({
   ok: false,
   error: error2
-});
+}), "err");
 function emaErrorToWire(e) {
   switch (e.reason) {
     case "assertion_missing":
@@ -7683,11 +8133,13 @@ function emaErrorToWire(e) {
       };
   }
 }
+__name(emaErrorToWire, "emaErrorToWire");
 async function sha256Hex$1(input) {
   const data = new TextEncoder().encode(input);
   const buffer = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(buffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+__name(sha256Hex$1, "sha256Hex$1");
 var EMA_JTI_KV_PREFIX = "enterprise-jti:";
 function createKvJtiStore(keyPrefix = EMA_JTI_KV_PREFIX) {
   return { async markUsed({ issuer, jti, exp, now, env }) {
@@ -7702,6 +8154,7 @@ ${jti}`)}`;
     return ok(void 0);
   } };
 }
+__name(createKvJtiStore, "createKvJtiStore");
 function createDefaultJwksProvider(opts = {}) {
   const cache = /* @__PURE__ */ new Map();
   const cacheTtl = opts.cacheTtlSeconds ?? EMA_DEFAULT_JWKS_CACHE_TTL_SECONDS;
@@ -7735,6 +8188,7 @@ ${issuer.jwksUri}`;
     return ok(jwks);
   } };
 }
+__name(createDefaultJwksProvider, "createDefaultJwksProvider");
 async function downloadJwks(jwksUri, opts) {
   const abortController = new AbortController();
   const timeoutId = setTimeout(() => abortController.abort(), EMA_JWKS_FETCH_TIMEOUT_MS);
@@ -7787,6 +8241,7 @@ async function downloadJwks(jwksUri, opts) {
     clearTimeout(timeoutId);
   }
 }
+__name(downloadJwks, "downloadJwks");
 async function readJsonWithSizeLimit$1(response, maxBytes) {
   if (!response.body) return { ok: false };
   const reader = response.body.getReader();
@@ -7823,6 +8278,7 @@ async function readJsonWithSizeLimit$1(response, maxBytes) {
     return { ok: false };
   }
 }
+__name(readJsonWithSizeLimit$1, "readJsonWithSizeLimit$1");
 function parseIdJag(assertion, maxBytes) {
   if (typeof assertion !== "string" || assertion.length === 0) return err({ reason: "assertion_missing" });
   if (assertion.length > maxBytes) return err({
@@ -7851,6 +8307,7 @@ function parseIdJag(assertion, maxBytes) {
     signature
   });
 }
+__name(parseIdJag, "parseIdJag");
 function base64UrlToBytes(base64Url) {
   const base642 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base642.padEnd(base642.length + (4 - base642.length % 4) % 4, "=");
@@ -7859,6 +8316,7 @@ function base64UrlToBytes(base64Url) {
   for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
   return bytes;
 }
+__name(base64UrlToBytes, "base64UrlToBytes");
 function parseJwtJsonPart(encoded) {
   try {
     const json = new TextDecoder().decode(base64UrlToBytes(encoded));
@@ -7869,9 +8327,11 @@ function parseJwtJsonPart(encoded) {
     throw new Error("Malformed JWT part");
   }
 }
+__name(parseJwtJsonPart, "parseJwtJsonPart");
 function isMlDsaAlg(alg) {
   return EMA_ML_DSA_JWT_ALGORITHMS.includes(alg);
 }
+__name(isMlDsaAlg, "isMlDsaAlg");
 function selectJwk(jwks, alg, kid) {
   const matching = (jwks.keys ?? []).filter((key) => {
     if (kid && key.kid !== kid) return false;
@@ -7891,6 +8351,7 @@ function selectJwk(jwks, alg, kid) {
   if (matching.length !== 1) return err({ reason: "no_matching_key" });
   return ok(matching[0]);
 }
+__name(selectJwk, "selectJwk");
 function isKeyTypeCompatible(key, alg) {
   switch (alg) {
     case "RS256":
@@ -7908,6 +8369,7 @@ function isKeyTypeCompatible(key, alg) {
       return key.kty === "AKP" && key.alg === alg && typeof key.pub === "string" && key.pub.length > 0 && key.priv === void 0;
   }
 }
+__name(isKeyTypeCompatible, "isKeyTypeCompatible");
 function isJwtAlgorithmAvailable(alg) {
   if (!isMlDsaAlg(alg)) return true;
   const subtleCrypto = globalThis.SubtleCrypto;
@@ -7918,6 +8380,7 @@ function isJwtAlgorithmAvailable(alg) {
     return false;
   }
 }
+__name(isJwtAlgorithmAvailable, "isJwtAlgorithmAvailable");
 async function verifyIdJagSignature(input) {
   try {
     const { importAlgorithm, verifyAlgorithm } = getJwtCryptoAlgorithms(input.alg);
@@ -7927,6 +8390,7 @@ async function verifyIdJagSignature(input) {
     return false;
   }
 }
+__name(verifyIdJagSignature, "verifyIdJagSignature");
 function getJwtCryptoAlgorithms(alg) {
   switch (alg) {
     case "RS256":
@@ -7983,6 +8447,7 @@ function getJwtCryptoAlgorithms(alg) {
       };
   }
 }
+__name(getJwtCryptoAlgorithms, "getJwtCryptoAlgorithms");
 var JWT_BEARER_CLIENT_ASSERTION_TYPE = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer";
 var CLIENT_ASSERTION_ALGORITHMS = ["RS256", "ES256"];
 var CLIENT_ASSERTION_MAX_BYTES = 16 * 1024;
@@ -7998,6 +8463,7 @@ function isKeyUsableForAlgorithm(key, alg) {
   if (Array.isArray(key.key_ops) && !key.key_ops.includes("verify")) return false;
   return alg === "RS256" ? key.kty === "RSA" : key.kty === "EC" && key.crv === "P-256";
 }
+__name(isKeyUsableForAlgorithm, "isKeyUsableForAlgorithm");
 function readClientAssertionIssuer(assertion) {
   if (typeof assertion !== "string") return void 0;
   const parsed = parseIdJag(assertion, CLIENT_ASSERTION_MAX_BYTES);
@@ -8005,6 +8471,7 @@ function readClientAssertionIssuer(assertion) {
   const iss = parsed.value.rawClaims.iss;
   return typeof iss === "string" && iss.length > 0 ? iss : void 0;
 }
+__name(readClientAssertionIssuer, "readClientAssertionIssuer");
 function createClientAssertionVerifier() {
   const jwksProvider = createDefaultJwksProvider({
     maxEntries: CLIENT_JWKS_CACHE_MAX_ENTRIES,
@@ -8039,6 +8506,7 @@ function createClientAssertionVerifier() {
     });
   } };
 }
+__name(createClientAssertionVerifier, "createClientAssertionVerifier");
 function validateHeader(header, algorithms) {
   if (header.crit !== void 0 || header.b64 !== void 0) return err({ reason: "assertion_malformed" });
   const alg = header.alg;
@@ -8064,6 +8532,7 @@ function validateHeader(header, algorithms) {
     typed
   });
 }
+__name(validateHeader, "validateHeader");
 function validateClaims(claims, input, typed, now) {
   if (claims.iss !== input.clientId) return err({
     reason: "client_id_mismatch",
@@ -8132,9 +8601,10 @@ function validateClaims(claims, input, typed, now) {
     exp
   });
 }
+__name(validateClaims, "validateClaims");
 async function verifySignature(args) {
   const { keys, alg, kid, parsed } = args;
-  const verifyWith = async (jwks) => {
+  const verifyWith = /* @__PURE__ */ __name(async (jwks) => {
     const jwk = selectJwk(jwks, alg, kid);
     if (!jwk.ok) return jwk;
     return await verifyIdJagSignature({
@@ -8143,7 +8613,7 @@ async function verifySignature(args) {
       signingInput: parsed.signingInput,
       signature: parsed.signature
     }) ? ok(void 0) : err({ reason: "signature_failed" });
-  };
+  }, "verifyWith");
   if (keys.jwks) return verifyWith(keys.jwks);
   if (!keys.jwksUri) return err({ reason: "no_matching_key" });
   const source = {
@@ -8164,15 +8634,18 @@ async function verifySignature(args) {
   if (!refreshed.ok) return refreshed;
   return verifyWith(refreshed.value);
 }
+__name(verifySignature, "verifySignature");
 function isLoopbackHostname(hostname) {
   const host = hostname.toLowerCase();
   if (host === "localhost" || host === "::1" || host === "[::1]") return true;
   const ipv42 = /^127\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
   return ipv42 !== null && ipv42.slice(1).every((octet) => Number(octet) <= 255);
 }
+__name(isLoopbackHostname, "isLoopbackHostname");
 function hasAcceptedCanonicalScheme(url) {
   return url.protocol === "https:" || url.protocol === "http:" && isLoopbackHostname(url.hostname);
 }
+__name(hasAcceptedCanonicalScheme, "hasAcceptedCanonicalScheme");
 function validateResourceUri(uri) {
   if (!uri || typeof uri !== "string") return false;
   if (!/^[\x21-\x7e]+$/.test(uri) || /["\\#]/.test(uri) || !/^[A-Za-z][A-Za-z0-9+.-]*:\/\/[^/?#]+(?:\/[^?#]*)?(?:\?[^#]*)?$/.test(uri) || /%(?![0-9A-Fa-f]{2})/.test(uri) || !/^[A-Za-z0-9:/?@!$&'()*+,;=._~%\[\]-]+$/.test(uri)) return false;
@@ -8183,12 +8656,14 @@ function validateResourceUri(uri) {
     return false;
   }
 }
+__name(validateResourceUri, "validateResourceUri");
 function resourceMatches(requested, granted) {
   const foldedRequested = foldResourceSchemeAndHost(requested);
   const foldedGranted = foldResourceSchemeAndHost(granted);
   if (foldedRequested === void 0 || foldedGranted === void 0) return false;
   return normalizeEmptyPath(foldedRequested) === normalizeEmptyPath(foldedGranted);
 }
+__name(resourceMatches, "resourceMatches");
 function foldResourceSchemeAndHost(resource) {
   const schemeSeparator = resource.indexOf("://");
   if (schemeSeparator <= 0) return void 0;
@@ -8206,9 +8681,10 @@ function foldResourceSchemeAndHost(resource) {
     const portSeparator = authority.indexOf(":", hostStart);
     hostEnd = portSeparator === -1 ? authority.length : portSeparator;
   }
-  const asciiLower = (value) => value.replace(/[A-Z]/g, (character) => character.toLowerCase());
+  const asciiLower = /* @__PURE__ */ __name((value) => value.replace(/[A-Z]/g, (character) => character.toLowerCase()), "asciiLower");
   return asciiLower(resource.slice(0, schemeSeparator)) + "://" + authority.slice(0, hostStart) + asciiLower(authority.slice(hostStart, hostEnd)) + authority.slice(hostEnd) + resource.slice(authorityEnd);
 }
+__name(foldResourceSchemeAndHost, "foldResourceSchemeAndHost");
 function normalizeEmptyPath(resource) {
   const authorityStart = resource.indexOf("://") + 3;
   const pathOffset = resource.slice(authorityStart).search(/[/?#]/);
@@ -8216,10 +8692,12 @@ function normalizeEmptyPath(resource) {
   const pathStart = authorityStart + pathOffset;
   return resource[pathStart] === "/" ? resource : `${resource.slice(0, pathStart)}/${resource.slice(pathStart)}`;
 }
+__name(normalizeEmptyPath, "normalizeEmptyPath");
 function requestCarriesResourceQuery(requestUrl, resourceUrl) {
   for (const [name, value] of resourceUrl.searchParams) if (!requestUrl.searchParams.getAll(name).includes(value)) return false;
   return true;
 }
+__name(requestCarriesResourceQuery, "requestCarriesResourceQuery");
 function findCoveringResource(requested, configured) {
   let url;
   try {
@@ -8239,6 +8717,7 @@ function findCoveringResource(requested, configured) {
   if (covering.length > 1 && covering[0].specificity === covering[1].specificity) return void 0;
   return covering[0].resource;
 }
+__name(findCoveringResource, "findCoveringResource");
 var CIMD_MAX_SIZE_BYTES = 5 * 1024;
 var CIMD_FETCH_TIMEOUT_MS = 1e4;
 var CIMD_CACHE_NAME = "workers-oauth-provider:cimd:v2";
@@ -8251,17 +8730,20 @@ function requireJsonObject(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("Client metadata must be a JSON object");
   return value;
 }
+__name(requireJsonObject, "requireJsonObject");
 function optionalString(value, fieldName) {
   if (value === void 0) return void 0;
   if (typeof value !== "string") throw new Error(`Invalid ${fieldName}: expected string, got ${typeof value}`);
   return value;
 }
+__name(optionalString, "optionalString");
 function optionalStringArray(value, fieldName) {
   if (value === void 0) return void 0;
   if (!Array.isArray(value)) throw new Error(`Invalid ${fieldName}: expected array, got ${typeof value}`);
   if (!value.every((item) => typeof item === "string")) throw new Error(`Invalid ${fieldName}: array must contain only strings`);
   return [...value];
 }
+__name(optionalStringArray, "optionalStringArray");
 function optionalHttpUri(value, fieldName) {
   const uri = optionalString(value, fieldName);
   if (uri === void 0) return void 0;
@@ -8274,6 +8756,7 @@ function optionalHttpUri(value, fieldName) {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error(`Invalid ${fieldName}: must be an absolute http: or https: URL`);
   return uri;
 }
+__name(optionalHttpUri, "optionalHttpUri");
 var I18N_FIELDS = {
   client_name: "string",
   client_uri: "uri",
@@ -8293,9 +8776,11 @@ function extractI18nFields(raw) {
   }
   return Object.keys(result).length > 0 ? result : void 0;
 }
+__name(extractI18nFields, "extractI18nFields");
 function validateChoiceConsistency(preferredName, preferredValue, choicesName, choices) {
   if (preferredValue !== void 0 && choices !== void 0 && !choices.includes(preferredValue)) throw new Error(`${preferredName} must be included in ${choicesName}`);
 }
+__name(validateChoiceConsistency, "validateChoiceConsistency");
 function parseOAuthClientMetadata(raw) {
   const tokenEndpointAuthMethod = optionalString(raw.token_endpoint_auth_method, "token_endpoint_auth_method");
   const tokenEndpointAuthMethodsSupported = optionalStringArray(raw.token_endpoint_auth_methods_supported, "token_endpoint_auth_methods_supported");
@@ -8322,6 +8807,7 @@ function parseOAuthClientMetadata(raw) {
     tokenEndpointAuthSigningAlgValuesSupported
   };
 }
+__name(parseOAuthClientMetadata, "parseOAuthClientMetadata");
 function pickDisplayMetadata(metadata) {
   const { clientName, clientUri, logoUri, policyUri, tosUri, jwksUri, i18n, contacts } = metadata;
   return {
@@ -8335,6 +8821,7 @@ function pickDisplayMetadata(metadata) {
     contacts
   };
 }
+__name(pickDisplayMetadata, "pickDisplayMetadata");
 function validateRedirectUriSafety(redirectUri) {
   const dangerousSchemes = [
     "javascript:",
@@ -8354,6 +8841,7 @@ function validateRedirectUriSafety(redirectUri) {
   const scheme = normalized.slice(0, colonIndex + 1).toLowerCase();
   if (dangerousSchemes.includes(scheme)) throw new Error("Invalid redirect URI");
 }
+__name(validateRedirectUriSafety, "validateRedirectUriSafety");
 function validateListedRedirectUri(redirectUri) {
   validateRedirectUriSafety(redirectUri);
   const normalized = redirectUri.trim();
@@ -8366,6 +8854,7 @@ function validateListedRedirectUri(redirectUri) {
   if (normalized.includes("#") || url.username || url.password) throw new Error("Invalid redirect URI");
   return url;
 }
+__name(validateListedRedirectUri, "validateListedRedirectUri");
 function validateRedirectUri(redirectUri, server) {
   const url = validateListedRedirectUri(redirectUri);
   if (url.protocol === "https:") return;
@@ -8375,6 +8864,7 @@ function validateRedirectUri(redirectUri, server) {
   }
   if (!server.allowPrivateUseRedirectUris) throw new Error("Redirect URI must use https, or http on a loopback host");
 }
+__name(validateRedirectUri, "validateRedirectUri");
 function validateRegisteredRedirectUris(redirectUris, server) {
   if (!redirectUris || redirectUris.length === 0) throw new Error("redirect_uris is required and must not be empty");
   for (const redirectUri of redirectUris) validateListedRedirectUri(redirectUri);
@@ -8387,11 +8877,13 @@ function validateRegisteredRedirectUris(redirectUris, server) {
   }
   throw firstRefusal instanceof Error ? firstRefusal : /* @__PURE__ */ new Error("Invalid redirect URI");
 }
+__name(validateRegisteredRedirectUris, "validateRegisteredRedirectUris");
 function requireValidRedirectUris(redirectUris, validate2) {
   if (!redirectUris || redirectUris.length === 0) throw new Error("redirect_uris is required and must not be empty");
   for (const redirectUri of redirectUris) validate2(redirectUri);
   return redirectUris;
 }
+__name(requireValidRedirectUris, "requireValidRedirectUris");
 function resolveDynamicClientRegistrationMetadata(raw, server) {
   const metadata = parseOAuthClientMetadata(raw);
   const capabilities = negotiateDynamicClientRegistrationCapabilities(server, {
@@ -8407,6 +8899,7 @@ function resolveDynamicClientRegistrationMetadata(raw, server) {
     authMethodExplicit: metadata.tokenEndpointAuthMethod !== void 0 || metadata.tokenEndpointAuthMethodsSupported !== void 0
   };
 }
+__name(resolveDynamicClientRegistrationMetadata, "resolveDynamicClientRegistrationMetadata");
 function rawPath(clientId) {
   const schemeEnd = clientId.indexOf("://");
   if (schemeEnd === -1) return "";
@@ -8418,6 +8911,7 @@ function rawPath(clientId) {
   const pathEndOffset = clientId.slice(pathStart).search(/[?#]/);
   return pathEndOffset === -1 ? clientId.slice(pathStart) : clientId.slice(pathStart, pathStart + pathEndOffset);
 }
+__name(rawPath, "rawPath");
 function validateClientIdentifierUrl(clientId) {
   if (clientId !== clientId.trim() || /[\x00-\x20\x7f-\x9f\\]/.test(clientId)) throw new Error("Client Identifier URL contains invalid whitespace or characters");
   if (!/^https:\/\//i.test(clientId)) throw new Error("Client Identifier URL must use an absolute HTTPS URL");
@@ -8442,6 +8936,7 @@ function validateClientIdentifierUrl(clientId) {
     if (decodedSegment === "." || decodedSegment === "..") throw new Error("Client Identifier URL must not contain dot path segments");
   }
 }
+__name(validateClientIdentifierUrl, "validateClientIdentifierUrl");
 function isClientIdMetadataDocumentUrl(clientId) {
   try {
     return new URL(clientId).protocol === "https:" && rawPath(clientId) !== "";
@@ -8449,6 +8944,7 @@ function isClientIdMetadataDocumentUrl(clientId) {
     return false;
   }
 }
+__name(isClientIdMetadataDocumentUrl, "isClientIdMetadataDocumentUrl");
 var PRIVATE_JWK_MEMBERS = /* @__PURE__ */ new Set([
   "d",
   "p",
@@ -8469,6 +8965,7 @@ function parsePublicJwks(value) {
     return key;
   }) };
 }
+__name(parsePublicJwks, "parsePublicJwks");
 function resolvePrivateKeyJwtKeys(metadata, jwks) {
   const { jwksUri } = metadata;
   if (jwks && jwksUri) return { problem: "jwks and jwks_uri must not both be present" };
@@ -8490,6 +8987,7 @@ function resolvePrivateKeyJwtKeys(metadata, jwks) {
     algorithms
   } };
 }
+__name(resolvePrivateKeyJwtKeys, "resolvePrivateKeyJwtKeys");
 function resolveClientIdMetadataDocument(metadataUrl, value, server) {
   const raw = requireJsonObject(value);
   const metadata = parseOAuthClientMetadata(raw);
@@ -8521,19 +9019,24 @@ function resolveClientIdMetadataDocument(metadataUrl, value, server) {
     ...capabilities.tokenEndpointAuthMethods.includes("private_key_jwt") ? { clientAssertionKeys } : {}
   };
 }
+__name(resolveClientIdMetadataDocument, "resolveClientIdMetadataDocument");
 var ClientMetadataBodyReadError = class extends Error {
+  static {
+    __name(this, "ClientMetadataBodyReadError");
+  }
 };
 function readStreamChunk(reader, signal) {
   if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
   return new Promise((resolve, reject) => {
-    const abort = () => {
+    const abort = /* @__PURE__ */ __name(() => {
       reader.cancel().catch(() => void 0);
       reject(new DOMException("Aborted", "AbortError"));
-    };
+    }, "abort");
     signal.addEventListener("abort", abort, { once: true });
     reader.read().then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
   });
 }
+__name(readStreamChunk, "readStreamChunk");
 async function readJsonWithSizeLimit(response, maxBytes, signal) {
   const contentLength = response.headers.get("Content-Length");
   if (contentLength !== null) {
@@ -8587,6 +9090,7 @@ async function readJsonWithSizeLimit(response, maxBytes, signal) {
     throw new Error("Client metadata response is not valid JSON");
   }
 }
+__name(readJsonWithSizeLimit, "readJsonWithSizeLimit");
 function fetchCimdOrigin(metadataUrl, signal) {
   return fetch(metadataUrl, {
     headers: {
@@ -8599,6 +9103,7 @@ function fetchCimdOrigin(metadataUrl, signal) {
     redirect: "manual"
   });
 }
+__name(fetchCimdOrigin, "fetchCimdOrigin");
 async function openCimdCache() {
   if (typeof caches === "undefined") return void 0;
   try {
@@ -8607,6 +9112,7 @@ async function openCimdCache() {
     return;
   }
 }
+__name(openCimdCache, "openCimdCache");
 function cacheTtlSeconds(response) {
   const cacheControl = response.headers.get("Cache-Control");
   if (cacheControl === null || /(?:^|,)\s*(?:no-cache|no-store|private)\b/i.test(cacheControl)) return void 0;
@@ -8615,6 +9121,7 @@ function cacheTtlSeconds(response) {
   const ttl = Math.min(Number(directive[1]), CIMD_CACHE_MAX_TTL_SECONDS);
   return ttl > 0 ? ttl : void 0;
 }
+__name(cacheTtlSeconds, "cacheTtlSeconds");
 async function cacheValidatedDocument(cache, metadataUrl, response, bytes) {
   if (!cache) return;
   const ttl = cacheTtlSeconds(response);
@@ -8636,6 +9143,7 @@ async function cacheValidatedDocument(cache, metadataUrl, response, bytes) {
   } catch {
   }
 }
+__name(cacheValidatedDocument, "cacheValidatedDocument");
 async function tryResolveFromCache(cache, metadataUrl, server, signal) {
   let cached2;
   try {
@@ -8656,13 +9164,16 @@ async function tryResolveFromCache(cache, metadataUrl, server, signal) {
     return;
   }
 }
+__name(tryResolveFromCache, "tryResolveFromCache");
 function isOriginOutageStatus(status) {
   return status === 404 || status === 408 || status === 429 || status >= 500;
 }
+__name(isOriginOutageStatus, "isOriginOutageStatus");
 async function lastGoodKey(metadataUrl) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(metadataUrl));
   return `${CIMD_LAST_GOOD_KEY_PREFIX}${[...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 }
+__name(lastGoodKey, "lastGoodKey");
 function parseLastGoodDocument(value) {
   if (typeof value !== "object" || value === null) return void 0;
   const { document, storedAt } = value;
@@ -8672,6 +9183,7 @@ function parseLastGoodDocument(value) {
     storedAt
   };
 }
+__name(parseLastGoodDocument, "parseLastGoodDocument");
 async function saveLastGoodDocument(store, metadataUrl, document, maxAgeSeconds) {
   const now = Math.floor(Date.now() / 1e3);
   try {
@@ -8687,12 +9199,14 @@ async function saveLastGoodDocument(store, metadataUrl, document, maxAgeSeconds)
   } catch {
   }
 }
+__name(saveLastGoodDocument, "saveLastGoodDocument");
 async function deleteLastGoodDocument(store, metadataUrl) {
   try {
     await store.delete(await lastGoodKey(metadataUrl));
   } catch {
   }
 }
+__name(deleteLastGoodDocument, "deleteLastGoodDocument");
 async function tryResolveLastGood(store, cache, metadataUrl, server, maxAgeSeconds) {
   try {
     const stored = parseLastGoodDocument(await store.get(await lastGoodKey(metadataUrl), { type: "json" }));
@@ -8712,6 +9226,7 @@ async function tryResolveLastGood(store, cache, metadataUrl, server, maxAgeSecon
     return;
   }
 }
+__name(tryResolveLastGood, "tryResolveLastGood");
 async function fetchClientIdMetadataDocument(metadataUrl, server, store, fallback = true) {
   validateClientIdentifierUrl(metadataUrl);
   const options = fallback === true ? {} : fallback;
@@ -8763,6 +9278,7 @@ async function fetchClientIdMetadataDocument(metadataUrl, server, store, fallbac
     clearTimeout(timeoutId);
   }
 }
+__name(fetchClientIdMetadataDocument, "fetchClientIdMetadataDocument");
 function validateIdJagHeader(header, expectedTyp, supportedAlgs) {
   if (header.crit !== void 0 || header.b64 !== void 0) return err({ reason: "assertion_malformed" });
   const typ = header.typ;
@@ -8785,6 +9301,7 @@ function validateIdJagHeader(header, expectedTyp, supportedAlgs) {
     kid
   });
 }
+__name(validateIdJagHeader, "validateIdJagHeader");
 async function resolveTrustedIssuer(input) {
   const { iss, alg, resolver, env, request, clientInfo } = input;
   if (typeof iss !== "string" || iss.length === 0) return err({
@@ -8823,6 +9340,7 @@ async function resolveTrustedIssuer(input) {
   });
   return ok(resolved);
 }
+__name(resolveTrustedIssuer, "resolveTrustedIssuer");
 function isWellFormedTrustedIssuer(issuer) {
   let issuerUrl;
   try {
@@ -8848,6 +9366,7 @@ function isWellFormedTrustedIssuer(issuer) {
   }
   return true;
 }
+__name(isWellFormedTrustedIssuer, "isWellFormedTrustedIssuer");
 function validateIdJagClaims(input) {
   const { rawClaims, trustedIssuer, expectedAudience, clientId, configuredResource } = input;
   const { now, clockSkewSeconds, maxAssertionLifetimeSeconds } = input;
@@ -8969,6 +9488,7 @@ function validateIdJagClaims(input) {
     ignoredClaims
   });
 }
+__name(validateIdJagClaims, "validateIdJagClaims");
 function readIdJagResourceClaim(claims) {
   const value = claims.resource;
   if (value === void 0) return ok(void 0);
@@ -8983,6 +9503,7 @@ function readIdJagResourceClaim(claims) {
   });
   return ok(entries);
 }
+__name(readIdJagResourceClaim, "readIdJagResourceClaim");
 function findMalformedIdentityClaims(claims) {
   const malformed = [];
   for (const claim2 of [
@@ -9001,6 +9522,7 @@ function findMalformedIdentityClaims(claims) {
   if (subId !== void 0 && (typeof subId !== "object" || subId === null || Array.isArray(subId) || typeof subId.format !== "string")) malformed.push("sub_id");
   return malformed;
 }
+__name(findMalformedIdentityClaims, "findMalformedIdentityClaims");
 function parseEmaScopeParam(scope, assertionScopes) {
   let requested;
   if (scope === void 0) requested = [...assertionScopes];
@@ -9022,6 +9544,7 @@ function parseEmaScopeParam(scope, assertionScopes) {
   }
   return ok(requested);
 }
+__name(parseEmaScopeParam, "parseEmaScopeParam");
 function validateEmaMapperResult(result) {
   if (result === null) return err({ reason: "mapper_denied" });
   if (typeof result !== "object") return err({ reason: "invalid_mapped_user" });
@@ -9040,6 +9563,7 @@ function validateEmaMapperResult(result) {
     accessTokenTTL: r.accessTokenTTL
   });
 }
+__name(validateEmaMapperResult, "validateEmaMapperResult");
 function computeEmaAccessTokenTTL(input) {
   const { configuredDefaultSeconds, assertionExp, mapperTtl, now, clockSkewSeconds, minTtlSeconds } = input;
   if (assertionExp + clockSkewSeconds <= now) return err({ reason: "assertion_expired_after_processing" });
@@ -9047,6 +9571,7 @@ function computeEmaAccessTokenTTL(input) {
   if (ttl < minTtlSeconds) return err({ reason: "invalid_mapped_ttl" });
   return ok(ttl);
 }
+__name(computeEmaAccessTokenTTL, "computeEmaAccessTokenTTL");
 function readRequiredString(claims, claimName) {
   const value = claims[claimName];
   if (typeof value !== "string" || value.length === 0) return err({
@@ -9055,6 +9580,7 @@ function readRequiredString(claims, claimName) {
   });
   return ok(value);
 }
+__name(readRequiredString, "readRequiredString");
 function readAudienceClaim(claims) {
   const aud = claims.aud;
   if (typeof aud === "string" && aud.length > 0) return ok(aud);
@@ -9064,6 +9590,7 @@ function readAudienceClaim(claims) {
     claim: "aud"
   });
 }
+__name(readAudienceClaim, "readAudienceClaim");
 function readNumericDateClaim(claims, claimName) {
   const value = claims[claimName];
   if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return err({
@@ -9072,6 +9599,7 @@ function readNumericDateClaim(claims, claimName) {
   });
   return ok(value);
 }
+__name(readNumericDateClaim, "readNumericDateClaim");
 var TRANSACTION_TTL_SECONDS = 600;
 var DEFAULT_COOKIE_PREFIX = "__Host-oauth-";
 var DEFAULT_REMEMBER_SECONDS = 720 * 60 * 60;
@@ -9087,6 +9615,7 @@ function consentCookies(prefix = DEFAULT_COOKIE_PREFIX) {
     approvals: `${prefix}approvals`
   };
 }
+__name(consentCookies, "consentCookies");
 function validateRememberConsentOptions(options) {
   if (typeof options !== "object" || options === null) throw new TypeError("remember must be an object with a secret");
   if (typeof options.secret !== "string" || options.secret.length < MIN_SECRET_LENGTH) throw new TypeError(`remember.secret must be a string of at least ${MIN_SECRET_LENGTH} characters`);
@@ -9094,6 +9623,7 @@ function validateRememberConsentOptions(options) {
   if (maxAge !== void 0 && (!Number.isInteger(maxAge) || maxAge <= 0)) throw new TypeError("remember.maxAgeSeconds must be a positive integer");
   if (options.subject !== void 0 && (typeof options.subject !== "string" || options.subject.length === 0)) throw new TypeError("remember.subject must be a non-empty string");
 }
+__name(validateRememberConsentOptions, "validateRememberConsentOptions");
 function describeConsent(client, request, isClientIdMetadataDocument) {
   const redirectHost = new URL(request.redirectUri).hostname || request.redirectUri;
   return {
@@ -9108,6 +9638,7 @@ function describeConsent(client, request, isClientIdMetadataDocument) {
     scope: [...request.scope]
   };
 }
+__name(describeConsent, "describeConsent");
 async function beginConsent(kv, cookies, request) {
   const { handle, hash, binding } = await createTransaction(kv, {
     kind: "consent",
@@ -9123,13 +9654,14 @@ async function beginConsent(kv, cookies, request) {
     })
   };
 }
+__name(beginConsent, "beginConsent");
 async function approveConsent(kv, cookies, supportedScopes, request, handle, options = {}) {
   if (options.remember !== void 0) validateRememberConsentOptions(options.remember);
   const transaction = await openTransaction(kv, request, cookies.consent, handle, "consent");
   let approved = transaction.record.request;
   if (options.scope !== void 0) {
     const supported = supportedScopes ? new Set(supportedScopes) : void 0;
-    const valid = (scope) => typeof scope === "string" && isValidOAuthScopeToken(scope) && (!supported || supported.has(scope));
+    const valid = /* @__PURE__ */ __name((scope) => typeof scope === "string" && isValidOAuthScopeToken(scope) && (!supported || supported.has(scope)), "valid");
     if (!Array.isArray(options.scope) || !options.scope.every(valid)) throw new AuthorizationError("invalid_scope", { description: "Approved scopes must be ones this server supports" });
     approved = {
       ...approved,
@@ -9145,6 +9677,7 @@ async function approveConsent(kv, cookies, supportedScopes, request, handle, opt
     headers
   };
 }
+__name(approveConsent, "approveConsent");
 async function denyConsent(kv, cookies, request, handle, options = {}) {
   const transaction = await openTransaction(kv, request, cookies.consent, handle, "consent");
   await transaction.consume();
@@ -9161,6 +9694,7 @@ async function denyConsent(kv, cookies, request, handle, options = {}) {
     headers
   };
 }
+__name(denyConsent, "denyConsent");
 async function isConsentRemembered(cookies, request, authRequest, remember) {
   validateRememberConsentOptions(remember);
   const approvals = await readApprovals(cookies, request, remember.secret);
@@ -9171,6 +9705,7 @@ async function isConsentRemembered(cookies, request, authRequest, remember) {
   const approvedScopes = new Set(approval.s);
   return authRequest.scope.every((scope) => approvedScopes.has(scope));
 }
+__name(isConsentRemembered, "isConsentRemembered");
 async function beginUpstream(kv, cookies, request, options = {}) {
   const { handle, hash, binding } = await createTransaction(kv, {
     kind: "upstream",
@@ -9185,6 +9720,7 @@ async function beginUpstream(kv, cookies, request, options = {}) {
     headers
   };
 }
+__name(beginUpstream, "beginUpstream");
 async function finishUpstream(kv, cookies, request) {
   const state = new URL(request.url).searchParams.get("state");
   if (!state) throw new AuthorizationError("invalid_request", { description: "Missing state parameter" });
@@ -9198,6 +9734,7 @@ async function finishUpstream(kv, cookies, request) {
     headers
   };
 }
+__name(finishUpstream, "finishUpstream");
 async function createTransaction(kv, record2) {
   const handle = base64url(crypto.getRandomValues(new Uint8Array(32)));
   const hash = await sha256Hex(handle);
@@ -9219,6 +9756,7 @@ async function createTransaction(kv, record2) {
     binding
   };
 }
+__name(createTransaction, "createTransaction");
 async function openTransaction(kv, request, cookieBase, handle, kind) {
   if (typeof handle !== "string" || handle.length === 0) throw new AuthorizationError("invalid_request", { description: "Missing transaction handle" });
   const hash = await sha256Hex(handle);
@@ -9246,16 +9784,19 @@ async function openTransaction(kv, request, cookieBase, handle, kind) {
   return {
     record: record2,
     cookieName,
-    consume: () => kv.delete(key)
+    consume: /* @__PURE__ */ __name(() => kv.delete(key), "consume")
   };
 }
+__name(openTransaction, "openTransaction");
 async function transactionKey(handle) {
   const material = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`oauth-transaction-key:${handle}`));
   return crypto.subtle.importKey("raw", material, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
+__name(transactionKey, "transactionKey");
 function transactionCookieName(base, hash) {
   return `${base}-${hash.slice(0, 16)}`;
 }
+__name(transactionCookieName, "transactionCookieName");
 async function rememberApproval(cookies, request, approved, remember) {
   const maxAge = remember.maxAgeSeconds ?? DEFAULT_REMEMBER_SECONDS;
   const now = Math.floor(Date.now() / 1e3);
@@ -9274,6 +9815,7 @@ async function rememberApproval(cookies, request, approved, remember) {
   const cookieMaxAge = Math.max(...approvals.map((entry) => entry.e)) - now;
   return `${cookies.approvals}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${cookieMaxAge}`;
 }
+__name(rememberApproval, "rememberApproval");
 async function readApprovals(cookies, request, secret) {
   const value = readCookie(request, cookies.approvals, APPROVALS_COOKIE_VALUE);
   if (!value) return [];
@@ -9294,16 +9836,19 @@ async function readApprovals(cookies, request, secret) {
     return [];
   }
 }
+__name(readApprovals, "readApprovals");
 async function signApprovals(approvals, secret) {
   const payload = base64url(new TextEncoder().encode(JSON.stringify(approvals)));
   const signature = await crypto.subtle.sign("HMAC", await hmacKey(secret), new TextEncoder().encode(payload));
   return `${payload}.${base64url(new Uint8Array(signature))}`;
 }
+__name(signApprovals, "signApprovals");
 function isApproval(value) {
   if (!value || typeof value !== "object") return false;
   const entry = value;
   return typeof entry.k === "string" && typeof entry.e === "number" && Array.isArray(entry.s) && entry.s.every((scope) => typeof scope === "string");
 }
+__name(isApproval, "isApproval");
 async function approvalKey(request, subject) {
   const material = JSON.stringify([
     request.clientId,
@@ -9314,28 +9859,34 @@ async function approvalKey(request, subject) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
   return base64url(new Uint8Array(digest));
 }
+__name(approvalKey, "approvalKey");
 function hmacKey(secret) {
   return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), {
     name: "HMAC",
     hash: "SHA-256"
   }, false, ["sign", "verify"]);
 }
+__name(hmacKey, "hmacKey");
 function bindingCookie(name, value, maxAge) {
   return `${name}=${value}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
 }
+__name(bindingCookie, "bindingCookie");
 function clearCookie(name) {
   return `${name}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`;
 }
+__name(clearCookie, "clearCookie");
 function trimLeadingAsciiOws(value) {
   let start = 0;
   while (start < value.length && (value.charCodeAt(start) === 32 || value.charCodeAt(start) === 9)) start++;
   return start === 0 ? value : value.slice(start);
 }
+__name(trimLeadingAsciiOws, "trimLeadingAsciiOws");
 function trimTrailingAsciiOws(value) {
   let end = value.length;
   while (end > 0 && (value.charCodeAt(end - 1) === 32 || value.charCodeAt(end - 1) === 9)) end--;
   return end === value.length ? value : value.slice(0, end);
 }
+__name(trimTrailingAsciiOws, "trimTrailingAsciiOws");
 function readCookie(request, name, valid) {
   const header = request.headers.get("Cookie");
   if (!header) return void 0;
@@ -9351,29 +9902,35 @@ function readCookie(request, name, valid) {
   }
   return found;
 }
+__name(readCookie, "readCookie");
 function toHex(bytes) {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
+__name(toHex, "toHex");
 async function sha256Hex(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return toHex(new Uint8Array(digest));
 }
+__name(sha256Hex, "sha256Hex");
 function timingSafeEqual(a, b) {
   if (a.length !== b.length) return false;
   let difference = 0;
   for (let index = 0; index < a.length; index++) difference |= a.charCodeAt(index) ^ b.charCodeAt(index);
   return difference === 0;
 }
+__name(timingSafeEqual, "timingSafeEqual");
 function base64url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+__name(base64url, "base64url");
 function fromBase64url(value) {
   const base642 = value.replace(/-/g, "+").replace(/_/g, "/");
   const binary = atob(base642 + "=".repeat((4 - base642.length % 4) % 4));
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
+__name(fromBase64url, "fromBase64url");
 var PROTECTED_RESOURCE_WELL_KNOWN_PREFIX = "/.well-known/oauth-protected-resource";
 var NO_CACHE_HEADERS = {
   "Cache-Control": "no-store",
@@ -9399,6 +9956,7 @@ function toPublicClientInfo(client) {
   const { authMethodExplicit: _explicit, registrationExpiresAt: _expiry, tokenEndpointAuthMethods: _methods, clientAssertionKeys: _keys, ...publicClient } = client;
   return publicClient;
 }
+__name(toPublicClientInfo, "toPublicClientInfo");
 var CLIENT_AUTHENTICATION_PARAMETERS = /* @__PURE__ */ new Set([
   "client_id",
   "client_secret",
@@ -9408,10 +9966,14 @@ var CLIENT_AUTHENTICATION_PARAMETERS = /* @__PURE__ */ new Set([
 function isClientAuthMethodAllowed(client, presentedMethod, isClientMetadataDocument) {
   if (presentedMethod === client.tokenEndpointAuthMethod) return true;
   if (isClientMetadataDocument && client.tokenEndpointAuthMethods?.includes(presentedMethod)) return true;
-  const isSecretMethod = (method) => method === "client_secret_basic" || method === "client_secret_post";
+  const isSecretMethod = /* @__PURE__ */ __name((method) => method === "client_secret_basic" || method === "client_secret_post", "isSecretMethod");
   return !isClientMetadataDocument && client.authMethodExplicit === void 0 && isSecretMethod(client.tokenEndpointAuthMethod) && isSecretMethod(presentedMethod);
 }
+__name(isClientAuthMethodAllowed, "isClientAuthMethodAllowed");
 var OAuthProvider = class {
+  static {
+    __name(this, "OAuthProvider");
+  }
   #impl;
   /**
   * Creates a new OAuth provider instance
@@ -9444,6 +10006,9 @@ var OAuthProvider = class {
   }
 };
 var OAuthProviderImpl = class {
+  static {
+    __name(this, "OAuthProviderImpl");
+  }
   /**
   * Creates a new OAuth provider instance
   * @param options - Configuration options for the provider
@@ -9484,7 +10049,7 @@ var OAuthProviderImpl = class {
       accessTokenTTL: DEFAULT_ACCESS_TOKEN_TTL,
       refreshTokenTTL: DEFAULT_REFRESH_TOKEN_TTL,
       clientRegistrationTTL: DEFAULT_CLIENT_REGISTRATION_TTL,
-      onError: ({ status, code, description }) => console.warn(`OAuth error response: ${status} ${code} - ${description}`),
+      onError: /* @__PURE__ */ __name(({ status, code, description }) => console.warn(`OAuth error response: ${status} ${code} - ${description}`), "onError"),
       ...normalizedOptions
     };
     this.validateEndpoint(this.options.authorizeEndpoint, "authorizeEndpoint");
@@ -9992,7 +10557,7 @@ var OAuthProviderImpl = class {
     }
     const basicAuthorization = parseBasicAuthorizationHeader(request.headers.get("Authorization"));
     const basicAuthenticationAttempted = basicAuthorization.kind !== "not-basic";
-    const sent = (name) => body[name] !== void 0;
+    const sent = /* @__PURE__ */ __name((name) => body[name] !== void 0, "sent");
     const clientAssertionAttempted = sent("client_assertion") || sent("client_assertion_type");
     let clientId = "";
     let clientSecret = "";
@@ -10131,11 +10696,11 @@ var OAuthProviderImpl = class {
   * @returns True if the URL matches the API route
   */
   matchApiRoute(url, route) {
-    const pathMatches = (configuredPath, rootMatchesDescendants) => {
+    const pathMatches = /* @__PURE__ */ __name((configuredPath, rootMatchesDescendants) => {
       if (configuredPath === "/") return rootMatchesDescendants || url.pathname === "/";
       const normalized = configuredPath.endsWith("/") ? configuredPath.slice(0, -1) : configuredPath;
       return url.pathname === normalized || url.pathname.startsWith(normalized + "/");
-    };
+    }, "pathMatches");
     if (this.isPath(route)) return pathMatches(route, false);
     else {
       const apiUrl = new URL(route);
@@ -10726,13 +11291,13 @@ var OAuthProviderImpl = class {
       }
     });
     const crossClientExchange = grantData.clientId !== clientInfo.clientId;
-    const crossClientRejection = () => new OAuthError("invalid_request", {
+    const crossClientRejection = /* @__PURE__ */ __name(() => new OAuthError("invalid_request", {
       description: "The subject token was issued to a different client",
       internal: {
         category: "token-exchange-grant",
         reason: "cross_client_subject_token"
       }
-    });
+    }), "crossClientRejection");
     if (crossClientExchange && !this.options.tokenExchangeCallback) throw crossClientRejection();
     let tokenScopes = this.downscope(requestedScopes, tokenSummary.scope);
     if (grantsNoneOfTheRequestedScopes(requestedScopes, tokenScopes)) throw new OAuthError("invalid_scope", {
@@ -11081,7 +11646,7 @@ var OAuthProviderImpl = class {
   async verifyAssertionSignature(args) {
     const alg = args.header.alg;
     const { jwksProvider } = args;
-    const verifyWith = async (jwks) => {
+    const verifyWith = /* @__PURE__ */ __name(async (jwks) => {
       const jwk = selectJwk(jwks, alg, args.header.kid);
       if (!jwk.ok) return jwk;
       return await verifyIdJagSignature({
@@ -11090,7 +11655,7 @@ var OAuthProviderImpl = class {
         signingInput: args.parsed.signingInput,
         signature: args.parsed.signature
       }) ? ok(void 0) : err({ reason: "signature_failed" });
-    };
+    }, "verifyWith");
     const initialJwks = await jwksProvider.fetch(args.trustedIssuer, {
       forceRefresh: false,
       now: args.now
@@ -11410,7 +11975,7 @@ var OAuthProviderImpl = class {
     const configuredResource = resourceServer.resourceMetadata.resource;
     const externalTokenResolver = resourceServer.resolveExternalToken;
     const resourceMetadataUrl = this.getResourceMetadataUrlForRequest(url, resourceServer);
-    const challenge = (error2, description, scopes = []) => this.buildWwwAuthenticateHeader(resourceMetadataUrl, error2, description, scopes, resourceServer);
+    const challenge = /* @__PURE__ */ __name((error2, description, scopes = []) => this.buildWwwAuthenticateHeader(resourceMetadataUrl, error2, description, scopes, resourceServer), "challenge");
     const authHeader = request.headers.get("Authorization");
     const bearerMatch = authHeader ? /^Bearer[\t ]+([^\s,]+)$/i.exec(authHeader) : null;
     if (!bearerMatch) return new Response(null, {
@@ -11968,6 +12533,9 @@ var OAuthProviderImpl = class {
   }
 };
 var ExternalTokenError = class extends Error {
+  static {
+    __name(this, "ExternalTokenError");
+  }
   /**
   * Creates an intentional external-token validation error.
   * @param code - Standard OAuth error code to return
@@ -11984,6 +12552,9 @@ var ExternalTokenError = class extends Error {
   }
 };
 var CimdFetchError = class extends Error {
+  static {
+    __name(this, "CimdFetchError");
+  }
   /**
   * Creates an error for a failed CIMD fetch or validation.
   * @param metadataUrl - The CIMD URL that could not be resolved
@@ -12010,6 +12581,7 @@ function wouldRegisterPublicClient(clientMetadata, server) {
     return false;
   }
 }
+__name(wouldRegisterPublicClient, "wouldRegisterPublicClient");
 function withRequiredScopes(metadata, requiredScopes) {
   if (!metadata || typeof metadata !== "object") return metadata;
   const { scopes_supported: deprecated, ...rest } = metadata;
@@ -12019,9 +12591,11 @@ function withRequiredScopes(metadata, requiredScopes) {
     scopes_supported: scopes
   };
 }
+__name(withRequiredScopes, "withRequiredScopes");
 function isValidRefreshTokenTTL(ttl) {
   return ttl === 0 || isValidAccessTokenTTL(ttl);
 }
+__name(isValidRefreshTokenTTL, "isValidRefreshTokenTTL");
 function parsePurgeCursor(cursor) {
   if (cursor === void 0) return { phase: "grants" };
   const separator = cursor.indexOf(":");
@@ -12033,9 +12607,11 @@ function parsePurgeCursor(cursor) {
     kvCursor
   } : { phase };
 }
+__name(parsePurgeCursor, "parsePurgeCursor");
 function grantsNoneOfTheRequestedScopes(requested, granted) {
   return (typeof requested === "string" ? requested.split(" ").filter(Boolean) : requested ?? []).length > 0 && granted.length === 0;
 }
+__name(grantsNoneOfTheRequestedScopes, "grantsNoneOfTheRequestedScopes");
 async function readTextWithLimit(request, maxBytes) {
   const reader = request.body?.getReader();
   if (!reader) return "";
@@ -12059,9 +12635,11 @@ async function readTextWithLimit(request, maxBytes) {
   }
   return new TextDecoder().decode(bytes);
 }
+__name(readTextWithLimit, "readTextWithLimit");
 function isValidAccessTokenTTL(value) {
   return Number.isInteger(value) && value >= KV_MIN_EXPIRATION_TTL_SECONDS;
 }
+__name(isValidAccessTokenTTL, "isValidAccessTokenTTL");
 var KV_EXPIRATION_CLAMP_MARGIN_SECONDS = 5;
 var DEFAULT_PURGE_BATCH_SIZE = 50;
 var MAX_KV_LIST_LIMIT = 1e3;
@@ -12072,6 +12650,7 @@ function grantKeyMetadata(grant) {
   if (grant.resource !== void 0) metadata.resource = grant.resource;
   return new TextEncoder().encode(JSON.stringify(metadata)).byteLength <= MAX_KV_METADATA_BYTES ? metadata : void 0;
 }
+__name(grantKeyMetadata, "grantKeyMetadata");
 function grantPutOptions(grant, expiry = {}) {
   const metadata = grantKeyMetadata(grant);
   return metadata ? {
@@ -12079,6 +12658,7 @@ function grantPutOptions(grant, expiry = {}) {
     metadata
   } : expiry;
 }
+__name(grantPutOptions, "grantPutOptions");
 function parseGrantKey(name) {
   const rest = name.slice(6);
   const separator = rest.lastIndexOf(":");
@@ -12088,11 +12668,13 @@ function parseGrantKey(name) {
     grantId: rest.slice(separator + 1)
   };
 }
+__name(parseGrantKey, "parseGrantKey");
 function isGrantKeyMetadata(value) {
   if (typeof value !== "object" || value === null) return false;
   const { clientId, resource } = value;
   return typeof clientId === "string" && (resource === void 0 || typeof resource === "string" || Array.isArray(resource));
 }
+__name(isGrantKeyMetadata, "isGrantKeyMetadata");
 var TOKEN_LENGTH = 32;
 var ISSUED_GRANT_ID_PATTERN = /^[A-Za-z0-9_-]{16}$/;
 var ISSUED_TOKEN_SECRET_PATTERN = /* @__PURE__ */ new RegExp(`^[A-Za-z0-9_-]{${TOKEN_LENGTH}}$`);
@@ -12109,10 +12691,12 @@ function audienceMatches(resourceServerUrl, audienceValue) {
     return false;
   }
 }
+__name(audienceMatches, "audienceMatches");
 function isExactResource(value, configuredResource) {
   if (Array.isArray(value)) return value.some((entry) => typeof entry === "string" && resourceMatches(entry, configuredResource));
   return typeof value === "string" && resourceMatches(value, configuredResource);
 }
+__name(isExactResource, "isExactResource");
 function withoutBodyForHead(request, response) {
   if (request.method !== "HEAD") return response;
   return new Response(null, {
@@ -12120,14 +12704,17 @@ function withoutBodyForHead(request, response) {
     headers: response.headers
   });
 }
+__name(withoutBodyForHead, "withoutBodyForHead");
 function isPathDescendant(candidate, base) {
   if (base === "" || base === "/") return true;
   if (base.endsWith("/")) return candidate.startsWith(base);
   return candidate === base || candidate.startsWith(`${base}/`);
 }
+__name(isPathDescendant, "isPathDescendant");
 async function hashSecret(secret) {
   return generateTokenId(secret);
 }
+__name(hashSecret, "hashSecret");
 function parseBasicAuthorizationHeader(header) {
   if (!header) return { kind: "not-basic" };
   const schemeEnd = header.search(/[ \t]/);
@@ -12148,9 +12735,11 @@ function parseBasicAuthorizationHeader(header) {
     return { kind: "malformed" };
   }
 }
+__name(parseBasicAuthorizationHeader, "parseBasicAuthorizationHeader");
 function decodeFormUrlEncodedComponent(value) {
   return decodeURIComponent(value.replace(/\+/g, " "));
 }
+__name(decodeFormUrlEncodedComponent, "decodeFormUrlEncodedComponent");
 function isIssuedTokenFormat(token) {
   const parts = token.split(":");
   if (parts.length < 3) return false;
@@ -12158,6 +12747,7 @@ function isIssuedTokenFormat(token) {
   const grantId = parts[parts.length - 2];
   return parts.slice(0, -2).join(":").length > 0 && ISSUED_GRANT_ID_PATTERN.test(grantId) && ISSUED_TOKEN_SECRET_PATTERN.test(secret);
 }
+__name(isIssuedTokenFormat, "isIssuedTokenFormat");
 function generateRandomString(length) {
   const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
   let result = "";
@@ -12166,11 +12756,13 @@ function generateRandomString(length) {
   for (let i = 0; i < length; i++) result += characters.charAt(values[i] % 64);
   return result;
 }
+__name(generateRandomString, "generateRandomString");
 async function generateTokenId(token) {
   const data = new TextEncoder().encode(token);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+__name(generateTokenId, "generateTokenId");
 function isLoopbackUri(uri) {
   try {
     return isLoopbackHostname(new URL(uri).hostname);
@@ -12178,6 +12770,7 @@ function isLoopbackUri(uri) {
     return false;
   }
 }
+__name(isLoopbackUri, "isLoopbackUri");
 function isValidRedirectUri(requestUri, registeredUris) {
   return registeredUris.some((registered) => {
     if (isLoopbackUri(requestUri) && isLoopbackUri(registered)) try {
@@ -12190,18 +12783,22 @@ function isValidRedirectUri(requestUri, registeredUris) {
     return requestUri === registered;
   });
 }
+__name(isValidRedirectUri, "isValidRedirectUri");
 function base64UrlEncode(str) {
   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
+__name(base64UrlEncode, "base64UrlEncode");
 function arrayBufferToBase64(buffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buffer)));
 }
+__name(arrayBufferToBase64, "arrayBufferToBase64");
 function base64ToArrayBuffer(base642) {
   const binaryString = atob(base642);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
   return bytes.buffer;
 }
+__name(base64ToArrayBuffer, "base64ToArrayBuffer");
 async function encryptProps(data) {
   const key = await crypto.subtle.generateKey({
     name: "AES-GCM",
@@ -12218,6 +12815,7 @@ async function encryptProps(data) {
     key
   };
 }
+__name(encryptProps, "encryptProps");
 async function decryptProps(key, encryptedData) {
   const encryptedBuffer = base64ToArrayBuffer(encryptedData);
   const iv = new Uint8Array(12);
@@ -12228,6 +12826,7 @@ async function decryptProps(key, encryptedData) {
   const jsonData = new TextDecoder().decode(decryptedBuffer);
   return JSON.parse(jsonData);
 }
+__name(decryptProps, "decryptProps");
 var WRAPPING_KEY_HMAC_KEY = new Uint8Array([
   34,
   126,
@@ -12271,16 +12870,22 @@ async function deriveKeyFromToken(tokenStr) {
   const hmacResult = await crypto.subtle.sign("HMAC", hmacKey$1, encoder.encode(tokenStr));
   return await crypto.subtle.importKey("raw", hmacResult, { name: "AES-KW" }, false, ["wrapKey", "unwrapKey"]);
 }
+__name(deriveKeyFromToken, "deriveKeyFromToken");
 async function wrapKeyWithToken(tokenStr, keyToWrap) {
   const wrappingKey = await deriveKeyFromToken(tokenStr);
   return arrayBufferToBase64(await crypto.subtle.wrapKey("raw", keyToWrap, wrappingKey, { name: "AES-KW" }));
 }
+__name(wrapKeyWithToken, "wrapKeyWithToken");
 async function unwrapKeyWithToken(tokenStr, wrappedKeyBase64) {
   const wrappingKey = await deriveKeyFromToken(tokenStr);
   const wrappedKeyBuffer = base64ToArrayBuffer(wrappedKeyBase64);
   return await crypto.subtle.unwrapKey("raw", wrappedKeyBuffer, wrappingKey, { name: "AES-KW" }, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]);
 }
+__name(unwrapKeyWithToken, "unwrapKeyWithToken");
 var OAuthHelpersImpl = class {
+  static {
+    __name(this, "OAuthHelpersImpl");
+  }
   /**
   * Creates a new OAuthHelpers instance
   * @param env - Cloudflare Worker environment variables
@@ -12319,9 +12924,9 @@ var OAuthHelpersImpl = class {
       throw new AuthorizationError("invalid_request", { description: "Invalid redirect URI" });
     }
     if (!redirectUri || !isValidRedirectUri(redirectUri, clientInfo.redirectUris)) throw new AuthorizationError("invalid_request", { description: "Invalid redirect URI" });
-    const withRedirect = (error2) => {
+    const withRedirect = /* @__PURE__ */ __name((error2) => {
       throw withAuthorizationRedirect(error2, redirectUri, state || void 0, issuer);
-    };
+    }, "withRedirect");
     let resource;
     try {
       resource = this.provider.resolveAuthorizationRequestResource(resourceParam);
@@ -12621,7 +13226,7 @@ var OAuthHelpersImpl = class {
     const listOptions = { prefix: `grant:${userId}:` };
     if (options?.limit !== void 0) listOptions.limit = options.limit;
     if (options?.cursor !== void 0) listOptions.cursor = options.cursor;
-    const isOwn = (key) => !key.name.slice(listOptions.prefix.length).includes(":");
+    const isOwn = /* @__PURE__ */ __name((key) => !key.name.slice(listOptions.prefix.length).includes(":"), "isOwn");
     let response = await this.env.OAUTH_KV.list(listOptions);
     let ownKeys = response.keys.filter(isOwn);
     while (ownKeys.length === 0 && !response.list_complete) {
@@ -12840,6 +13445,7 @@ function constantTimeEqual(a, b) {
   }
   return diff === 0;
 }
+__name(constantTimeEqual, "constantTimeEqual");
 
 // src/config.ts
 function buildTokenUrl(authUrl, realm) {
@@ -12853,6 +13459,7 @@ function buildTokenUrl(authUrl, realm) {
   }
   return `${base}/realms/${encodeURIComponent(cleanRealm)}/protocol/openid-connect/token`;
 }
+__name(buildTokenUrl, "buildTokenUrl");
 function loadConfig(env) {
   const authUrl = (env.D1_AUTH_URL ?? "").trim();
   const mcpUrl = (env.D1_MCP_URL ?? "").trim();
@@ -12889,6 +13496,7 @@ function loadConfig(env) {
     gatewayApiKey
   };
 }
+__name(loadConfig, "loadConfig");
 function getSecretStatus(env) {
   return {
     D1_AUTH_URL: Boolean((env.D1_AUTH_URL ?? "").trim()),
@@ -12902,6 +13510,7 @@ function getSecretStatus(env) {
     OWNER_APPROVAL_KEY: Boolean((env.OWNER_APPROVAL_KEY ?? "").trim())
   };
 }
+__name(getSecretStatus, "getSecretStatus");
 
 // node_modules/zod/v4/core/util.js
 var util_exports = {};
@@ -12986,33 +13595,45 @@ __export(util_exports, {
 function assertEqual(val) {
   return val;
 }
+__name(assertEqual, "assertEqual");
 function assertNotEqual(val) {
   return val;
 }
+__name(assertNotEqual, "assertNotEqual");
 function toZod() {
   return (schema) => schema;
 }
+__name(toZod, "toZod");
 function assertIs(_arg) {
 }
+__name(assertIs, "assertIs");
 function assertNever(_x) {
   throw new Error("Unexpected value in exhaustive check");
 }
+__name(assertNever, "assertNever");
 function assert(_) {
 }
+__name(assert, "assert");
 function getEnumValues(entries) {
   const numericValues = Object.values(entries).filter((v) => typeof v === "number");
   const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
   return values;
 }
+__name(getEnumValues, "getEnumValues");
 function joinValues(array2, separator = "|") {
   return array2.map((val) => stringifyPrimitive(val)).join(separator);
 }
+__name(joinValues, "joinValues");
 function jsonStringifyReplacer(_, value) {
   if (typeof value === "bigint")
     return value.toString();
   return value;
 }
+__name(jsonStringifyReplacer, "jsonStringifyReplacer");
 var Cached = class {
+  static {
+    __name(this, "Cached");
+  }
   constructor(getter) {
     this._getter = getter;
     this._value = void 0;
@@ -13029,14 +13650,17 @@ var Cached = class {
 function cached(getter) {
   return new Cached(getter);
 }
+__name(cached, "cached");
 function nullish(input) {
   return input === null || input === void 0;
 }
+__name(nullish, "nullish");
 function cleanRegex(source) {
   const start = source.startsWith("^") ? 1 : 0;
   const end = source.endsWith("$") ? source.length - 1 : source.length;
   return source.slice(start, end);
 }
+__name(cleanRegex, "cleanRegex");
 function floatSafeRemainder(val, step) {
   const ratio = val / step;
   const roundedRatio = Math.round(ratio);
@@ -13045,6 +13669,7 @@ function floatSafeRemainder(val, step) {
     return 0;
   return ratio - roundedRatio;
 }
+__name(floatSafeRemainder, "floatSafeRemainder");
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
 function defineLazy(object3, key, getter) {
   let value = void 0;
@@ -13068,9 +13693,11 @@ function defineLazy(object3, key, getter) {
     configurable: true
   });
 }
+__name(defineLazy, "defineLazy");
 function objectClone(obj) {
   return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
 }
+__name(objectClone, "objectClone");
 function assignProp(target, prop, value) {
   Object.defineProperty(target, prop, {
     value,
@@ -13079,13 +13706,16 @@ function assignProp(target, prop, value) {
     configurable: true
   });
 }
+__name(assignProp, "assignProp");
 function rawShape(def) {
   const desc = Object.getOwnPropertyDescriptor(def, "shape");
   return desc?.get ? desc.get.raw : desc?.value;
 }
+__name(rawShape, "rawShape");
 function sourceShape(schema) {
   return rawShape(schema._zod.def) ?? schema._zod.def.shape;
 }
+__name(sourceShape, "sourceShape");
 function deferProp(target, key, getter) {
   Object.defineProperty(target, key, {
     get() {
@@ -13097,12 +13727,14 @@ function deferProp(target, key, getter) {
     configurable: true
   });
 }
+__name(deferProp, "deferProp");
 function putProp(target, key, value) {
   if (key in target)
     assignProp(target, key, value);
   else
     target[key] = value;
 }
+__name(putProp, "putProp");
 function mirrorShape(target, source, keys, wrap) {
   const raw = sourceShape(source);
   for (const key of keys) {
@@ -13118,6 +13750,7 @@ function mirrorShape(target, source, keys, wrap) {
       putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
   }
 }
+__name(mirrorShape, "mirrorShape");
 function mirrorProps(target, source) {
   for (const key of Reflect.ownKeys(source)) {
     const desc = Object.getOwnPropertyDescriptor(source, key);
@@ -13129,6 +13762,7 @@ function mirrorProps(target, source) {
       putProp(target, key, desc.value);
   }
 }
+__name(mirrorProps, "mirrorProps");
 function mergeDefs(...defs) {
   const mergedDescriptors = {};
   for (const def of defs) {
@@ -13137,14 +13771,17 @@ function mergeDefs(...defs) {
   }
   return Object.defineProperties({}, mergedDescriptors);
 }
+__name(mergeDefs, "mergeDefs");
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
+__name(cloneDef, "cloneDef");
 function getElementAtPath(obj, path) {
   if (!path)
     return obj;
   return path.reduce((acc, key) => acc?.[key], obj);
 }
+__name(getElementAtPath, "getElementAtPath");
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
   const promises = keys.map((key) => promisesObj[key]);
@@ -13156,6 +13793,7 @@ function promiseAllObject(promisesObj) {
     return resolvedObj;
   });
 }
+__name(promiseAllObject, "promiseAllObject");
 function randomString(length = 10) {
   const chars = "abcdefghijklmnopqrstuvwxyz";
   let str = "";
@@ -13164,22 +13802,26 @@ function randomString(length = 10) {
   }
   return str;
 }
+__name(randomString, "randomString");
 function esc(str) {
   return JSON.stringify(str);
 }
+__name(esc, "esc");
 function slugify(input) {
   return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
 }
+__name(slugify, "slugify");
 var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {
 };
 function isObject(data) {
   return typeof data === "object" && data !== null && !Array.isArray(data);
 }
+__name(isObject, "isObject");
 var allowsEval = /* @__PURE__ */ cached(() => {
   if (globalConfig.jitless) {
     return false;
   }
-  if (typeof navigator !== "undefined" && navigator?.userAgent?.includes("Cloudflare")) {
+  if (typeof navigator !== "undefined" && "Cloudflare-Workers"?.includes("Cloudflare")) {
     return false;
   }
   try {
@@ -13206,6 +13848,7 @@ function isPlainObject(o) {
   }
   return true;
 }
+__name(isPlainObject, "isPlainObject");
 function shallowClone(o) {
   if (isPlainObject(o))
     return { ...o };
@@ -13217,6 +13860,7 @@ function shallowClone(o) {
     return new Set(o);
   return o;
 }
+__name(shallowClone, "shallowClone");
 function numKeys(data) {
   let keyCount = 0;
   for (const key in data) {
@@ -13226,7 +13870,8 @@ function numKeys(data) {
   }
   return keyCount;
 }
-var getParsedType = (data) => {
+__name(numKeys, "numKeys");
+var getParsedType = /* @__PURE__ */ __name((data) => {
   const t = typeof data;
   switch (t) {
     case "undefined":
@@ -13269,7 +13914,7 @@ var getParsedType = (data) => {
     default:
       throw new Error(`Unknown data type: ${t}`);
   }
-};
+}, "getParsedType");
 var propertyKeyTypes = /* @__PURE__ */ new Set(["string", "number", "symbol"]);
 var primitiveTypes = /* @__PURE__ */ new Set([
   "string",
@@ -13282,18 +13927,20 @@ var primitiveTypes = /* @__PURE__ */ new Set([
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+__name(escapeRegex, "escapeRegex");
 function clone(inst, def, params) {
   const cl = new inst._zod.constr(def ?? inst._zod.def);
   if (!def || params?.parent)
     cl._zod.parent = inst;
   return cl;
 }
+__name(clone, "clone");
 function normalizeParams(_params) {
   const params = _params;
   if (!params)
     return {};
   if (typeof params === "string")
-    return { error: () => params };
+    return { error: /* @__PURE__ */ __name(() => params, "error") };
   if (params?.message !== void 0) {
     if (params?.error !== void 0)
       throw new Error("Cannot specify both `message` and `error` params");
@@ -13301,9 +13948,10 @@ function normalizeParams(_params) {
   }
   delete params.message;
   if (typeof params.error === "string")
-    return { ...params, error: () => params.error };
+    return { ...params, error: /* @__PURE__ */ __name(() => params.error, "error") };
   return params;
 }
+__name(normalizeParams, "normalizeParams");
 function createTransparentProxy(getter) {
   let target;
   return new Proxy({}, {
@@ -13337,6 +13985,7 @@ function createTransparentProxy(getter) {
     }
   });
 }
+__name(createTransparentProxy, "createTransparentProxy");
 function stringifyPrimitive(value) {
   if (typeof value === "bigint")
     return value.toString() + "n";
@@ -13344,11 +13993,13 @@ function stringifyPrimitive(value) {
     return `"${value}"`;
   return `${value}`;
 }
+__name(stringifyPrimitive, "stringifyPrimitive");
 function optionalKeys(shape) {
   return Object.keys(shape).filter((k) => {
     return shape[k]._zod.optin !== void 0 && shape[k]._zod.optout === "optional";
   });
 }
+__name(optionalKeys, "optionalKeys");
 var NUMBER_FORMAT_RANGES = /* @__PURE__ */ (() => ({
   safeint: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
   int32: [-2147483648, 2147483647],
@@ -13371,6 +14022,7 @@ function pick(schema, mask) {
   mirrorShape(newShape, schema, maskedKeys(schema, mask));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
+__name(pick, "pick");
 function maskedKeys(schema, mask) {
   const raw = sourceShape(schema);
   const keys = [];
@@ -13383,6 +14035,7 @@ function maskedKeys(schema, mask) {
   }
   return keys;
 }
+__name(maskedKeys, "maskedKeys");
 function omit(schema, mask) {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
@@ -13395,6 +14048,7 @@ function omit(schema, mask) {
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)).filter((key) => !omitted.has(key)));
   return clone(schema, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
+__name(omit, "omit");
 function extend(schema, shape) {
   if (!isPlainObject(shape)) {
     throw new Error("Invalid input to extend: expected a plain object");
@@ -13411,18 +14065,21 @@ function extend(schema, shape) {
   }
   return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
 }
+__name(extend, "extend");
 function extended(schema, shape) {
   const newShape = {};
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)));
   mirrorProps(newShape, shape);
   return newShape;
 }
+__name(extended, "extended");
 function safeExtend(schema, shape) {
   if (!isPlainObject(shape)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
   return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape) }));
 }
+__name(safeExtend, "safeExtend");
 function merge(a, b) {
   if (!b?._zod?.def) {
     throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
@@ -13442,6 +14099,7 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
+__name(merge, "merge");
 function partial(Class2, schema, mask, name = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
@@ -13454,6 +14112,7 @@ function partial(Class2, schema, mask, name = "partial") {
   mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
+__name(partial, "partial");
 function required(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -13463,6 +14122,7 @@ function required(Class2, schema, mask) {
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
+__name(required, "required");
 function aborted(x, startIndex = 0) {
   if (x.aborted === true)
     return true;
@@ -13473,6 +14133,7 @@ function aborted(x, startIndex = 0) {
   }
   return false;
 }
+__name(aborted, "aborted");
 function explicitlyAborted(x, startIndex = 0) {
   if (x.aborted === true)
     return true;
@@ -13483,6 +14144,7 @@ function explicitlyAborted(x, startIndex = 0) {
   }
   return false;
 }
+__name(explicitlyAborted, "explicitlyAborted");
 function prefixIssues(path, issues) {
   return issues.map((iss) => {
     var _a3;
@@ -13491,9 +14153,11 @@ function prefixIssues(path, issues) {
     return iss;
   });
 }
+__name(prefixIssues, "prefixIssues");
 function unwrapMessage(message) {
   return typeof message === "string" ? message : message?.message;
 }
+__name(unwrapMessage, "unwrapMessage");
 function sizeCaps(defChecks) {
   const caps = [];
   for (const ch of defChecks ?? []) {
@@ -13506,12 +14170,14 @@ function sizeCaps(defChecks) {
   }
   return caps;
 }
+__name(sizeCaps, "sizeCaps");
 function attachSchema(issues, start, inst) {
   var _a3;
   for (let i = start; i < issues.length; i++) {
     (_a3 = issues[i]).schema ?? (_a3.schema = inst);
   }
 }
+__name(attachSchema, "attachSchema");
 function finalizeIssue(iss, ctx, config2) {
   var _a3;
   const traits = iss.inst?._zod?.traits;
@@ -13536,6 +14202,7 @@ function finalizeIssue(iss, ctx, config2) {
   }
   return full;
 }
+__name(finalizeIssue, "finalizeIssue");
 function getSizableOrigin(input) {
   if (input instanceof Set)
     return "set";
@@ -13545,6 +14212,7 @@ function getSizableOrigin(input) {
     return "file";
   return "unknown";
 }
+__name(getSizableOrigin, "getSizableOrigin");
 var highSurrogate = /[\uD800-\uDBFF]/;
 function codePointLength(str) {
   const units = str.length;
@@ -13559,6 +14227,7 @@ function codePointLength(str) {
   }
   return count;
 }
+__name(codePointLength, "codePointLength");
 function getLengthableOrigin(input) {
   if (Array.isArray(input))
     return "array";
@@ -13566,6 +14235,7 @@ function getLengthableOrigin(input) {
     return "string";
   return "unknown";
 }
+__name(getLengthableOrigin, "getLengthableOrigin");
 function parsedType(data) {
   const t = typeof data;
   switch (t) {
@@ -13587,6 +14257,7 @@ function parsedType(data) {
   }
   return t;
 }
+__name(parsedType, "parsedType");
 function issue(...args) {
   const [iss, input, inst] = args;
   if (typeof iss === "string") {
@@ -13599,11 +14270,13 @@ function issue(...args) {
   }
   return { ...iss };
 }
+__name(issue, "issue");
 function cleanEnum(obj) {
   return Object.entries(obj).filter(([k, _]) => {
     return Number.isNaN(Number.parseInt(k, 10));
   }).map((el) => el[1]);
 }
+__name(cleanEnum, "cleanEnum");
 function base64ToUint8Array(base642) {
   const binaryString = atob(base642);
   const bytes = new Uint8Array(binaryString.length);
@@ -13612,6 +14285,7 @@ function base64ToUint8Array(base642) {
   }
   return bytes;
 }
+__name(base64ToUint8Array, "base64ToUint8Array");
 function uint8ArrayToBase64(bytes) {
   let binaryString = "";
   for (let i = 0; i < bytes.length; i++) {
@@ -13619,14 +14293,17 @@ function uint8ArrayToBase64(bytes) {
   }
   return btoa(binaryString);
 }
+__name(uint8ArrayToBase64, "uint8ArrayToBase64");
 function base64urlToUint8Array(base64url3) {
   const base642 = base64url3.replace(/-/g, "+").replace(/_/g, "/");
   const padding = "=".repeat((4 - base642.length % 4) % 4);
   return base64ToUint8Array(base642 + padding);
 }
+__name(base64urlToUint8Array, "base64urlToUint8Array");
 function uint8ArrayToBase64url(bytes) {
   return uint8ArrayToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
+__name(uint8ArrayToBase64url, "uint8ArrayToBase64url");
 function hexToUint8Array(hex) {
   const cleanHex = hex.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0) {
@@ -13638,10 +14315,15 @@ function hexToUint8Array(hex) {
   }
   return bytes;
 }
+__name(hexToUint8Array, "hexToUint8Array");
 function uint8ArrayToHex(bytes) {
   return Array.from(bytes).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+__name(uint8ArrayToHex, "uint8ArrayToHex");
 var Class = class {
+  static {
+    __name(this, "Class");
+  }
   constructor(..._args) {
   }
 };
@@ -13654,13 +14336,16 @@ function members(proto, table) {
       defineBound(proto, key, desc.value);
   }
 }
+__name(members, "members");
 function own(inst, key, value, enumerable = true) {
   Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
   return value;
 }
+__name(own, "own");
 function hide(inst, key, value) {
   return own(inst, key, value, false);
 }
+__name(hide, "hide");
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table) {
   for (const key in computes) {
@@ -13678,6 +14363,7 @@ function derived(computes, table) {
   }
   return table;
 }
+__name(derived, "derived");
 function defineBound(proto, key, fn) {
   Object.defineProperty(proto, key, {
     configurable: true,
@@ -13689,10 +14375,12 @@ function defineBound(proto, key, fn) {
     }
   });
 }
+__name(defineBound, "defineBound");
 function claim(inst, sentinel) {
   const proto = Object.getPrototypeOf(inst);
   return sentinel in proto ? void 0 : proto;
 }
+__name(claim, "claim");
 var installing;
 var broke = false;
 var breaker = {
@@ -13734,6 +14422,7 @@ function defineLazyInternal(inst, key, compute) {
     }
   });
 }
+__name(defineLazyInternal, "defineLazyInternal");
 function installLazyProp(inst, key, make, enumerable) {
   const proto = claim(inst, key);
   if (!proto)
@@ -13752,12 +14441,14 @@ function installLazyProp(inst, key, make, enumerable) {
     }
   });
 }
+__name(installLazyProp, "installLazyProp");
 var CONSTANT_CATCH = "~constantCatch";
 function constantCatch(value) {
-  const fn = () => value;
+  const fn = /* @__PURE__ */ __name(() => value, "fn");
   fn[CONSTANT_CATCH] = true;
   return fn;
 }
+__name(constantCatch, "constantCatch");
 
 // node_modules/zod/v4/core/core.js
 var _a;
@@ -13783,6 +14474,7 @@ function newError(Definition) {
   }
   return new Definition();
 }
+__name(newError, "newError");
 // @__NO_SIDE_EFFECTS__
 function $constructor(name, initializer3, proto, params) {
   const zodProto = {};
@@ -13791,6 +14483,7 @@ function $constructor(name, initializer3, proto, params) {
     this.constr = _;
     this.traits = /* @__PURE__ */ new Set();
   }
+  __name(Internals, "Internals");
   Internals.prototype = zodProto;
   const protoMembers = proto;
   const initialized = protoMembers && /* @__PURE__ */ new WeakSet();
@@ -13828,8 +14521,12 @@ function $constructor(name, initializer3, proto, params) {
       }
     }
   }
+  __name(init, "init");
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
+    static {
+      __name(this, "Definition");
+    }
   }
   Object.defineProperty(Definition, "name", { value: name });
   function _(def) {
@@ -13847,23 +14544,31 @@ function $constructor(name, initializer3, proto, params) {
       pp(inst);
     return inst;
   }
+  __name(_, "_");
   Object.defineProperty(_, "init", { value: init });
   Object.defineProperty(_, Symbol.hasInstance, {
-    value: (inst) => {
+    value: /* @__PURE__ */ __name((inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
       return inst?._zod?.traits?.has(name);
-    }
+    }, "value")
   });
   Object.defineProperty(_, "name", { value: name });
   return _;
 }
+__name($constructor, "$constructor");
 var $ZodAsyncError = class extends Error {
+  static {
+    __name(this, "$ZodAsyncError");
+  }
   constructor() {
     super(`Encountered Promise during synchronous parse. Use .parseAsync() instead.`);
   }
 };
 var $ZodEncodeError = class extends Error {
+  static {
+    __name(this, "$ZodEncodeError");
+  }
   constructor(name) {
     super(`Encountered unidirectional transform during encode: ${name}`);
     this.name = "ZodEncodeError";
@@ -13876,6 +14581,7 @@ function config(newConfig) {
     Object.assign(globalConfig, newConfig);
   return globalConfig;
 }
+__name(config, "config");
 
 // node_modules/zod/v4/core/errors.js
 function _getMessage() {
@@ -13883,9 +14589,11 @@ function _getMessage() {
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
   return internals.message;
 }
+__name(_getMessage, "_getMessage");
 function _setMessage(value) {
   this._zod.message = value;
 }
+__name(_setMessage, "_setMessage");
 var _messageDesc = {
   get: _getMessage,
   set: _setMessage,
@@ -13894,7 +14602,7 @@ var _messageDesc = {
 };
 var _issuesDesc = { value: void 0, enumerable: false };
 var _installedToString = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
-var initializer = (inst, def) => {
+var initializer = /* @__PURE__ */ __name((inst, def) => {
   inst.name = "$ZodError";
   _issuesDesc.value = def;
   Object.defineProperty(inst, "issues", _issuesDesc);
@@ -13907,7 +14615,7 @@ var initializer = (inst, def) => {
       configurable: true,
       enumerable: false,
       get() {
-        const value = () => this.message;
+        const value = /* @__PURE__ */ __name(() => this.message, "value");
         Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
         return value;
       },
@@ -13916,7 +14624,7 @@ var initializer = (inst, def) => {
       }
     });
   }
-};
+}, "initializer");
 var $ZodError = $constructor("$ZodError", initializer);
 var $ZodRealError = $constructor("$ZodError", initializer, void 0, {
   Parent: Error
@@ -13931,6 +14639,7 @@ function node(obj, key, make) {
   }
   return obj[key];
 }
+__name(node, "node");
 function flattenError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = {};
   const formErrors = [];
@@ -13943,9 +14652,10 @@ function flattenError(error2, mapper = (issue2) => issue2.message) {
   }
   return { formErrors, fieldErrors };
 }
+__name(flattenError, "flattenError");
 function formatError(error2, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error3, path = []) => {
+  const processError = /* @__PURE__ */ __name((error3, path = []) => {
     for (const issue2 of error3.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
         issue2.errors.map((issues) => processError({ issues }, [...path, ...issue2.path]));
@@ -13987,17 +14697,19 @@ function formatError(error2, mapper = (issue2) => issue2.message) {
         }
       }
     }
-  };
+  }, "processError");
   processError(error2);
   return fieldErrors;
 }
+__name(formatError, "formatError");
 
 // node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
-var _parse = (_Err) => {
-  const fn = (schema, value, _ctx, _params) => {
+__name(finalizeParams, "finalizeParams");
+var _parse = /* @__PURE__ */ __name((_Err) => {
+  const fn = /* @__PURE__ */ __name((schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
     const result = schema._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise) {
@@ -14009,11 +14721,11 @@ var _parse = (_Err) => {
       throw e;
     }
     return result.value;
-  };
+  }, "fn");
   return fn;
-};
-var _parseAsync = (_Err) => {
-  const fn = async (schema, value, _ctx, params) => {
+}, "_parse");
+var _parseAsync = /* @__PURE__ */ __name((_Err) => {
+  const fn = /* @__PURE__ */ __name(async (schema, value, _ctx, params) => {
     const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
     let result = schema._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise)
@@ -14024,17 +14736,17 @@ var _parseAsync = (_Err) => {
       throw e;
     }
     return result.value;
-  };
+  }, "fn");
   return fn;
-};
-var _safeParse = (_Err) => (schema, value, _ctx) => {
+}, "_parseAsync");
+var _safeParse = /* @__PURE__ */ __name((_Err) => (schema, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
   return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
-};
+}, "_safeParse");
 var safeParse = /* @__PURE__ */ _safeParse($ZodRealError);
 function failure(Err, issues, ctx) {
   let error2;
@@ -14055,16 +14767,17 @@ function failure(Err, issues, ctx) {
     }
   };
 }
-var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
+__name(failure, "failure");
+var _safeParseAsync = /* @__PURE__ */ __name((_Err) => async (schema, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
   let result = schema._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
-};
+}, "_safeParseAsync");
 var COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
-var validate = ((schema, value, _ctx) => {
+var validate = /* @__PURE__ */ __name(((schema, value, _ctx) => {
   const validator = schema._zod.bag.validator;
   if (validator !== void 0) {
     if (validator(value) !== COMPILE_INVALID)
@@ -14073,7 +14786,7 @@ var validate = ((schema, value, _ctx) => {
       return false;
   }
   return validateFallback(schema, value, _ctx);
-});
+}), "validate");
 function validateFallback(schema, value, _ctx) {
   const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
   const fallbackRun = schema._zod.bag.fallbackRun;
@@ -14089,57 +14802,58 @@ function validateFallback(schema, value, _ctx) {
   }
   return result.issues.length === 0;
 }
-var validateAsync = async (schema, value, _ctx) => {
+__name(validateFallback, "validateFallback");
+var validateAsync = /* @__PURE__ */ __name(async (schema, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
   let result = schema._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length === 0;
-};
-var _encode = (_Err) => {
+}, "validateAsync");
+var _encode = /* @__PURE__ */ __name((_Err) => {
   const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
+  const fn = /* @__PURE__ */ __name((schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
     return parse3(schema, value, ctx, finalizeParams(fn, _params));
-  };
+  }, "fn");
   return fn;
-};
-var _decode = (_Err) => {
+}, "_encode");
+var _decode = /* @__PURE__ */ __name((_Err) => {
   const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
+  const fn = /* @__PURE__ */ __name((schema, value, _ctx, _params) => {
     return parse3(schema, value, _ctx, finalizeParams(fn, _params));
-  };
+  }, "fn");
   return fn;
-};
-var _encodeAsync = (_Err) => {
+}, "_decode");
+var _encodeAsync = /* @__PURE__ */ __name((_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
+  const fn = /* @__PURE__ */ __name(async (schema, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
     return await parseAsync3(schema, value, ctx, finalizeParams(fn, _params));
-  };
+  }, "fn");
   return fn;
-};
-var _decodeAsync = (_Err) => {
+}, "_encodeAsync");
+var _decodeAsync = /* @__PURE__ */ __name((_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
+  const fn = /* @__PURE__ */ __name(async (schema, value, _ctx, _params) => {
     return await parseAsync3(schema, value, _ctx, finalizeParams(fn, _params));
-  };
+  }, "fn");
   return fn;
-};
-var _safeEncode = (_Err) => (schema, value, _ctx) => {
+}, "_decodeAsync");
+var _safeEncode = /* @__PURE__ */ __name((_Err) => (schema, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
   return _safeParse(_Err)(schema, value, ctx);
-};
-var _safeDecode = (_Err) => (schema, value, _ctx) => {
+}, "_safeEncode");
+var _safeDecode = /* @__PURE__ */ __name((_Err) => (schema, value, _ctx) => {
   return _safeParse(_Err)(schema, value, _ctx);
-};
-var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
+}, "_safeDecode");
+var _safeEncodeAsync = /* @__PURE__ */ __name((_Err) => async (schema, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
   return _safeParseAsync(_Err)(schema, value, ctx);
-};
-var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
+}, "_safeEncodeAsync");
+var _safeDecodeAsync = /* @__PURE__ */ __name((_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
-};
+}, "_safeDecodeAsync");
 
 // node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
@@ -14151,18 +14865,20 @@ var nanoid = /^[a-zA-Z0-9_-]{21}$/;
 function nanoidOfLength(length) {
   return new RegExp(`^[a-zA-Z0-9_-]{${length}}$`);
 }
+__name(nanoidOfLength, "nanoidOfLength");
 var duration = /^P(?:(\d+W)|(?!.*W)(?=\d|T\d)(\d+Y)?(\d+M)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+([.,]\d+)?S)?)?)$/;
 var guid = /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
-var uuid = (version3) => {
+var uuid = /* @__PURE__ */ __name((version3) => {
   if (!version3)
     return /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/;
   return new RegExp(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-${version3}[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$`);
-};
+}, "uuid");
 var email = /^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$/;
 var _emoji = `^(?=[\\s\\S]*[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\u20E3])[\\p{Extended_Pictographic}\\p{Emoji_Component}]+$`;
 function emoji() {
   return new RegExp(_emoji, "u");
 }
+__name(emoji, "emoji");
 var ipv4 = /^(?:(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$/;
 var ipv6 = /^(([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:))$/;
 var cidrv4 = /^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\/([0-9]|[1-2][0-9]|3[0-2])$/;
@@ -14175,15 +14891,18 @@ var dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][
 function anchor(source) {
   return new RegExp(`^${source}$`);
 }
+__name(anchor, "anchor");
 var date = /* @__PURE__ */ anchor(dateSource);
 function timeSource(args) {
   const hhmm = `(?:[01]\\d|2[0-3]):[0-5]\\d`;
   const regex = typeof args.precision === "number" ? args.precision === -1 ? `${hhmm}` : args.precision === 0 ? `${hhmm}:[0-5]\\d` : `${hhmm}:[0-5]\\d\\.\\d{${args.precision}}` : args.seconds ? `${hhmm}:[0-5]\\d(?:\\.\\d+)?` : `${hhmm}(?::[0-5]\\d(?:\\.\\d+)?)?`;
   return regex;
 }
+__name(timeSource, "timeSource");
 function time(args) {
   return new RegExp(`^${timeSource(args)}$`);
 }
+__name(time, "time");
 function datetime(args) {
   const opts = ["Z"];
   if (args.offset)
@@ -14192,6 +14911,7 @@ function datetime(args) {
   const timeRegex = args.local ? `${qualified}|${timeSource({ precision: args.precision })}` : qualified;
   return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
 }
+__name(datetime, "datetime");
 var anyString = /^[\s\S]{0,}$/;
 var integer = /^-?\d+$/;
 var number = /^-?\d+(?:\.\d+)?$/;
@@ -14207,10 +14927,10 @@ var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   inst._zod.def = def;
   (_a3 = inst._zod).onattach ?? (_a3.onattach = []);
 });
-var _whenHasLength = (payload) => {
+var _whenHasLength = /* @__PURE__ */ __name((payload) => {
   const val = payload.value;
   return !nullish(val) && val.length !== void 0;
-};
+}, "_whenHasLength");
 var numericOriginMap = {
   number: "number",
   bigint: "bigint",
@@ -14522,6 +15242,9 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
 
 // node_modules/zod/v4/core/doc.js
 var Doc = class {
+  static {
+    __name(this, "Doc");
+  }
   constructor(args = [], closed = {}) {
     this.content = [];
     this.indent = 0;
@@ -14588,7 +15311,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
       inst._zod.run = inst._zod.parse;
     });
   } else {
-    const runChecks = (payload, checks2, ctx) => {
+    const runChecks = /* @__PURE__ */ __name((payload, checks2, ctx) => {
       if (payload.memo)
         return payload;
       let isAborted = aborted(payload);
@@ -14633,8 +15356,8 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
         });
       }
       return payload;
-    };
-    const handleCanaryResult = (canary, payload, ctx) => {
+    }, "runChecks");
+    const handleCanaryResult = /* @__PURE__ */ __name((canary, payload, ctx) => {
       if (aborted(canary)) {
         canary.aborted = true;
         return canary;
@@ -14646,7 +15369,7 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
         return checkResult.then((checkResult2) => inst._zod.parse(checkResult2, ctx));
       }
       return inst._zod.parse(checkResult, ctx);
-    };
+    }, "handleCanaryResult");
     inst._zod.run = (payload, ctx) => {
       if (ctx.skipChecks) {
         return inst._zod.parse(payload, ctx);
@@ -14678,14 +15401,15 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     own(this, "~standard", value);
   }
 });
-var toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value };
+var toStandardResult = /* @__PURE__ */ __name((r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value }, "toStandardResult");
 async function validateAsync2(inst, value) {
   const ctx = { async: true };
   return toStandardResult(await inst._zod.run({ value, issues: [] }, ctx), ctx);
 }
+__name(validateAsync2, "validateAsync");
 function standardProps(inst) {
   return {
-    validate: (value) => {
+    validate: /* @__PURE__ */ __name((value) => {
       const ctx = { async: false };
       try {
         const r = inst._zod.run({ value, issues: [] }, ctx);
@@ -14694,11 +15418,12 @@ function standardProps(inst) {
       } catch (_) {
       }
       return validateAsync2(inst, value);
-    },
+    }, "validate"),
     vendor: "zod",
     version: 1
   };
 }
+__name(standardProps, "standardProps");
 var $ZodString = /* @__PURE__ */ $constructor("$ZodString", (inst, def) => {
   $ZodType.init(inst, def);
   inst._zod.pattern = def.pattern ?? anyString;
@@ -14763,12 +15488,14 @@ function canParseURL(input) {
     return false;
   }
 }
+__name(canParseURL, "canParseURL");
 function validateURL(trimmed, def) {
   if (!("normalize" in def) && !("hostname" in def) && !("protocol" in def)) {
     return canParseURL(trimmed) || URL_UNPARSEABLE;
   }
   return parseURLObject(trimmed, def);
 }
+__name(validateURL, "validateURL");
 function parseURLObject(trimmed, def) {
   if (!def.normalize && def.protocol?.source === httpProtocol.source && !/^https?:\/\//i.test(trimmed)) {
     return URL_BAD_FORMAT;
@@ -14784,18 +15511,22 @@ function parseURLObject(trimmed, def) {
     return URL_UNPARSEABLE;
   }
 }
+__name(parseURLObject, "parseURLObject");
 var asciiTabOrNewline = /[\t\n\r]/g;
 function stripTabAndNewline(value) {
   return value.replace(asciiTabOrNewline, "");
 }
+__name(stripTabAndNewline, "stripTabAndNewline");
 function urlHostnameOk(url, hostname) {
   hostname.lastIndex = 0;
   return hostname.test(url.hostname);
 }
+__name(urlHostnameOk, "urlHostnameOk");
 function urlProtocolOk(url, protocol) {
   protocol.lastIndex = 0;
   return protocol.test(url.protocol.endsWith(":") ? url.protocol.slice(0, -1) : url.protocol);
 }
+__name(urlProtocolOk, "urlProtocolOk");
 var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
   $ZodStringFormat.init(inst, def);
   inst._zod.check = (payload) => {
@@ -14918,6 +15649,7 @@ function isValidIPv6(value) {
     return false;
   return canParseURL(`http://[${value}]`);
 }
+__name(isValidIPv6, "isValidIPv6");
 var $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
   def.pattern ?? (def.pattern = ipv6);
   $ZodStringFormat.init(inst, def);
@@ -14951,6 +15683,7 @@ function isValidCIDRv6(value) {
     return false;
   return isValidIPv6(address);
 }
+__name(isValidCIDRv6, "isValidCIDRv6");
 var $ZodCIDRv6 = /* @__PURE__ */ $constructor("$ZodCIDRv6", (inst, def) => {
   def.pattern ?? (def.pattern = cidrv6);
   $ZodStringFormat.init(inst, def);
@@ -14980,6 +15713,7 @@ function isValidBase64(data) {
     return false;
   }
 }
+__name(isValidBase64, "isValidBase64");
 var base64Charset = /^[0-9a-zA-Z+/]*={0,2}$/;
 var $ZodBase64 = /* @__PURE__ */ $constructor("$ZodBase64", (inst, def) => {
   def.pattern ?? (def.pattern = base64Charset);
@@ -15004,6 +15738,7 @@ function isValidBase64URL(data) {
   const padded = base642.padEnd(Math.ceil(base642.length / 4) * 4, "=");
   return isValidBase64(padded);
 }
+__name(isValidBase64URL, "isValidBase64URL");
 var $ZodBase64URL = /* @__PURE__ */ $constructor("$ZodBase64URL", (inst, def) => {
   def.pattern ?? (def.pattern = base64urlCharset);
   $ZodStringFormat.init(inst, def);
@@ -15043,6 +15778,7 @@ function isValidJWT(token, algorithm = null) {
     return false;
   }
 }
+__name(isValidJWT, "isValidJWT");
 var $ZodJWT = /* @__PURE__ */ $constructor("$ZodJWT", (inst, def) => {
   $ZodStringFormat.init(inst, def);
   inst._zod.check = (payload) => {
@@ -15161,13 +15897,15 @@ function capSize(inst, size) {
     return parse3(payload, ctx);
   };
 }
-var arraySize = (input) => Array.isArray(input) ? input.length : -1;
+__name(capSize, "capSize");
+var arraySize = /* @__PURE__ */ __name((input) => Array.isArray(input) ? input.length : -1, "arraySize");
 function handleArrayResult(result, final, index) {
   if (result.issues.length) {
     final.issues.push(...prefixIssues(index, result.issues));
   }
   final.value[index] = result.value;
 }
+__name(handleArrayResult, "handleArrayResult");
 var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
   $ZodType.init(inst, def);
   const memo2 = globalConfig.memoizer;
@@ -15238,6 +15976,7 @@ function handlePropertyResult(result, final, key, input, optin, optout) {
     final.value[key] = result.value;
   }
 }
+__name(handlePropertyResult, "handlePropertyResult");
 var NO_SYMBOL_KEYS = [];
 function normalizeDef(def) {
   const keys = Object.keys(def.shape);
@@ -15260,6 +15999,7 @@ function normalizeDef(def) {
     optionalKeys: new Set(okeys)
   };
 }
+__name(normalizeDef, "normalizeDef");
 function handleCatchall(proms, input, payload, ctx, def, inst, abortEarly) {
   const unrecognized = [];
   const keySet = def.keySet;
@@ -15308,17 +16048,18 @@ function handleCatchall(proms, input, payload, ctx, def, inst, abortEarly) {
     return payload;
   });
 }
+__name(handleCatchall, "handleCatchall");
 var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   $ZodType.init(inst, def);
   const desc = Object.getOwnPropertyDescriptor(def, "shape");
   const sh = desc?.get ? desc.get.raw : def.shape ?? {};
   if (sh) {
-    const get = () => {
+    const get = /* @__PURE__ */ __name(() => {
       const newSh = { ...sh };
       Object.defineProperty(def, "shape", { value: newSh });
       get.raw = newSh;
       return newSh;
-    };
+    }, "get");
     get.raw = sh;
     Object.defineProperty(def, "shape", { get });
   }
@@ -15391,12 +16132,12 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   const superParse = inst._zod.parse;
   const _normalized = cached(() => normalizeDef(def));
   const memo2 = globalConfig.memoizer;
-  const generateFastpass = (shape) => {
+  const generateFastpass = /* @__PURE__ */ __name((shape) => {
     const normalized = _normalized.value;
     const syms = normalized.symbolKeys;
     const doc = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
-    const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
-    const prefixStr = (id, k) => `
+    const parseStr = /* @__PURE__ */ __name((k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`, "parseStr");
+    const prefixStr = /* @__PURE__ */ __name((id, k) => `
           let ${id}_ab = false;
           for (let i = 0; i < ${id}.issues.length; i++) {
             const iss = ${id}.issues[i];
@@ -15407,7 +16148,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
           if (${id}_ab && ctx && ctx.abortEarly) {
             payload.value = newResult;
             return payload;
-          }`;
+          }`, "prefixStr");
     doc.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
@@ -15482,7 +16223,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     doc.write(`payload.value = newResult;`);
     doc.write(`return payload;`);
     return doc.compile();
-  };
+  }, "generateFastpass");
   let fastpass;
   const isObject2 = isObject;
   const jit = !globalConfig.jitless;
@@ -15533,6 +16274,7 @@ function handleUnionResults(results, final, inst, ctx) {
   });
   return final;
 }
+__name(handleUnionResults, "handleUnionResults");
 var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   $ZodType.init(inst, def);
   defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o) => o._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o) => o._zod.optin !== void 0) ? "optional" : void 0);
@@ -15596,6 +16338,7 @@ function discriminatorMap(def) {
   }
   return map;
 }
+__name(discriminatorMap, "discriminatorMap");
 var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnion", (inst, def) => {
   def.inclusive = false;
   $ZodUnion.init(inst, def);
@@ -15724,11 +16467,12 @@ function mergeValues(a, b) {
   }
   return { valid: false, mergeErrorPath: [] };
 }
+__name(mergeValues, "mergeValues");
 function handleIntersectionResults(result, left, right) {
   const unrecKeys = /* @__PURE__ */ new Map();
   let unrecIssue;
   const keyIssues = /* @__PURE__ */ new Map();
-  const collect = (iss, side) => {
+  const collect = /* @__PURE__ */ __name((iss, side) => {
     let keys;
     if (iss.code === "unrecognized_keys" && !iss.path?.length) {
       unrecIssue ?? (unrecIssue = iss);
@@ -15747,7 +16491,7 @@ function handleIntersectionResults(result, left, right) {
       unrecKeys.get(k)[side] = true;
     }
     return true;
-  };
+  }, "collect");
   for (const iss of left.issues) {
     if (!collect(iss, "l"))
       result.issues.push(iss);
@@ -15775,6 +16519,7 @@ function handleIntersectionResults(result, left, right) {
   result.value = merged.data;
   return result;
 }
+__name(handleIntersectionResults, "handleIntersectionResults");
 var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
   $ZodType.init(inst, def);
   const memo2 = globalConfig.memoizer;
@@ -16002,6 +16747,7 @@ function handleOptionalResult(payload, result) {
   payload.value = result.issues.length ? void 0 : result.value;
   return payload;
 }
+__name(handleOptionalResult, "handleOptionalResult");
 var $ZodOptional = /* @__PURE__ */ $constructor("$ZodOptional", (inst, def) => {
   $ZodType.init(inst, def);
   defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
@@ -16076,6 +16822,7 @@ function handleDefaultResult(payload, def) {
   }
   return payload;
 }
+__name(handleDefaultResult, "handleDefaultResult");
 var $ZodPrefault = /* @__PURE__ */ $constructor("$ZodPrefault", (inst, def) => {
   $ZodType.init(inst, def);
   inst._zod.optin = "defaulted";
@@ -16115,6 +16862,7 @@ function handleNonOptionalResult(payload, inst) {
   }
   return payload;
 }
+__name(handleNonOptionalResult, "handleNonOptionalResult");
 function handleCatchResult(payload, result, def, ctx) {
   if (!result.issues.length) {
     payload.value = result.value;
@@ -16132,6 +16880,7 @@ function handleCatchResult(payload, result, def, ctx) {
   });
   return payload;
 }
+__name(handleCatchResult, "handleCatchResult");
 var $ZodCatch = /* @__PURE__ */ $constructor("$ZodCatch", (inst, def) => {
   $ZodType.init(inst, def);
   defineLazyInternal(inst, "optin", (zod) => zod.def.innerType._zod.optin === "defaulted" ? "defaulted" : "optional");
@@ -16176,6 +16925,7 @@ function handlePipeResult(left, next, ctx) {
   }
   return next._zod.run({ value: left.value, issues: left.issues }, ctx);
 }
+__name(handlePipeResult, "handlePipeResult");
 var $ZodPreprocess = /* @__PURE__ */ $constructor("$ZodPreprocess", (inst, def) => {
   $ZodPipe.init(inst, def);
 });
@@ -16201,6 +16951,7 @@ function handleReadonlyResult(payload) {
     payload.value = Object.freeze(payload.value);
   return payload;
 }
+__name(handleReadonlyResult, "handleReadonlyResult");
 var $ZodCustom = /* @__PURE__ */ $constructor("$ZodCustom", (inst, def) => {
   $ZodCheck.init(inst, def);
   $ZodType.init(inst, def);
@@ -16234,9 +16985,13 @@ function handleRefineResult(result, payload, input, inst) {
     payload.issues.push(issue(_iss));
   }
 }
+__name(handleRefineResult, "handleRefineResult");
 
 // node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
+  static {
+    __name(this, "$ZodCyclicError");
+  }
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
     this.name = "ZodCyclicError";
@@ -16247,9 +17002,11 @@ var NO_ISSUES = [];
 function isRef(value) {
   return value !== null && typeof value === "object";
 }
+__name(isRef, "isRef");
 function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
 }
+__name(cloneIssues, "cloneIssues");
 var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
@@ -16262,14 +17019,14 @@ function isRecursive(inst, stack, resolve) {
     return PROVEN;
   stack.add(inst);
   let result = NONE;
-  const check = (child) => {
+  const check = /* @__PURE__ */ __name((child) => {
     if (result !== PROVEN && child?._zod) {
       const answer = isRecursive(child, stack, resolve);
       if (answer > result)
         result = answer;
     }
-  };
-  const shape = (sh, spread) => {
+  }, "check");
+  const shape = /* @__PURE__ */ __name((sh, spread) => {
     let answer = NONE;
     for (const key of Reflect.ownKeys(sh)) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
@@ -16280,11 +17037,11 @@ function isRecursive(inst, stack, resolve) {
         answer = child;
     }
     return answer;
-  };
-  const merge2 = (answer) => {
+  }, "shape");
+  const merge2 = /* @__PURE__ */ __name((answer) => {
     if (answer > result)
       result = answer;
-  };
+  }, "merge");
   const def = inst._zod.def;
   const kind = def.type;
   switch (kind) {
@@ -16386,11 +17143,13 @@ function isRecursive(inst, stack, resolve) {
   stack.delete(inst);
   return settle(inst, result);
 }
+__name(isRecursive, "isRecursive");
 function settle(inst, answer) {
   if (answer !== ASSUMED)
     recursive.set(inst, answer === PROVEN);
   return answer;
 }
+__name(settle, "settle");
 function bucketFor(state, inst) {
   let bucket = state.buckets.get(inst);
   if (!bucket) {
@@ -16399,6 +17158,7 @@ function bucketFor(state, inst) {
   }
   return bucket;
 }
+__name(bucketFor, "bucketFor");
 var handoff;
 var open = [];
 var memo = {
@@ -16417,11 +17177,11 @@ var memo = {
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
       const base = inst._zod.parse;
-      const wrapped = (payload, ctx) => {
+      const wrapped = /* @__PURE__ */ __name((payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
         return base(payload, ctx);
-      };
+      }, "wrapped");
       inst._zod.parse = wrapped;
       if (inst._zod.run === base)
         inst._zod.run = wrapped;
@@ -16436,7 +17196,7 @@ var memo = {
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
       const base = inst._zod.parse;
-      const wrapped = (payload, ctx) => {
+      const wrapped = /* @__PURE__ */ __name((payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
@@ -16494,7 +17254,7 @@ var memo = {
         if (entry)
           entry.issues = result.issues.length ? cloneIssues(result.issues) : NO_ISSUES;
         return result;
-      };
+      }, "wrapped");
       inst._zod.parse = wrapped;
       if (inst._zod.run === base)
         inst._zod.run = wrapped;
@@ -16504,13 +17264,15 @@ var memo = {
 function memoizer() {
   return memo;
 }
+__name(memoizer, "memoizer");
 function isBackEdge(ctx, value) {
   const backEdges = ctx[STATE]?.backEdges;
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
+__name(isBackEdge, "isBackEdge");
 
 // node_modules/zod/v4/locales/en.js
-var error = () => {
+var error = /* @__PURE__ */ __name(() => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
     file: { unit: "bytes", verb: "to have" },
@@ -16521,6 +17283,7 @@ var error = () => {
   function getSizing(origin) {
     return Sizable[origin] ?? null;
   }
+  __name(getSizing, "getSizing");
   const FormatDictionary = {
     regex: "input",
     email: "email address",
@@ -16566,6 +17329,7 @@ var error = () => {
     }
     return TypeDictionary[type] ?? type;
   }
+  __name(getTypeName, "getTypeName");
   return (issue2) => {
     switch (issue2.code) {
       case "invalid_type": {
@@ -16627,16 +17391,20 @@ var error = () => {
         return `Invalid input`;
     }
   };
-};
+}, "error");
 function en_default() {
   return {
     localeError: error()
   };
 }
+__name(en_default, "default");
 
 // node_modules/zod/v4/core/registries.js
 var _a2;
 var $ZodRegistry = class {
+  static {
+    __name(this, "$ZodRegistry");
+  }
   constructor() {
     this._map = /* @__PURE__ */ new WeakMap();
     this._idmap = /* @__PURE__ */ new Map();
@@ -16679,6 +17447,7 @@ var $ZodRegistry = class {
 function registry() {
   return new $ZodRegistry();
 }
+__name(registry, "registry");
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
@@ -16688,10 +17457,12 @@ function snapshotChecks(def) {
     def.checks = [...def.checks];
   return def;
 }
+__name(snapshotChecks, "snapshotChecks");
 // @__NO_SIDE_EFFECTS__
 function _string(Class2, params) {
   return new Class2(snapshotChecks({ type: "string", ...normalizeParams(params) }));
 }
+__name(_string, "_string");
 // @__NO_SIDE_EFFECTS__
 function _email(Class2, params) {
   return new Class2({
@@ -16702,6 +17473,7 @@ function _email(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_email, "_email");
 // @__NO_SIDE_EFFECTS__
 function _guid(Class2, params) {
   return new Class2({
@@ -16712,6 +17484,7 @@ function _guid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_guid, "_guid");
 // @__NO_SIDE_EFFECTS__
 function _uuid(Class2, params) {
   return new Class2({
@@ -16722,6 +17495,7 @@ function _uuid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_uuid, "_uuid");
 // @__NO_SIDE_EFFECTS__
 function _uuidv4(Class2, params) {
   return new Class2({
@@ -16733,6 +17507,7 @@ function _uuidv4(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_uuidv4, "_uuidv4");
 // @__NO_SIDE_EFFECTS__
 function _uuidv6(Class2, params) {
   return new Class2({
@@ -16744,6 +17519,7 @@ function _uuidv6(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_uuidv6, "_uuidv6");
 // @__NO_SIDE_EFFECTS__
 function _uuidv7(Class2, params) {
   return new Class2({
@@ -16755,6 +17531,7 @@ function _uuidv7(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_uuidv7, "_uuidv7");
 // @__NO_SIDE_EFFECTS__
 function _url(Class2, params) {
   return new Class2({
@@ -16765,6 +17542,7 @@ function _url(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_url, "_url");
 // @__NO_SIDE_EFFECTS__
 function _emoji2(Class2, params) {
   return new Class2({
@@ -16775,6 +17553,7 @@ function _emoji2(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_emoji2, "_emoji");
 // @__NO_SIDE_EFFECTS__
 function _nanoid(Class2, params) {
   return new Class2({
@@ -16785,6 +17564,7 @@ function _nanoid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_nanoid, "_nanoid");
 // @__NO_SIDE_EFFECTS__
 function _cuid(Class2, params) {
   return new Class2({
@@ -16795,6 +17575,7 @@ function _cuid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_cuid, "_cuid");
 // @__NO_SIDE_EFFECTS__
 function _cuid2(Class2, params) {
   return new Class2({
@@ -16805,6 +17586,7 @@ function _cuid2(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_cuid2, "_cuid2");
 // @__NO_SIDE_EFFECTS__
 function _ulid(Class2, params) {
   return new Class2({
@@ -16815,6 +17597,7 @@ function _ulid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_ulid, "_ulid");
 // @__NO_SIDE_EFFECTS__
 function _xid(Class2, params) {
   return new Class2({
@@ -16825,6 +17608,7 @@ function _xid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_xid, "_xid");
 // @__NO_SIDE_EFFECTS__
 function _ksuid(Class2, params) {
   return new Class2({
@@ -16835,6 +17619,7 @@ function _ksuid(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_ksuid, "_ksuid");
 // @__NO_SIDE_EFFECTS__
 function _ipv4(Class2, params) {
   return new Class2({
@@ -16845,6 +17630,7 @@ function _ipv4(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_ipv4, "_ipv4");
 // @__NO_SIDE_EFFECTS__
 function _ipv6(Class2, params) {
   return new Class2({
@@ -16855,6 +17641,7 @@ function _ipv6(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_ipv6, "_ipv6");
 // @__NO_SIDE_EFFECTS__
 function _cidrv4(Class2, params) {
   return new Class2({
@@ -16865,6 +17652,7 @@ function _cidrv4(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_cidrv4, "_cidrv4");
 // @__NO_SIDE_EFFECTS__
 function _cidrv6(Class2, params) {
   return new Class2({
@@ -16875,6 +17663,7 @@ function _cidrv6(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_cidrv6, "_cidrv6");
 // @__NO_SIDE_EFFECTS__
 function _base64(Class2, params) {
   return new Class2({
@@ -16885,6 +17674,7 @@ function _base64(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_base64, "_base64");
 // @__NO_SIDE_EFFECTS__
 function _base64url(Class2, params) {
   return new Class2({
@@ -16895,6 +17685,7 @@ function _base64url(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_base64url, "_base64url");
 // @__NO_SIDE_EFFECTS__
 function _e164(Class2, params) {
   return new Class2({
@@ -16905,6 +17696,7 @@ function _e164(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_e164, "_e164");
 // @__NO_SIDE_EFFECTS__
 function _jwt(Class2, params) {
   return new Class2({
@@ -16915,6 +17707,7 @@ function _jwt(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_jwt, "_jwt");
 // @__NO_SIDE_EFFECTS__
 function _isoDateTime(Class2, params) {
   return new Class2({
@@ -16927,6 +17720,7 @@ function _isoDateTime(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_isoDateTime, "_isoDateTime");
 // @__NO_SIDE_EFFECTS__
 function _isoDate(Class2, params) {
   return new Class2({
@@ -16936,6 +17730,7 @@ function _isoDate(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_isoDate, "_isoDate");
 // @__NO_SIDE_EFFECTS__
 function _isoTime(Class2, params) {
   return new Class2({
@@ -16946,6 +17741,7 @@ function _isoTime(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_isoTime, "_isoTime");
 // @__NO_SIDE_EFFECTS__
 function _isoDuration(Class2, params) {
   return new Class2({
@@ -16955,10 +17751,12 @@ function _isoDuration(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_isoDuration, "_isoDuration");
 // @__NO_SIDE_EFFECTS__
 function _number(Class2, params) {
   return new Class2(snapshotChecks({ type: "number", checks: [], ...normalizeParams(params) }));
 }
+__name(_number, "_number");
 // @__NO_SIDE_EFFECTS__
 function _int(Class2, params) {
   return new Class2({
@@ -16969,6 +17767,7 @@ function _int(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_int, "_int");
 // @__NO_SIDE_EFFECTS__
 function _boolean(Class2, params) {
   return new Class2({
@@ -16976,6 +17775,7 @@ function _boolean(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_boolean, "_boolean");
 // @__NO_SIDE_EFFECTS__
 function _null2(Class2, params) {
   return new Class2({
@@ -16983,12 +17783,14 @@ function _null2(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_null2, "_null");
 // @__NO_SIDE_EFFECTS__
 function _unknown(Class2) {
   return new Class2({
     type: "unknown"
   });
 }
+__name(_unknown, "_unknown");
 // @__NO_SIDE_EFFECTS__
 function _never(Class2, params) {
   return new Class2({
@@ -16996,6 +17798,7 @@ function _never(Class2, params) {
     ...normalizeParams(params)
   });
 }
+__name(_never, "_never");
 // @__NO_SIDE_EFFECTS__
 function _lt(value, params) {
   return new $ZodCheckLessThan({
@@ -17005,6 +17808,7 @@ function _lt(value, params) {
     inclusive: false
   });
 }
+__name(_lt, "_lt");
 // @__NO_SIDE_EFFECTS__
 function _lte(value, params) {
   return new $ZodCheckLessThan({
@@ -17014,6 +17818,7 @@ function _lte(value, params) {
     inclusive: true
   });
 }
+__name(_lte, "_lte");
 // @__NO_SIDE_EFFECTS__
 function _gt(value, params) {
   return new $ZodCheckGreaterThan({
@@ -17023,6 +17828,7 @@ function _gt(value, params) {
     inclusive: false
   });
 }
+__name(_gt, "_gt");
 // @__NO_SIDE_EFFECTS__
 function _gte(value, params) {
   return new $ZodCheckGreaterThan({
@@ -17032,6 +17838,7 @@ function _gte(value, params) {
     inclusive: true
   });
 }
+__name(_gte, "_gte");
 // @__NO_SIDE_EFFECTS__
 function _multipleOf(value, params) {
   return new $ZodCheckMultipleOf({
@@ -17040,6 +17847,7 @@ function _multipleOf(value, params) {
     value
   });
 }
+__name(_multipleOf, "_multipleOf");
 // @__NO_SIDE_EFFECTS__
 function _maxLength(maximum, params) {
   const ch = new $ZodCheckMaxLength({
@@ -17049,6 +17857,7 @@ function _maxLength(maximum, params) {
   });
   return ch;
 }
+__name(_maxLength, "_maxLength");
 // @__NO_SIDE_EFFECTS__
 function _minLength(minimum, params) {
   return new $ZodCheckMinLength({
@@ -17057,6 +17866,7 @@ function _minLength(minimum, params) {
     minimum
   });
 }
+__name(_minLength, "_minLength");
 // @__NO_SIDE_EFFECTS__
 function _length(length, params) {
   return new $ZodCheckLengthEquals({
@@ -17065,6 +17875,7 @@ function _length(length, params) {
     length
   });
 }
+__name(_length, "_length");
 // @__NO_SIDE_EFFECTS__
 function _regex(pattern, params) {
   return new $ZodCheckRegex({
@@ -17074,6 +17885,7 @@ function _regex(pattern, params) {
     pattern
   });
 }
+__name(_regex, "_regex");
 // @__NO_SIDE_EFFECTS__
 function _lowercase(params) {
   return new $ZodCheckLowerCase({
@@ -17082,6 +17894,7 @@ function _lowercase(params) {
     ...normalizeParams(params)
   });
 }
+__name(_lowercase, "_lowercase");
 // @__NO_SIDE_EFFECTS__
 function _uppercase(params) {
   return new $ZodCheckUpperCase({
@@ -17090,6 +17903,7 @@ function _uppercase(params) {
     ...normalizeParams(params)
   });
 }
+__name(_uppercase, "_uppercase");
 // @__NO_SIDE_EFFECTS__
 function _includes(includes, params) {
   return new $ZodCheckIncludes({
@@ -17099,6 +17913,7 @@ function _includes(includes, params) {
     includes
   });
 }
+__name(_includes, "_includes");
 // @__NO_SIDE_EFFECTS__
 function _startsWith(prefix, params) {
   return new $ZodCheckStartsWith({
@@ -17108,6 +17923,7 @@ function _startsWith(prefix, params) {
     prefix
   });
 }
+__name(_startsWith, "_startsWith");
 // @__NO_SIDE_EFFECTS__
 function _endsWith(suffix, params) {
   return new $ZodCheckEndsWith({
@@ -17117,6 +17933,7 @@ function _endsWith(suffix, params) {
     suffix
   });
 }
+__name(_endsWith, "_endsWith");
 // @__NO_SIDE_EFFECTS__
 function _overwrite(tx) {
   return new $ZodCheckOverwrite({
@@ -17124,26 +17941,32 @@ function _overwrite(tx) {
     tx
   });
 }
+__name(_overwrite, "_overwrite");
 // @__NO_SIDE_EFFECTS__
 function _normalize(form) {
   return /* @__PURE__ */ _overwrite((input) => input.normalize(form));
 }
+__name(_normalize, "_normalize");
 // @__NO_SIDE_EFFECTS__
 function _trim() {
   return /* @__PURE__ */ _overwrite((input) => input.trim());
 }
+__name(_trim, "_trim");
 // @__NO_SIDE_EFFECTS__
 function _toLowerCase() {
   return /* @__PURE__ */ _overwrite((input) => input.toLowerCase());
 }
+__name(_toLowerCase, "_toLowerCase");
 // @__NO_SIDE_EFFECTS__
 function _toUpperCase() {
   return /* @__PURE__ */ _overwrite((input) => input.toUpperCase());
 }
+__name(_toUpperCase, "_toUpperCase");
 // @__NO_SIDE_EFFECTS__
 function _slugify() {
   return /* @__PURE__ */ _overwrite((input) => slugify(input));
 }
+__name(_slugify, "_slugify");
 // @__NO_SIDE_EFFECTS__
 function _array(Class2, element, params) {
   return new Class2({
@@ -17155,6 +17978,7 @@ function _array(Class2, element, params) {
     ...normalizeParams(params)
   });
 }
+__name(_array, "_array");
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
   const norm = normalizeParams(_params);
@@ -17167,6 +17991,7 @@ function _custom(Class2, fn, _params) {
   });
   return schema;
 }
+__name(_custom, "_custom");
 // @__NO_SIDE_EFFECTS__
 function _refine(Class2, fn, _params) {
   const schema = new Class2({
@@ -17177,6 +18002,7 @@ function _refine(Class2, fn, _params) {
   });
   return schema;
 }
+__name(_refine, "_refine");
 // @__NO_SIDE_EFFECTS__
 function _superRefine(fn, params) {
   const ch = /* @__PURE__ */ _check((payload) => {
@@ -17199,6 +18025,7 @@ function _superRefine(fn, params) {
   }, params);
   return ch;
 }
+__name(_superRefine, "_superRefine");
 // @__NO_SIDE_EFFECTS__
 function _check(fn, params) {
   const ch = new $ZodCheck({
@@ -17208,6 +18035,7 @@ function _check(fn, params) {
   ch._zod.check = fn;
   return ch;
 }
+__name(_check, "_check");
 
 // node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
@@ -17220,6 +18048,7 @@ function assignProps(target, ...sources) {
   }
   return target;
 }
+__name(assignProps, "assignProps");
 function initializeContext(params) {
   let target = params?.target ?? "draft-2020-12";
   if (target === "draft-4")
@@ -17245,6 +18074,7 @@ function initializeContext(params) {
     external: params?.external ?? void 0
   };
 }
+__name(initializeContext, "initializeContext");
 function handleUnrepresentable(schema, ctx, json, params, message) {
   const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema, path: params.path, message }) : ctx.unrepresentable;
   if (result === "any")
@@ -17254,6 +18084,7 @@ function handleUnrepresentable(schema, ctx, json, params, message) {
   Object.assign(json, result);
   return true;
 }
+__name(handleUnrepresentable, "handleUnrepresentable");
 function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
   var _a3;
   const def = schema._zod.def;
@@ -17310,9 +18141,11 @@ function processSchema(schema, ctx, _params = { path: [], schemaPath: [] }) {
   const _result = ctx.seen.get(schema);
   return _result.schema;
 }
+__name(processSchema, "processSchema");
 function encodeJSONPointerSegment(segment) {
   return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
+__name(encodeJSONPointerSegment, "encodeJSONPointerSegment");
 function extractDefs(ctx, schema) {
   const root = ctx.seen.get(schema);
   if (!root)
@@ -17330,7 +18163,7 @@ function extractDefs(ctx, schema) {
       idToSchema.set(id, entry[0]);
     }
   }
-  const makeURI = (entry) => {
+  const makeURI = /* @__PURE__ */ __name((entry) => {
     const defsSegment = ctx.target === "draft-2020-12" ? "$defs" : "definitions";
     if (ctx.external) {
       const externalId = ctx.external.registry.get(entry[0])?.id;
@@ -17349,8 +18182,8 @@ function extractDefs(ctx, schema) {
     }
     const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
     return { defId, ref: defUriPrefix + encodeJSONPointerSegment(defId) };
-  };
-  const extractToDef = (entry) => {
+  }, "makeURI");
+  const extractToDef = /* @__PURE__ */ __name((entry) => {
     if (entry[1].schema.$ref) {
       return;
     }
@@ -17364,7 +18197,7 @@ function extractDefs(ctx, schema) {
       delete schema2[key];
     }
     schema2.$ref = ref;
-  };
+  }, "extractToDef");
   if (ctx.cycles === "throw") {
     for (const entry of ctx.seen.entries()) {
       const seen = entry[1];
@@ -17406,6 +18239,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   if (ctx.external)
     ctx.sharedDefsExtractedFor = ctx.external;
 }
+__name(extractDefs, "extractDefs");
 function compactTypeUnion(schema) {
   const options = schema.anyOf;
   if (!Array.isArray(options) || options.length === 0 || schema.type !== void 0)
@@ -17429,6 +18263,7 @@ function compactTypeUnion(schema) {
   delete schema.anyOf;
   schema.type = types.length === 1 ? types[0] : types;
 }
+__name(compactTypeUnion, "compactTypeUnion");
 var FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
 var UNION_KEYS = ["oneOf", "anyOf"];
 function undeclaredConstraint(member) {
@@ -17437,6 +18272,7 @@ function undeclaredConstraint(member) {
     return null;
   return Object.keys(extra).length ? extra : null;
 }
+__name(undeclaredConstraint, "undeclaredConstraint");
 function foldObjects(members2) {
   const objects = [];
   for (const member of members2) {
@@ -17487,6 +18323,7 @@ function foldObjects(members2) {
   }
   return folded;
 }
+__name(foldObjects, "foldObjects");
 function foldIntersection(json) {
   const allOf = json.allOf;
   if (!Array.isArray(allOf) || allOf.length < 2)
@@ -17514,11 +18351,12 @@ function foldIntersection(json) {
   delete json.allOf;
   assignProps(json, folded);
 }
+__name(foldIntersection, "foldIntersection");
 function finalize(ctx, schema) {
   const root = ctx.seen.get(schema);
   if (!root)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
-  const flattenRef = (zodSchema) => {
+  const flattenRef = /* @__PURE__ */ __name((zodSchema) => {
     const seen = ctx.seen.get(zodSchema);
     if (seen.ref === null)
       return;
@@ -17579,7 +18417,7 @@ function finalize(ctx, schema) {
       jsonSchema: schema2,
       path: seen.path ?? []
     });
-  };
+  }, "flattenRef");
   if (!ctx.external || ctx.sharedEmitDoneFor !== ctx.external) {
     for (const entry of [...ctx.seen.entries()].reverse()) {
       flattenRef(entry[0]);
@@ -17672,6 +18510,7 @@ function finalize(ctx, schema) {
     throw new Error("Error converting schema to JSON.");
   }
 }
+__name(finalize, "finalize");
 function isTransforming(_schema, _ctx) {
   const ctx = _ctx ?? { seen: /* @__PURE__ */ new Set() };
   if (ctx.seen.has(_schema))
@@ -17725,71 +18564,72 @@ function isTransforming(_schema, _ctx) {
   }
   return false;
 }
-var createToJSONSchemaMethod = (schema, processors = {}) => (params) => {
+__name(isTransforming, "isTransforming");
+var createToJSONSchemaMethod = /* @__PURE__ */ __name((schema, processors = {}) => (params) => {
   const ctx = initializeContext({ ...params, processors });
   processSchema(schema, ctx);
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
-};
-var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) => {
+}, "createToJSONSchemaMethod");
+var createStandardJSONSchemaMethod = /* @__PURE__ */ __name((schema, io, processors = {}) => (params) => {
   const { libraryOptions, target } = params ?? {};
   const ctx = initializeContext({ ...libraryOptions ?? {}, target, io, processors });
   processSchema(schema, ctx);
   extractDefs(ctx, schema);
   return finalize(ctx, schema);
-};
+}, "createStandardJSONSchemaMethod");
 
 // node_modules/zod/v4/core/json-schema-processors.js
-var narrowMin = (agg, key, value) => {
+var narrowMin = /* @__PURE__ */ __name((agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
-};
-var narrowMax = (agg, key, value) => {
+}, "narrowMin");
+var narrowMax = /* @__PURE__ */ __name((agg, key, value) => {
   if (agg[key] === void 0 || value < agg[key])
     agg[key] = value;
-};
-var narrowBoth = (agg, value) => {
+}, "narrowMax");
+var narrowBoth = /* @__PURE__ */ __name((agg, value) => {
   narrowMin(agg, "minimum", value);
   narrowMax(agg, "maximum", value);
-};
-var addDivisor = (agg, value) => {
+}, "narrowBoth");
+var addDivisor = /* @__PURE__ */ __name((agg, value) => {
   agg.multipleOf ?? (agg.multipleOf = []);
   if (!agg.multipleOf.includes(value))
     agg.multipleOf.push(value);
-};
-var addPattern = (agg, pattern) => {
+}, "addDivisor");
+var addPattern = /* @__PURE__ */ __name((agg, pattern) => {
   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
   agg.patterns.add(pattern);
-};
-var intersectMime = (agg, mime) => {
+}, "addPattern");
+var intersectMime = /* @__PURE__ */ __name((agg, mime) => {
   agg.mime = agg.mime ? agg.mime.filter((m) => mime.includes(m)) : [...mime];
-};
-var setFormat = (agg, format) => {
+}, "intersectMime");
+var setFormat = /* @__PURE__ */ __name((agg, format) => {
   agg.format = format;
   if (format.includes("int"))
     agg.isInt = true;
-};
-var minContributor = (agg, def) => narrowMin(agg, "minimum", def.minimum);
-var maxContributor = (agg, def) => narrowMax(agg, "maximum", def.maximum);
-var formatContributor = (ranges) => (agg, def) => {
+}, "setFormat");
+var minContributor = /* @__PURE__ */ __name((agg, def) => narrowMin(agg, "minimum", def.minimum), "minContributor");
+var maxContributor = /* @__PURE__ */ __name((agg, def) => narrowMax(agg, "maximum", def.maximum), "maxContributor");
+var formatContributor = /* @__PURE__ */ __name((ranges) => (agg, def) => {
   setFormat(agg, def.format);
   const [minimum, maximum] = ranges[def.format];
   narrowMin(agg, "minimum", minimum);
   narrowMax(agg, "maximum", maximum);
-};
+}, "formatContributor");
 var contributors = {
-  greater_than: (agg, def) => narrowMin(agg, def.inclusive ? "minimum" : "exclusiveMinimum", def.value),
-  less_than: (agg, def) => narrowMax(agg, def.inclusive ? "maximum" : "exclusiveMaximum", def.value),
-  multiple_of: (agg, def) => addDivisor(agg, def.value),
+  greater_than: /* @__PURE__ */ __name((agg, def) => narrowMin(agg, def.inclusive ? "minimum" : "exclusiveMinimum", def.value), "greater_than"),
+  less_than: /* @__PURE__ */ __name((agg, def) => narrowMax(agg, def.inclusive ? "maximum" : "exclusiveMaximum", def.value), "less_than"),
+  multiple_of: /* @__PURE__ */ __name((agg, def) => addDivisor(agg, def.value), "multiple_of"),
   number_format: formatContributor(NUMBER_FORMAT_RANGES),
   bigint_format: formatContributor(BIGINT_FORMAT_RANGES),
   min_length: minContributor,
   max_length: maxContributor,
-  length_equals: (agg, def) => narrowBoth(agg, def.length),
+  length_equals: /* @__PURE__ */ __name((agg, def) => narrowBoth(agg, def.length), "length_equals"),
   min_size: minContributor,
   max_size: maxContributor,
-  size_equals: (agg, def) => narrowBoth(agg, def.size),
-  string_format: (agg, def) => {
+  size_equals: /* @__PURE__ */ __name((agg, def) => narrowBoth(agg, def.size), "size_equals"),
+  string_format: /* @__PURE__ */ __name((agg, def) => {
     setFormat(agg, def.format);
     if (def.pattern)
       addPattern(agg, def.pattern);
@@ -17797,8 +18637,8 @@ var contributors = {
       agg.contentEncoding = def.format;
     if (def.local || def.precision === -1)
       agg.laxFormat = true;
-  },
-  mime_type: (agg, def) => intersectMime(agg, def.mime)
+  }, "string_format"),
+  mime_type: /* @__PURE__ */ __name((agg, def) => intersectMime(agg, def.mime), "mime_type")
 };
 function aggregateChecks(schema) {
   const agg = {};
@@ -17828,6 +18668,7 @@ function aggregateChecks(schema) {
     addPattern(agg, pattern);
   return agg;
 }
+__name(aggregateChecks, "aggregateChecks");
 var formatMap = {
   guid: "uuid",
   url: "uri",
@@ -17840,8 +18681,8 @@ var exactPatterns = /* @__PURE__ */ new Map([
   [base64Charset, base64],
   [base64urlCharset, base64url2]
 ]);
-var exactPattern = (p) => exactPatterns.get(p) ?? p;
-var stringProcessor = (schema, ctx, _json, _params) => {
+var exactPattern = /* @__PURE__ */ __name((p) => exactPatterns.get(p) ?? p, "exactPattern");
+var stringProcessor = /* @__PURE__ */ __name((schema, ctx, _json, _params) => {
   const json = _json;
   json.type = "string";
   const { minimum, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema);
@@ -17872,8 +18713,8 @@ var stringProcessor = (schema, ctx, _json, _params) => {
       ];
     }
   }
-};
-var numberProcessor = (schema, ctx, _json, params) => {
+}, "stringProcessor");
+var numberProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const json = _json;
   const { minimum, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema);
   json.type = isInt ? "integer" : "number";
@@ -17914,11 +18755,11 @@ var numberProcessor = (schema, ctx, _json, params) => {
     if (rest.length)
       json.allOf = [...json.allOf ?? [], ...rest.map((m) => ({ multipleOf: m }))];
   }
-};
-var booleanProcessor = (_schema, _ctx, json, _params) => {
+}, "numberProcessor");
+var booleanProcessor = /* @__PURE__ */ __name((_schema, _ctx, json, _params) => {
   json.type = "boolean";
-};
-var nullProcessor = (_schema, ctx, json, _params) => {
+}, "booleanProcessor");
+var nullProcessor = /* @__PURE__ */ __name((_schema, ctx, json, _params) => {
   if (ctx.target === "openapi-3.0") {
     json.type = "string";
     json.nullable = true;
@@ -17926,13 +18767,13 @@ var nullProcessor = (_schema, ctx, json, _params) => {
   } else {
     json.type = "null";
   }
-};
-var neverProcessor = (_schema, _ctx, json, _params) => {
+}, "nullProcessor");
+var neverProcessor = /* @__PURE__ */ __name((_schema, _ctx, json, _params) => {
   json.not = {};
-};
-var unknownProcessor = (_schema, _ctx, _json, _params) => {
-};
-var enumProcessor = (schema, _ctx, json, _params) => {
+}, "neverProcessor");
+var unknownProcessor = /* @__PURE__ */ __name((_schema, _ctx, _json, _params) => {
+}, "unknownProcessor");
+var enumProcessor = /* @__PURE__ */ __name((schema, _ctx, json, _params) => {
   const def = schema._zod.def;
   const values = getEnumValues(def.entries);
   if (values.length === 0) {
@@ -17944,8 +18785,8 @@ var enumProcessor = (schema, _ctx, json, _params) => {
   if (values.every((v) => typeof v === "string"))
     json.type = "string";
   json.enum = values;
-};
-var literalProcessor = (schema, ctx, json, params) => {
+}, "enumProcessor");
+var literalProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   if (def.values.length === 0) {
     json.not = {};
@@ -17984,14 +18825,14 @@ var literalProcessor = (schema, ctx, json, params) => {
       json.type = "null";
     json.enum = vals;
   }
-};
-var customProcessor = (schema, ctx, json, params) => {
+}, "literalProcessor");
+var customProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   handleUnrepresentable(schema, ctx, json, params, "Custom types cannot be represented in JSON Schema");
-};
-var transformProcessor = (schema, ctx, json, params) => {
+}, "customProcessor");
+var transformProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   handleUnrepresentable(schema, ctx, json, params, "Transforms cannot be represented in JSON Schema");
-};
-var arrayProcessor = (schema, ctx, _json, params) => {
+}, "transformProcessor");
+var arrayProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const json = _json;
   const def = schema._zod.def;
   const { minimum, maximum } = aggregateChecks(schema);
@@ -18004,7 +18845,7 @@ var arrayProcessor = (schema, ctx, _json, params) => {
     ...params,
     path: [...params.path, "items"]
   });
-};
+}, "arrayProcessor");
 function inputOptin(schema) {
   const def = schema._zod.def;
   if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
@@ -18015,7 +18856,8 @@ function inputOptin(schema) {
   }
   return schema._zod.optin;
 }
-var objectProcessor = (schema, ctx, _json, params) => {
+__name(inputOptin, "inputOptin");
+var objectProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const json = _json;
   const def = schema._zod.def;
   const shape = def.shape;
@@ -18052,8 +18894,8 @@ var objectProcessor = (schema, ctx, _json, params) => {
       path: [...params.path, "additionalProperties"]
     });
   }
-};
-var unionProcessor = (schema, ctx, json, params) => {
+}, "objectProcessor");
+var unionProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   const isExclusive = def.inclusive === false;
   const options = def.options.map((x, i) => processSchema(x, ctx, {
@@ -18065,8 +18907,8 @@ var unionProcessor = (schema, ctx, json, params) => {
   } else {
     json.anyOf = options;
   }
-};
-var intersectionProcessor = (schema, ctx, json, params) => {
+}, "unionProcessor");
+var intersectionProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   const a = processSchema(def.left, ctx, {
     ...params,
@@ -18076,14 +18918,14 @@ var intersectionProcessor = (schema, ctx, json, params) => {
     ...params,
     path: [...params.path, "allOf", 1]
   });
-  const isSimpleIntersection = (val) => "allOf" in val && Object.keys(val).length === 1;
+  const isSimpleIntersection = /* @__PURE__ */ __name((val) => "allOf" in val && Object.keys(val).length === 1, "isSimpleIntersection");
   const allOf = [
     ...isSimpleIntersection(a) ? a.allOf : [a],
     ...isSimpleIntersection(b) ? b.allOf : [b]
   ];
   json.allOf = allOf;
   ctx.intersections.push(allOf);
-};
+}, "intersectionProcessor");
 function stringifyKeyNames(bySchema, json, visited) {
   if (json.$ref) {
     if (visited.has(json))
@@ -18120,6 +18962,7 @@ function stringifyKeyNames(bySchema, json, visited) {
     rest.pattern = (types.includes("number") ? number : integer).source;
   return rest;
 }
+__name(stringifyKeyNames, "stringifyKeyNames");
 var pendingRecords = /* @__PURE__ */ new WeakMap();
 function rewriteKeyNames(ctx) {
   const bySchema = /* @__PURE__ */ new Map();
@@ -18147,7 +18990,8 @@ function rewriteKeyNames(ctx) {
     }
   }
 }
-var recordProcessor = (schema, ctx, _json, params) => {
+__name(rewriteKeyNames, "rewriteKeyNames");
+var recordProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const json = _json;
   const def = schema._zod.def;
   json.type = "object";
@@ -18189,8 +19033,8 @@ var recordProcessor = (schema, ctx, _json, params) => {
       json.required = validKeyValues.map(String);
     }
   }
-};
-var nullableProcessor = (schema, ctx, json, params) => {
+}, "recordProcessor");
+var nullableProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   const inner = processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
@@ -18200,13 +19044,13 @@ var nullableProcessor = (schema, ctx, json, params) => {
   } else {
     json.anyOf = [inner, { type: "null" }];
   }
-};
-var nonoptionalProcessor = (schema, ctx, _json, params) => {
+}, "nullableProcessor");
+var nonoptionalProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
   seen.ref = def.innerType;
-};
+}, "nonoptionalProcessor");
 var UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
 function serializeDefaultValue(value, schema, ctx, json, params) {
   let unrepresentable = false;
@@ -18221,7 +19065,8 @@ function serializeDefaultValue(value, schema, ctx, json, params) {
   handleUnrepresentable(schema, ctx, json, params, "BigInt defaults cannot be represented in JSON Schema");
   return UNREPRESENTABLE_DEFAULT;
 }
-var defaultProcessor = (schema, ctx, json, params) => {
+__name(serializeDefaultValue, "serializeDefaultValue");
+var defaultProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
@@ -18229,8 +19074,8 @@ var defaultProcessor = (schema, ctx, json, params) => {
   const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json.default = value;
-};
-var prefaultProcessor = (schema, ctx, json, params) => {
+}, "defaultProcessor");
+var prefaultProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
@@ -18240,8 +19085,8 @@ var prefaultProcessor = (schema, ctx, json, params) => {
   const value = serializeDefaultValue(def.defaultValue, schema, ctx, json, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json._prefault = value;
-};
-var catchProcessor = (schema, ctx, json, params) => {
+}, "prefaultProcessor");
+var catchProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
@@ -18254,34 +19099,35 @@ var catchProcessor = (schema, ctx, json, params) => {
     return;
   }
   json.default = catchValue;
-};
-var pipeProcessor = (schema, ctx, _json, params) => {
+}, "catchProcessor");
+var pipeProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const def = schema._zod.def;
   const inIsTransform = def.in._zod.traits.has("$ZodTransform");
   const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
   processSchema(innerType, ctx, params);
   const seen = ctx.seen.get(schema);
   seen.ref = innerType;
-};
-var readonlyProcessor = (schema, ctx, json, params) => {
+}, "pipeProcessor");
+var readonlyProcessor = /* @__PURE__ */ __name((schema, ctx, json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
   seen.ref = def.innerType;
   json.readOnly = true;
-};
-var optionalProcessor = (schema, ctx, _json, params) => {
+}, "readonlyProcessor");
+var optionalProcessor = /* @__PURE__ */ __name((schema, ctx, _json, params) => {
   const def = schema._zod.def;
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
   seen.ref = def.innerType;
-};
+}, "optionalProcessor");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
 }
+__name(isZ4Schema, "isZ4Schema");
 function safeParse2(schema, data) {
   if (isZ4Schema(schema)) {
     const result2 = safeParse(schema, data);
@@ -18291,6 +19137,7 @@ function safeParse2(schema, data) {
   const result = v3Schema.safeParse(data);
   return result;
 }
+__name(safeParse2, "safeParse");
 function getObjectShape(schema) {
   if (!schema)
     return void 0;
@@ -18313,6 +19160,7 @@ function getObjectShape(schema) {
   }
   return rawShape2;
 }
+__name(getObjectShape, "getObjectShape");
 function getLiteralValue(schema) {
   if (isZ4Schema(schema)) {
     const v4Schema = schema;
@@ -18339,6 +19187,7 @@ function getLiteralValue(schema) {
     return directValue;
   return void 0;
 }
+__name(getLiteralValue, "getLiteralValue");
 
 // node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
@@ -18356,7 +19205,8 @@ function _lazyMethod(proto, key, make) {
     }
   });
 }
-var initializer2 = (inst, issues) => {
+__name(_lazyMethod, "_lazyMethod");
+var initializer2 = /* @__PURE__ */ __name((inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
   const proto = Object.getPrototypeOf(inst);
@@ -18380,7 +19230,7 @@ var initializer2 = (inst, issues) => {
       return this.issues.length === 0;
     }
   });
-};
+}, "initializer");
 var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0, {
   Parent: Error
 });
@@ -18404,10 +19254,12 @@ function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
 }
+__name(_ensureDefaultLocale, "_ensureDefaultLocale");
 function _ensureDefaultMemoizer() {
   if (!globalConfig.memoizer)
     config({ memoizer: memoizer() });
 }
+__name(_ensureDefaultMemoizer, "_ensureDefaultMemoizer");
 var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   _ensureDefaultLocale();
   $ZodType.init(inst, def);
@@ -18522,12 +19374,12 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   set "~standard"(value) {
     util_exports.own(this, "~standard", value);
   },
-  parse: function _parse2(data, params) {
+  parse: /* @__PURE__ */ __name(function _parse2(data, params) {
     return parse2(this, data, params, { callee: _parse2 });
-  },
-  parseAsync: async function _parseAsync2(data, params) {
+  }, "_parse"),
+  parseAsync: /* @__PURE__ */ __name(async function _parseAsync2(data, params) {
     return await parseAsync2(this, data, params, { callee: _parseAsync2 });
-  },
+  }, "_parseAsync"),
   safeParse(data, params) {
     return safeParse3(this, data, params);
   },
@@ -18547,18 +19399,18 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   validateAsync(data, params) {
     return validateAsync(this, data, params);
   },
-  encode: function _encode2(data, params) {
+  encode: /* @__PURE__ */ __name(function _encode2(data, params) {
     return encode2(this, data, params, { callee: _encode2 });
-  },
-  decode: function _decode2(data, params) {
+  }, "_encode"),
+  decode: /* @__PURE__ */ __name(function _decode2(data, params) {
     return decode2(this, data, params, { callee: _decode2 });
-  },
-  encodeAsync: async function _encodeAsync2(data, params) {
+  }, "_decode"),
+  encodeAsync: /* @__PURE__ */ __name(async function _encodeAsync2(data, params) {
     return await encodeAsync2(this, data, params, { callee: _encodeAsync2 });
-  },
-  decodeAsync: async function _decodeAsync2(data, params) {
+  }, "_encodeAsync"),
+  decodeAsync: /* @__PURE__ */ __name(async function _decodeAsync2(data, params) {
     return await decodeAsync2(this, data, params, { callee: _decodeAsync2 });
-  },
+  }, "_decodeAsync"),
   safeEncode(data, params) {
     return safeEncode2(this, data, params);
   },
@@ -18591,9 +19443,9 @@ var _ZodString = /* @__PURE__ */ $constructor(
     inst._zod.processJSONSchema = (ctx, json, params) => stringProcessor(inst, ctx, json, params);
   },
   /* @__PURE__ */ util_exports.derived({
-    format: (inst) => aggregateChecks(inst).format ?? null,
-    minLength: (inst) => aggregateChecks(inst).minimum ?? null,
-    maxLength: (inst) => aggregateChecks(inst).maximum ?? null
+    format: /* @__PURE__ */ __name((inst) => aggregateChecks(inst).format ?? null, "format"),
+    minLength: /* @__PURE__ */ __name((inst) => aggregateChecks(inst).minimum ?? null, "minLength"),
+    maxLength: /* @__PURE__ */ __name((inst) => aggregateChecks(inst).maximum ?? null, "maxLength")
   }, {
     regex(...args) {
       return this.check(_regex(...args));
@@ -18728,6 +19580,7 @@ var ZodString = /* @__PURE__ */ $constructor("ZodString", (inst, def) => {
 function string2(params) {
   return _string(ZodString, params);
 }
+__name(string2, "string");
 var ZodStringFormat = /* @__PURE__ */ $constructor("ZodStringFormat", (inst, def) => {
   $ZodStringFormat.init(inst, def);
   _ZodString.init(inst, def);
@@ -18833,19 +19686,19 @@ var ZodNumber = /* @__PURE__ */ $constructor(
     inst.isFinite = true;
   },
   /* @__PURE__ */ util_exports.derived({
-    minValue: (inst) => {
+    minValue: /* @__PURE__ */ __name((inst) => {
       const { minimum, exclusiveMinimum } = aggregateChecks(inst);
       return Math.max(minimum ?? Number.NEGATIVE_INFINITY, exclusiveMinimum ?? Number.NEGATIVE_INFINITY);
-    },
-    maxValue: (inst) => {
+    }, "minValue"),
+    maxValue: /* @__PURE__ */ __name((inst) => {
       const { maximum, exclusiveMaximum } = aggregateChecks(inst);
       return Math.min(maximum ?? Number.POSITIVE_INFINITY, exclusiveMaximum ?? Number.POSITIVE_INFINITY);
-    },
-    isInt: (inst) => {
+    }, "maxValue"),
+    isInt: /* @__PURE__ */ __name((inst) => {
       const { isInt, multipleOf } = aggregateChecks(inst);
       return !!isInt || !!multipleOf?.some(Number.isSafeInteger);
-    },
-    format: (inst) => aggregateChecks(inst).format ?? null
+    }, "isInt"),
+    format: /* @__PURE__ */ __name((inst) => aggregateChecks(inst).format ?? null, "format")
   }, {
     gt(value, params) {
       return this.check(_gt(value, params));
@@ -18897,6 +19750,7 @@ var ZodNumber = /* @__PURE__ */ $constructor(
 function number2(params) {
   return _number(ZodNumber, params);
 }
+__name(number2, "number");
 var ZodNumberFormat = /* @__PURE__ */ $constructor("ZodNumberFormat", (inst, def) => {
   $ZodNumberFormat.init(inst, def);
   ZodNumber.init(inst, def);
@@ -18904,6 +19758,7 @@ var ZodNumberFormat = /* @__PURE__ */ $constructor("ZodNumberFormat", (inst, def
 function int(params) {
   return _int(ZodNumberFormat, params);
 }
+__name(int, "int");
 var ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
   $ZodBoolean.init(inst, def);
   ZodType.init(inst, def);
@@ -18912,6 +19767,7 @@ var ZodBoolean = /* @__PURE__ */ $constructor("ZodBoolean", (inst, def) => {
 function boolean2(params) {
   return _boolean(ZodBoolean, params);
 }
+__name(boolean2, "boolean");
 var ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
   $ZodNull.init(inst, def);
   ZodType.init(inst, def);
@@ -18920,6 +19776,7 @@ var ZodNull = /* @__PURE__ */ $constructor("ZodNull", (inst, def) => {
 function _null3(params) {
   return _null2(ZodNull, params);
 }
+__name(_null3, "_null");
 var ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
   $ZodUnknown.init(inst, def);
   ZodType.init(inst, def);
@@ -18928,6 +19785,7 @@ var ZodUnknown = /* @__PURE__ */ $constructor("ZodUnknown", (inst, def) => {
 function unknown() {
   return _unknown(ZodUnknown);
 }
+__name(unknown, "unknown");
 var ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
   $ZodNever.init(inst, def);
   ZodType.init(inst, def);
@@ -18936,6 +19794,7 @@ var ZodNever = /* @__PURE__ */ $constructor("ZodNever", (inst, def) => {
 function never(params) {
   return _never(ZodNever, params);
 }
+__name(never, "never");
 var ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
   _ensureDefaultMemoizer();
   $ZodArray.init(inst, def);
@@ -18962,6 +19821,7 @@ var ZodArray = /* @__PURE__ */ $constructor("ZodArray", (inst, def) => {
 function array(element, params) {
   return _array(ZodArray, element, params);
 }
+__name(array, "array");
 var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
   _ensureDefaultMemoizer();
   $ZodObjectJIT.init(inst, def);
@@ -19020,6 +19880,7 @@ function object2(shape, params) {
   };
   return new ZodObject(def);
 }
+__name(object2, "object");
 function looseObject(shape, params) {
   return new ZodObject({
     type: "object",
@@ -19028,6 +19889,7 @@ function looseObject(shape, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(looseObject, "looseObject");
 var ZodUnion = /* @__PURE__ */ $constructor("ZodUnion", (inst, def) => {
   $ZodUnion.init(inst, def);
   ZodType.init(inst, def);
@@ -19041,6 +19903,7 @@ function union(options, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(union, "union");
 var ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("ZodDiscriminatedUnion", (inst, def) => {
   ZodUnion.init(inst, def);
   $ZodDiscriminatedUnion.init(inst, def);
@@ -19053,6 +19916,7 @@ function discriminatedUnion(discriminator, options, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(discriminatedUnion, "discriminatedUnion");
 var ZodIntersection = /* @__PURE__ */ $constructor("ZodIntersection", (inst, def) => {
   $ZodIntersection.init(inst, def);
   ZodType.init(inst, def);
@@ -19065,6 +19929,7 @@ function intersection(left, right) {
     right
   });
 }
+__name(intersection, "intersection");
 var ZodRecord = /* @__PURE__ */ $constructor("ZodRecord", (inst, def) => {
   _ensureDefaultMemoizer();
   $ZodRecord.init(inst, def);
@@ -19089,6 +19954,7 @@ function record(keyType, valueType, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(record, "record");
 var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   $ZodEnum.init(inst, def);
   ZodType.init(inst, def);
@@ -19135,6 +20001,7 @@ function _enum(values, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(_enum, "_enum");
 var ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
   $ZodLiteral.init(inst, def);
   ZodType.init(inst, def);
@@ -19156,6 +20023,7 @@ function literal(value, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(literal, "literal");
 var ZodTransform = /* @__PURE__ */ $constructor("ZodTransform", (inst, def) => {
   _ensureDefaultMemoizer();
   $ZodTransform.init(inst, def);
@@ -19196,6 +20064,7 @@ function transform(fn) {
     transform: fn
   });
 }
+__name(transform, "transform");
 var ZodOptional = /* @__PURE__ */ $constructor("ZodOptional", (inst, def) => {
   $ZodOptional.init(inst, def);
   ZodType.init(inst, def);
@@ -19208,6 +20077,7 @@ function optional(innerType) {
     innerType
   });
 }
+__name(optional, "optional");
 var ZodExactOptional = /* @__PURE__ */ $constructor("ZodExactOptional", (inst, def) => {
   $ZodExactOptional.init(inst, def);
   ZodType.init(inst, def);
@@ -19220,6 +20090,7 @@ function exactOptional(innerType) {
     innerType
   });
 }
+__name(exactOptional, "exactOptional");
 var ZodNullable = /* @__PURE__ */ $constructor("ZodNullable", (inst, def) => {
   $ZodNullable.init(inst, def);
   ZodType.init(inst, def);
@@ -19232,6 +20103,7 @@ function nullable(innerType) {
     innerType
   });
 }
+__name(nullable, "nullable");
 var ZodDefault = /* @__PURE__ */ $constructor("ZodDefault", (inst, def) => {
   $ZodDefault.init(inst, def);
   ZodType.init(inst, def);
@@ -19248,6 +20120,7 @@ function _default(innerType, defaultValue) {
     }
   });
 }
+__name(_default, "_default");
 var ZodPrefault = /* @__PURE__ */ $constructor("ZodPrefault", (inst, def) => {
   $ZodPrefault.init(inst, def);
   ZodType.init(inst, def);
@@ -19263,6 +20136,7 @@ function prefault(innerType, defaultValue) {
     }
   });
 }
+__name(prefault, "prefault");
 var ZodNonOptional = /* @__PURE__ */ $constructor("ZodNonOptional", (inst, def) => {
   $ZodNonOptional.init(inst, def);
   ZodType.init(inst, def);
@@ -19276,6 +20150,7 @@ function nonoptional(innerType, params) {
     ...util_exports.normalizeParams(params)
   });
 }
+__name(nonoptional, "nonoptional");
 var ZodCatch = /* @__PURE__ */ $constructor("ZodCatch", (inst, def) => {
   $ZodCatch.init(inst, def);
   ZodType.init(inst, def);
@@ -19290,6 +20165,7 @@ function _catch(innerType, catchValue) {
     catchValue: typeof catchValue === "function" ? catchValue : util_exports.constantCatch(catchValue)
   });
 }
+__name(_catch, "_catch");
 var ZodPipe = /* @__PURE__ */ $constructor("ZodPipe", (inst, def) => {
   $ZodPipe.init(inst, def);
   ZodType.init(inst, def);
@@ -19305,6 +20181,7 @@ function pipe(in_, out) {
     // ...util.normalizeParams(params),
   });
 }
+__name(pipe, "pipe");
 var ZodPreprocess = /* @__PURE__ */ $constructor("ZodPreprocess", (inst, def) => {
   ZodPipe.init(inst, def);
   $ZodPreprocess.init(inst, def);
@@ -19321,6 +20198,7 @@ function readonly(innerType) {
     innerType
   });
 }
+__name(readonly, "readonly");
 var ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
   $ZodCustom.init(inst, def);
   ZodType.init(inst, def);
@@ -19329,12 +20207,15 @@ var ZodCustom = /* @__PURE__ */ $constructor("ZodCustom", (inst, def) => {
 function custom(fn, _params) {
   return _custom(ZodCustom, fn ?? (() => true), _params);
 }
+__name(custom, "custom");
 function refine(fn, _params = {}) {
   return _refine(ZodCustom, fn, _params);
 }
+__name(refine, "refine");
 function superRefine(fn, params) {
   return _superRefine(fn, params);
 }
+__name(superRefine, "superRefine");
 function preprocess(fn, schema) {
   return new ZodPreprocess({
     type: "pipe",
@@ -19342,6 +20223,7 @@ function preprocess(fn, schema) {
     out: schema
   });
 }
+__name(preprocess, "preprocess");
 
 // node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
@@ -19358,15 +20240,19 @@ __export(iso_exports, {
 function datetime2(params) {
   return _isoDateTime(ZodISODateTime, params);
 }
+__name(datetime2, "datetime");
 function date2(params) {
   return _isoDate(ZodISODate, params);
 }
+__name(date2, "date");
 function time2(params) {
   return _isoTime(ZodISOTime, params);
 }
+__name(time2, "time");
 function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
+__name(duration2, "duration");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var MAX_ISSUES = 10;
@@ -19386,6 +20272,7 @@ function limitIssues(schema) {
     };
     return clone(schema, { ...def, [def.type === "array" ? "element" : "valueType"]: counted });
   }
+  __name(build, "build");
   schema._zod.run = (payload, ctx) => {
     const outer = count;
     count = 0;
@@ -19404,12 +20291,15 @@ function limitIssues(schema) {
   };
   return schema;
 }
+__name(limitIssues, "limitIssues");
 function arrayOf(item) {
   return limitIssues(array(item));
 }
+__name(arrayOf, "arrayOf");
 function recordOf(value) {
   return limitIssues(record(string2(), value));
 }
+__name(recordOf, "recordOf");
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
@@ -19461,7 +20351,7 @@ var TaskAugmentedRequestParamsSchema = BaseRequestParamsSchema.extend({
    */
   task: TaskMetadataSchema.optional()
 });
-var isTaskAugmentedRequestParams = (value) => TaskAugmentedRequestParamsSchema.safeParse(value).success;
+var isTaskAugmentedRequestParams = /* @__PURE__ */ __name((value) => TaskAugmentedRequestParamsSchema.safeParse(value).success, "isTaskAugmentedRequestParams");
 var RequestSchema = object2({
   method: string2(),
   params: BaseRequestParamsSchema.loose().optional()
@@ -19490,18 +20380,18 @@ var JSONRPCRequestSchema = object2({
   id: RequestIdSchema,
   ...RequestSchema.shape
 }).strict();
-var isJSONRPCRequest = (value) => JSONRPCRequestSchema.safeParse(value).success;
+var isJSONRPCRequest = /* @__PURE__ */ __name((value) => JSONRPCRequestSchema.safeParse(value).success, "isJSONRPCRequest");
 var JSONRPCNotificationSchema = object2({
   jsonrpc: literal(JSONRPC_VERSION),
   ...NotificationSchema.shape
 }).strict();
-var isJSONRPCNotification = (value) => JSONRPCNotificationSchema.safeParse(value).success;
+var isJSONRPCNotification = /* @__PURE__ */ __name((value) => JSONRPCNotificationSchema.safeParse(value).success, "isJSONRPCNotification");
 var JSONRPCResultResponseSchema = object2({
   jsonrpc: literal(JSONRPC_VERSION),
   id: RequestIdSchema,
   result: ResultSchema
 }).strict();
-var isJSONRPCResultResponse = (value) => JSONRPCResultResponseSchema.safeParse(value).success;
+var isJSONRPCResultResponse = /* @__PURE__ */ __name((value) => JSONRPCResultResponseSchema.safeParse(value).success, "isJSONRPCResultResponse");
 var ErrorCode;
 (function(ErrorCode2) {
   ErrorCode2[ErrorCode2["ConnectionClosed"] = -32e3] = "ConnectionClosed";
@@ -19531,7 +20421,7 @@ var JSONRPCErrorResponseSchema = object2({
     data: unknown().optional()
   })
 }).strict();
-var isJSONRPCErrorResponse = (value) => JSONRPCErrorResponseSchema.safeParse(value).success;
+var isJSONRPCErrorResponse = /* @__PURE__ */ __name((value) => JSONRPCErrorResponseSchema.safeParse(value).success, "isJSONRPCErrorResponse");
 var JSONRPCMessageSchema = union([
   JSONRPCRequestSchema,
   JSONRPCNotificationSchema,
@@ -19744,7 +20634,7 @@ var InitializeRequestSchema = RequestSchema.extend({
   method: literal("initialize"),
   params: InitializeRequestParamsSchema
 });
-var isInitializeRequest = (value) => InitializeRequestSchema.safeParse(value).success;
+var isInitializeRequest = /* @__PURE__ */ __name((value) => InitializeRequestSchema.safeParse(value).success, "isInitializeRequest");
 var ServerCapabilitiesSchema = object2({
   /**
    * Experimental, non-standard capabilities that the server supports.
@@ -20904,6 +21794,9 @@ var ServerResultSchema = union([
   CreateTaskResultSchema
 ]);
 var McpError = class _McpError extends Error {
+  static {
+    __name(this, "McpError");
+  }
   constructor(code, message, data) {
     super(`MCP error ${code}: ${message}`);
     this.code = code;
@@ -20924,6 +21817,9 @@ var McpError = class _McpError extends Error {
   }
 };
 var UrlElicitationRequiredError = class extends McpError {
+  static {
+    __name(this, "UrlElicitationRequiredError");
+  }
   constructor(elicitations, message = `URL elicitation${elicitations.length > 1 ? "s" : ""} required`) {
     super(ErrorCode.UrlElicitationRequired, message, {
       elicitations
@@ -20938,6 +21834,7 @@ var UrlElicitationRequiredError = class extends McpError {
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
+__name(isTerminal, "isTerminal");
 
 // node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var ALPHA_NUMERIC = new Set("ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvxyz0123456789");
@@ -20955,6 +21852,7 @@ function getMethodLiteral(schema) {
   }
   return value;
 }
+__name(getMethodLiteral, "getMethodLiteral");
 function parseWithCompat(schema, data) {
   const result = safeParse2(schema, data);
   if (!result.success) {
@@ -20962,10 +21860,14 @@ function parseWithCompat(schema, data) {
   }
   return result.data;
 }
+__name(parseWithCompat, "parseWithCompat");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
+  static {
+    __name(this, "Protocol");
+  }
   constructor(_options) {
     this._options = _options;
     this._requestMessageId = 0;
@@ -21002,7 +21904,7 @@ var Protocol = class {
         };
       });
       this.setRequestHandler(GetTaskPayloadRequestSchema, async (request, extra) => {
-        const handleTaskResult = async () => {
+        const handleTaskResult = /* @__PURE__ */ __name(async () => {
           const taskId = request.params.taskId;
           if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
@@ -21054,7 +21956,7 @@ var Protocol = class {
             };
           }
           return await handleTaskResult();
-        };
+        }, "handleTaskResult");
         return await handleTaskResult();
       });
       this.setRequestHandler(ListTasksRequestSchema, async (request, extra) => {
@@ -21251,7 +22153,7 @@ var Protocol = class {
       signal: abortController.signal,
       sessionId: capturedTransport?.sessionId,
       _meta: request.params?._meta,
-      sendNotification: async (notification) => {
+      sendNotification: /* @__PURE__ */ __name(async (notification) => {
         if (abortController.signal.aborted)
           return;
         const notificationOptions = { relatedRequestId: request.id };
@@ -21259,8 +22161,8 @@ var Protocol = class {
           notificationOptions.relatedTask = { taskId: relatedTaskId };
         }
         await this.notification(notification, notificationOptions);
-      },
-      sendRequest: async (r, resultSchema, options) => {
+      }, "sendNotification"),
+      sendRequest: /* @__PURE__ */ __name(async (r, resultSchema, options) => {
         if (abortController.signal.aborted) {
           throw new McpError(ErrorCode.ConnectionClosed, "Request was cancelled");
         }
@@ -21273,7 +22175,7 @@ var Protocol = class {
           await taskStore.updateTaskStatus(effectiveTaskId, "input_required");
         }
         return await this.request(r, resultSchema, requestOptions);
-      },
+      }, "sendRequest"),
       authInfo: extra?.authInfo,
       requestId: request.id,
       requestInfo: extra?.requestInfo,
@@ -21503,9 +22405,9 @@ var Protocol = class {
   request(request, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
     return new Promise((resolve, reject) => {
-      const earlyReject = (error2) => {
+      const earlyReject = /* @__PURE__ */ __name((error2) => {
         reject(error2);
-      };
+      }, "earlyReject");
       if (!this._transport) {
         earlyReject(new Error("Not connected"));
         return;
@@ -21553,7 +22455,7 @@ var Protocol = class {
           }
         };
       }
-      const cancel = (reason) => {
+      const cancel = /* @__PURE__ */ __name((reason) => {
         this._responseHandlers.delete(messageId);
         this._progressHandlers.delete(messageId);
         this._cleanupTimeout(messageId);
@@ -21567,7 +22469,7 @@ var Protocol = class {
         }, { relatedRequestId, resumptionToken, onresumptiontoken }).catch((error3) => this._onerror(new Error(`Failed to send cancellation: ${error3}`)));
         const error2 = reason instanceof McpError ? reason : new McpError(ErrorCode.RequestTimeout, String(reason));
         reject(error2);
-      };
+      }, "cancel");
       this._responseHandlers.set(messageId, (response) => {
         if (options?.signal?.aborted) {
           return;
@@ -21590,18 +22492,18 @@ var Protocol = class {
         cancel(options?.signal?.reason);
       });
       const timeout = options?.timeout ?? DEFAULT_REQUEST_TIMEOUT_MSEC;
-      const timeoutHandler = () => cancel(McpError.fromError(ErrorCode.RequestTimeout, "Request timed out", { timeout }));
+      const timeoutHandler = /* @__PURE__ */ __name(() => cancel(McpError.fromError(ErrorCode.RequestTimeout, "Request timed out", { timeout })), "timeoutHandler");
       this._setupTimeout(messageId, timeout, options?.maxTotalTimeout, timeoutHandler, options?.resetTimeoutOnProgress ?? false);
       const relatedTaskId = relatedTask?.taskId;
       if (relatedTaskId) {
-        const responseResolver = (response) => {
+        const responseResolver = /* @__PURE__ */ __name((response) => {
           const handler = this._responseHandlers.get(messageId);
           if (handler) {
             handler(response);
           } else {
             this._onerror(new Error(`Response handler missing for side-channeled request ${messageId}`));
           }
-        };
+        }, "responseResolver");
         this._requestResolvers.set(messageId, responseResolver);
         this._enqueueTaskMessage(relatedTaskId, {
           type: "request",
@@ -21860,7 +22762,7 @@ var Protocol = class {
       throw new Error("No task store configured");
     }
     return {
-      createTask: async (taskParams) => {
+      createTask: /* @__PURE__ */ __name(async (taskParams) => {
         if (!request) {
           throw new Error("No request provided");
         }
@@ -21868,15 +22770,15 @@ var Protocol = class {
           method: request.method,
           params: request.params
         }, sessionId);
-      },
-      getTask: async (taskId) => {
+      }, "createTask"),
+      getTask: /* @__PURE__ */ __name(async (taskId) => {
         const task = await taskStore.getTask(taskId, sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
         }
         return task;
-      },
-      storeTaskResult: async (taskId, status, result) => {
+      }, "getTask"),
+      storeTaskResult: /* @__PURE__ */ __name(async (taskId, status, result) => {
         await taskStore.storeTaskResult(taskId, status, result, sessionId);
         const task = await taskStore.getTask(taskId, sessionId);
         if (task) {
@@ -21889,11 +22791,11 @@ var Protocol = class {
             this._cleanupTaskProgressHandler(taskId);
           }
         }
-      },
-      getTaskResult: (taskId) => {
+      }, "storeTaskResult"),
+      getTaskResult: /* @__PURE__ */ __name((taskId) => {
         return taskStore.getTaskResult(taskId, sessionId);
-      },
-      updateTaskStatus: async (taskId, status, statusMessage) => {
+      }, "getTaskResult"),
+      updateTaskStatus: /* @__PURE__ */ __name(async (taskId, status, statusMessage) => {
         const task = await taskStore.getTask(taskId, sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, `Task "${taskId}" not found - it may have been cleaned up`);
@@ -21913,16 +22815,17 @@ var Protocol = class {
             this._cleanupTaskProgressHandler(taskId);
           }
         }
-      },
-      listTasks: (cursor) => {
+      }, "updateTaskStatus"),
+      listTasks: /* @__PURE__ */ __name((cursor) => {
         return taskStore.listTasks(cursor, sessionId);
-      }
+      }, "listTasks")
     };
   }
 };
 function isPlainObject2(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
+__name(isPlainObject2, "isPlainObject");
 function mergeCapabilities(base, additional) {
   const result = { ...base };
   for (const key in additional) {
@@ -21939,6 +22842,7 @@ function mergeCapabilities(base, additional) {
   }
   return result;
 }
+__name(mergeCapabilities, "mergeCapabilities");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
@@ -21954,7 +22858,11 @@ function createDefaultAjvInstance() {
   addFormats(ajv);
   return ajv;
 }
+__name(createDefaultAjvInstance, "createDefaultAjvInstance");
 var AjvJsonSchemaValidator = class {
+  static {
+    __name(this, "AjvJsonSchemaValidator");
+  }
   /**
    * Create an AJV validator
    *
@@ -22010,6 +22918,9 @@ var AjvJsonSchemaValidator = class {
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
+  static {
+    __name(this, "ExperimentalServerTasks");
+  }
   constructor(_server) {
     this._server = _server;
   }
@@ -22236,6 +23147,7 @@ function assertToolsCallTaskCapability(requests, method, entityName) {
       break;
   }
 }
+__name(assertToolsCallTaskCapability, "assertToolsCallTaskCapability");
 function assertClientRequestTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -22255,9 +23167,13 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
       break;
   }
 }
+__name(assertClientRequestTaskCapability, "assertClientRequestTaskCapability");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
+  static {
+    __name(this, "Server");
+  }
   /**
    * Initializes this server with the given name and version information.
    */
@@ -22328,7 +23244,7 @@ var Server = class extends Protocol {
     }
     const method = methodValue;
     if (method === "tools/call") {
-      const wrappedHandler = async (request, extra) => {
+      const wrappedHandler = /* @__PURE__ */ __name(async (request, extra) => {
         const validatedRequest = safeParse2(CallToolRequestSchema, request);
         if (!validatedRequest.success) {
           const errorMessage = validatedRequest.error instanceof Error ? validatedRequest.error.message : String(validatedRequest.error);
@@ -22350,7 +23266,7 @@ var Server = class extends Protocol {
           throw new McpError(ErrorCode.InvalidParams, `Invalid tools/call result: ${errorMessage}`);
         }
         return validationResult.data;
-      };
+      }, "wrappedHandler");
       return super.setRequestHandler(requestSchema, wrappedHandler);
     }
     return super.setRequestHandler(requestSchema, handler);
@@ -22643,12 +23559,14 @@ function mediaTypeEssence(header) {
     return essence;
   }
 }
+__name(mediaTypeEssence, "mediaTypeEssence");
 function isJsonContentType(header) {
   if (header === "application/json") {
     return true;
   }
   return mediaTypeEssence(header) === "application/json";
 }
+__name(isJsonContentType, "isJsonContentType");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/requestBody.js
 var DEFAULT_MAX_REQUEST_BODY_SIZE = 4 * 1024 * 1024;
@@ -22656,6 +23574,7 @@ var MAX_BATCH_SIZE = 100;
 function requestBodyTooLargeMessage(maxBytes) {
   return `Payload Too Large: Request body must not exceed ${maxBytes} bytes`;
 }
+__name(requestBodyTooLargeMessage, "requestBodyTooLargeMessage");
 function resolveMaxRequestBodySize(value) {
   if (value === void 0) {
     return DEFAULT_MAX_REQUEST_BODY_SIZE;
@@ -22665,6 +23584,7 @@ function resolveMaxRequestBodySize(value) {
   }
   return value;
 }
+__name(resolveMaxRequestBodySize, "resolveMaxRequestBodySize");
 async function readRequestBody(request, maxBytes = DEFAULT_MAX_REQUEST_BODY_SIZE) {
   if (Number(request.headers.get("content-length")) > maxBytes) {
     return { tooLarge: true };
@@ -22693,6 +23613,7 @@ async function readRequestBody(request, maxBytes = DEFAULT_MAX_REQUEST_BODY_SIZE
   }
   return { tooLarge: false, text: text + decoder.decode() };
 }
+__name(readRequestBody, "readRequestBody");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/sessionEventStore.js
 var STANDALONE_STREAM_ID = "_GET_stream";
@@ -22704,24 +23625,26 @@ async function streamIdPrefix(sessionId) {
   const hex = Array.from(new Uint8Array(digest, 0, 9), (byte) => byte.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(12, 15)}-8${hex.slice(15)}-`;
 }
+__name(streamIdPrefix, "streamIdPrefix");
 function toTransportId(storedId, prefix) {
   if (prefix !== void 0 && !storedId?.startsWith(prefix))
     return void 0;
   return storedId?.endsWith(`-${STORED_STANDALONE_NAME}`) ? STANDALONE_STREAM_ID : storedId?.slice(prefix?.length);
 }
+__name(toTransportId, "toTransportId");
 function sessionEventStore(store, getSessionId) {
   let cached2;
-  const getPrefix = () => {
+  const getPrefix = /* @__PURE__ */ __name(() => {
     const sessionId = getSessionId();
     if (sessionId === void 0)
       return void 0;
     if (cached2?.sessionId !== sessionId)
       cached2 = { sessionId, prefix: streamIdPrefix(sessionId) };
     return cached2.prefix;
-  };
+  }, "getPrefix");
   return {
     ready: getPrefix,
-    newStreamId: () => getSessionId() === void 0 ? crypto.randomUUID() : crypto.randomUUID().slice(-12),
+    newStreamId: /* @__PURE__ */ __name(() => getSessionId() === void 0 ? crypto.randomUUID() : crypto.randomUUID().slice(-12), "newStreamId"),
     async storeEvent(streamId, message) {
       const prefix = getPrefix();
       if (prefix === void 0)
@@ -22738,12 +23661,12 @@ function sessionEventStore(store, getSessionId) {
       let replayed = false;
       let detached = false;
       const storedId = await store.replayEventsAfter(lastEventId, {
-        send: (eventId, message) => {
+        send: /* @__PURE__ */ __name((eventId, message) => {
           if (detached)
             return Promise.resolve();
           replayed = true;
           return send(eventId, message);
-        }
+        }, "send")
       });
       const streamId = toTransportId(storedId, prefix);
       detached = streamId === void 0;
@@ -22753,6 +23676,7 @@ function sessionEventStore(store, getSessionId) {
     }
   };
 }
+__name(sessionEventStore, "sessionEventStore");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/sseKeepAlive.js
 var DEFAULT_SSE_KEEP_ALIVE_MS = 15e3;
@@ -22765,9 +23689,13 @@ function armSseKeepAlive(intervalMs, onTick) {
   timer.unref?.();
   return timer;
 }
+__name(armSseKeepAlive, "armSseKeepAlive");
 
 // node_modules/@modelcontextprotocol/sdk/dist/esm/server/webStandardStreamableHttp.js
 var WebStandardStreamableHTTPServerTransport = class {
+  static {
+    __name(this, "WebStandardStreamableHTTPServerTransport");
+  }
   constructor(options = {}) {
     this._started = false;
     this._hasHandledRequest = false;
@@ -22952,17 +23880,17 @@ data:
     let streamController;
     let keepAliveTimer = void 0;
     const readable = new ReadableStream({
-      start: (controller) => {
+      start: /* @__PURE__ */ __name((controller) => {
         streamController = controller;
-      },
-      cancel: () => {
+      }, "start"),
+      cancel: /* @__PURE__ */ __name(() => {
         if (keepAliveTimer !== void 0) {
           clearInterval(keepAliveTimer);
         }
         if (this._streamMapping.get(this._standaloneSseStreamId)?.controller === streamController) {
           this._streamMapping.delete(this._standaloneSseStreamId);
         }
-      }
+      }, "cancel")
     });
     const headers = {
       "Content-Type": "text/event-stream",
@@ -22976,7 +23904,7 @@ data:
     this._streamMapping.set(this._standaloneSseStreamId, {
       controller: streamController,
       encoder,
-      cleanup: () => {
+      cleanup: /* @__PURE__ */ __name(() => {
         if (keepAliveTimer !== void 0) {
           clearInterval(keepAliveTimer);
         }
@@ -22985,7 +23913,7 @@ data:
           streamController.close();
         } catch {
         }
-      }
+      }, "cleanup")
     });
     keepAliveTimer = this.startKeepAlive(streamController, encoder);
     return new Response(readable, { headers });
@@ -23027,10 +23955,10 @@ data:
       let replayedStreamId = void 0;
       let cancelled = false;
       const readable = new ReadableStream({
-        start: (controller) => {
+        start: /* @__PURE__ */ __name((controller) => {
           streamController = controller;
-        },
-        cancel: () => {
+        }, "start"),
+        cancel: /* @__PURE__ */ __name(() => {
           cancelled = true;
           if (keepAliveTimer !== void 0) {
             clearInterval(keepAliveTimer);
@@ -23038,11 +23966,11 @@ data:
           if (replayedStreamId !== void 0 && this._streamMapping.get(replayedStreamId)?.controller === streamController) {
             this._streamMapping.delete(replayedStreamId);
           }
-        }
+        }, "cancel")
       });
       const replayedEventIds = /* @__PURE__ */ new Set();
       replayedStreamId = await this._eventStore.replayEventsAfter(lastEventId, {
-        send: async (eventId, message) => {
+        send: /* @__PURE__ */ __name(async (eventId, message) => {
           const success = this.writeSSEEvent(streamController, encoder, message, eventId);
           if (!success) {
             this.onerror?.(new Error("Failed replay events"));
@@ -23053,7 +23981,7 @@ data:
           } else {
             replayedEventIds.add(eventId);
           }
-        }
+        }, "send")
       });
       if (this._closed || cancelled) {
         try {
@@ -23071,7 +23999,7 @@ data:
         controller: streamController,
         encoder,
         replayedEventIds,
-        cleanup: () => {
+        cleanup: /* @__PURE__ */ __name(() => {
           if (keepAliveTimer !== void 0) {
             clearInterval(keepAliveTimer);
           }
@@ -23080,7 +24008,7 @@ data:
             streamController.close();
           } catch {
           }
-        }
+        }, "cleanup")
       });
       this._resumableStreams.add(replayedStreamId);
       keepAliveTimer = this.startKeepAlive(streamController, encoder);
@@ -23230,9 +24158,9 @@ data:
         return new Promise((resolve) => {
           this._streamMapping.set(streamId, {
             resolveJson: resolve,
-            cleanup: () => {
+            cleanup: /* @__PURE__ */ __name(() => {
               this._streamMapping.delete(streamId);
-            }
+            }, "cleanup")
           });
           for (const message of messages) {
             if (isJSONRPCRequest(message)) {
@@ -23248,17 +24176,17 @@ data:
       let streamController;
       let keepAliveTimer = void 0;
       const readable = new ReadableStream({
-        start: (controller) => {
+        start: /* @__PURE__ */ __name((controller) => {
           streamController = controller;
-        },
-        cancel: () => {
+        }, "start"),
+        cancel: /* @__PURE__ */ __name(() => {
           if (keepAliveTimer !== void 0) {
             clearInterval(keepAliveTimer);
           }
           if (this._streamMapping.get(streamId)?.controller === streamController) {
             this._streamMapping.delete(streamId);
           }
-        }
+        }, "cancel")
       });
       const headers = {
         "Content-Type": "text/event-stream",
@@ -23274,7 +24202,7 @@ data:
           this._streamMapping.set(streamId, {
             controller: streamController,
             encoder,
-            cleanup: () => {
+            cleanup: /* @__PURE__ */ __name(() => {
               if (keepAliveTimer !== void 0) {
                 clearInterval(keepAliveTimer);
               }
@@ -23283,7 +24211,7 @@ data:
                 streamController.close();
               } catch {
               }
-            }
+            }, "cleanup")
           });
           this._requestToStreamMapping.set(message.id, streamId);
         }
@@ -23294,12 +24222,12 @@ data:
           let closeSSEStream;
           let closeStandaloneSSEStream;
           if (isJSONRPCRequest(message) && this._eventStore && clientProtocolVersion >= "2025-11-25") {
-            closeSSEStream = () => {
+            closeSSEStream = /* @__PURE__ */ __name(() => {
               this.closeSSEStream(message.id);
-            };
-            closeStandaloneSSEStream = () => {
+            }, "closeSSEStream");
+            closeStandaloneSSEStream = /* @__PURE__ */ __name(() => {
               this.closeStandaloneSSEStream();
-            };
+            }, "closeStandaloneSSEStream");
           }
           this.onmessage?.(message, { authInfo: options?.authInfo, requestInfo, closeSSEStream, closeStandaloneSSEStream });
         }
@@ -23515,12 +24443,445 @@ data:
   }
 };
 
+// src/mutation-guard.ts
+var DEFAULT_CONFIRMATION_TTL_MS = 5 * 60 * 1e3;
+var DEFAULT_DEDUP_WINDOW_MS = 10 * 60 * 1e3;
+var CONFIRMATION_ARG_KEY = "_owner_confirmation";
+var APPROVAL_ID_ARG_KEY = "_approval_id";
+var memApprovals = /* @__PURE__ */ new Map();
+var memNonces = /* @__PURE__ */ new Map();
+var memDedup = /* @__PURE__ */ new Map();
+function canonicalizeArgs(value) {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(canonicalizeArgs).join(",")}]`;
+  }
+  const record2 = value;
+  const keys = Object.keys(record2).filter((k) => k !== CONFIRMATION_ARG_KEY && k !== APPROVAL_ID_ARG_KEY && record2[k] !== void 0).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalizeArgs(record2[k])}`).join(",")}}`;
+}
+__name(canonicalizeArgs, "canonicalizeArgs");
+async function sha256Hex2(input) {
+  const bytes = new TextEncoder().encode(input);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(sha256Hex2, "sha256Hex");
+async function hmacSha256Hex(secret, message) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(hmacSha256Hex, "hmacSha256Hex");
+function getSigningSecret(env) {
+  return (env.OWNER_APPROVAL_KEY ?? env.OAUTH_SIGNING_SECRET ?? "").trim();
+}
+__name(getSigningSecret, "getSigningSecret");
+async function computeArgsDigest(toolName, args) {
+  return sha256Hex2(`${toolName.trim().toLowerCase()}:${canonicalizeArgs(args)}`);
+}
+__name(computeArgsDigest, "computeArgsDigest");
+function stripConfirmationArgs(args) {
+  const clean = {};
+  for (const [k, v] of Object.entries(args)) {
+    if (k !== CONFIRMATION_ARG_KEY && k !== APPROVAL_ID_ARG_KEY) {
+      clean[k] = v;
+    }
+  }
+  return clean;
+}
+__name(stripConfirmationArgs, "stripConfirmationArgs");
+function validateMutationArgs(toolName, args, inputSchema) {
+  const clean = stripConfirmationArgs(args);
+  if (!clean || typeof clean !== "object" || Array.isArray(clean)) {
+    return { valid: false, reason: `Invalid arguments for "${toolName}": expected JSON object` };
+  }
+  const required2 = inputSchema?.required;
+  if (Array.isArray(required2)) {
+    const missing = required2.filter(
+      (key) => typeof key === "string" && !(key in clean)
+    );
+    if (missing.length > 0) {
+      return {
+        valid: false,
+        reason: `Missing required upstream arguments for "${toolName}": ${missing.join(", ")}`
+      };
+    }
+  }
+  const props = inputSchema?.properties;
+  if (props && typeof props === "object") {
+    for (const [key, schemaVal] of Object.entries(props)) {
+      if (!(key in clean) || clean[key] === void 0) continue;
+      if (!schemaVal || typeof schemaVal !== "object") continue;
+      const expectedType = schemaVal.type;
+      const val = clean[key];
+      if (expectedType === "string" && typeof val !== "string") {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a string` };
+      }
+      if (expectedType === "boolean" && typeof val !== "boolean") {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a boolean` };
+      }
+      if (expectedType === "number" && (typeof val !== "number" || !Number.isFinite(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a number` };
+      }
+      if (expectedType === "integer" && (typeof val !== "number" || !Number.isInteger(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an integer` };
+      }
+      if (expectedType === "array" && !Array.isArray(val)) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an array` };
+      }
+      if (expectedType === "object" && (typeof val !== "object" || val === null || Array.isArray(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an object` };
+      }
+    }
+  }
+  return { valid: true };
+}
+__name(validateMutationArgs, "validateMutationArgs");
+async function issueConfirmationToken(env, toolName, args, nowMs = Date.now(), ttlMs = DEFAULT_CONFIRMATION_TTL_MS) {
+  const secret = getSigningSecret(env);
+  if (!secret) {
+    throw new Error("OWNER_APPROVAL_KEY is not configured; mutation confirmations cannot be issued");
+  }
+  const normalizedTool = toolName.trim().toLowerCase();
+  const cleanArgs = stripConfirmationArgs(args);
+  const argsDigest = await computeArgsDigest(normalizedTool, cleanArgs);
+  const nonce = crypto.randomUUID();
+  const expiresAtMs = nowMs + ttlMs;
+  const message = `${normalizedTool}|${argsDigest}|${nonce}|${expiresAtMs}`;
+  const signature = await hmacSha256Hex(secret, message);
+  return {
+    confirmationToken: `${nonce}.${expiresAtMs}.${signature}`,
+    nonce,
+    expiresAtMs,
+    argsDigest
+  };
+}
+__name(issueConfirmationToken, "issueConfirmationToken");
+async function createApprovalRequest(env, toolName, args, requestId, baseUrl, nowMs = Date.now(), ttlMs = DEFAULT_CONFIRMATION_TTL_MS) {
+  const normalizedTool = toolName.trim().toLowerCase();
+  const cleanArgs = stripConfirmationArgs(args);
+  const argsJson = canonicalizeArgs(cleanArgs);
+  const argsDigest = await sha256Hex2(`${normalizedTool}:${argsJson}`);
+  const approvalId = crypto.randomUUID();
+  const expiresAtMs = nowMs + ttlMs;
+  const record2 = {
+    id: approvalId,
+    tool_name: normalizedTool,
+    args_json: argsJson,
+    args_digest: argsDigest,
+    status: "pending",
+    confirmation_token: null,
+    nonce: null,
+    created_at: nowMs,
+    expires_at: expiresAtMs,
+    decided_at: null,
+    executed_at: null,
+    request_id: requestId
+  };
+  if (env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `INSERT INTO mutation_approvals
+        (id, tool_name, args_json, args_digest, status, confirmation_token, nonce, created_at, expires_at, decided_at, executed_at, request_id)
+       VALUES (?, ?, ?, ?, 'pending', NULL, NULL, ?, ?, NULL, NULL, ?)`
+    ).bind(approvalId, normalizedTool, argsJson, argsDigest, nowMs, expiresAtMs, requestId).run();
+  } else {
+    memApprovals.set(approvalId, record2);
+  }
+  console.log(
+    JSON.stringify({
+      event: "mutation_approval_created",
+      request_id: requestId,
+      approval_id: approvalId,
+      tool: normalizedTool,
+      args_digest: argsDigest,
+      expires_at: expiresAtMs
+    })
+  );
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  return {
+    approvalId,
+    approvalUrl: `${cleanBase}/approve-mutation?id=${encodeURIComponent(approvalId)}`,
+    argsDigest,
+    expiresAtMs
+  };
+}
+__name(createApprovalRequest, "createApprovalRequest");
+async function getApprovalRequest(env, approvalId) {
+  if (env.OAUTH_STATE?.prepare) {
+    const stmt = env.OAUTH_STATE.prepare(
+      `SELECT id, tool_name, args_json, args_digest, status, confirmation_token, nonce, created_at, expires_at, decided_at, executed_at, request_id
+       FROM mutation_approvals WHERE id = ?`
+    ).bind(approvalId);
+    if (typeof stmt.first === "function") {
+      return stmt.first();
+    }
+  }
+  return memApprovals.get(approvalId) ?? null;
+}
+__name(getApprovalRequest, "getApprovalRequest");
+async function approveMutationRequest(env, approvalId, providedOwnerKey, nowMs = Date.now()) {
+  const ownerKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+  if (!ownerKey || !providedOwnerKey || !constantTimeEqual(providedOwnerKey, ownerKey)) {
+    return { ok: false, status: 403, message: "Invalid owner approval passphrase" };
+  }
+  const record2 = await getApprovalRequest(env, approvalId);
+  if (!record2) {
+    return { ok: false, status: 404, message: "Approval request not found" };
+  }
+  if (nowMs > record2.expires_at) {
+    if (env.OAUTH_STATE) {
+      await env.OAUTH_STATE.prepare(
+        `UPDATE mutation_approvals SET status = 'expired', decided_at = ? WHERE id = ? AND status = 'pending'`
+      ).bind(nowMs, approvalId).run();
+    } else {
+      record2.status = "expired";
+      record2.decided_at = nowMs;
+    }
+    return { ok: false, status: 410, message: "Approval request has expired" };
+  }
+  if (record2.status !== "pending") {
+    return { ok: false, status: 409, message: `Approval request is already ${record2.status}` };
+  }
+  const args = JSON.parse(record2.args_json);
+  const issued = await issueConfirmationToken(
+    env,
+    record2.tool_name,
+    args,
+    nowMs,
+    Math.max(1e3, record2.expires_at - nowMs)
+  );
+  if (env.OAUTH_STATE) {
+    const res = await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals
+       SET status = 'approved', confirmation_token = ?, nonce = ?, decided_at = ?
+       WHERE id = ? AND status = 'pending' AND expires_at >= ?`
+    ).bind(issued.confirmationToken, issued.nonce, nowMs, approvalId, nowMs).run();
+    if (!res.success || (res.meta.changes ?? 0) === 0) {
+      return { ok: false, status: 409, message: "Approval request could not be updated (concurrent decision)" };
+    }
+  } else {
+    record2.status = "approved";
+    record2.confirmation_token = issued.confirmationToken;
+    record2.nonce = issued.nonce;
+    record2.decided_at = nowMs;
+  }
+  console.log(
+    JSON.stringify({
+      event: "mutation_approval_approved",
+      approval_id: approvalId,
+      tool: record2.tool_name,
+      nonce: issued.nonce,
+      args_digest: record2.args_digest
+    })
+  );
+  return {
+    ok: true,
+    status: 200,
+    message: "Approved. Return to your AI client and retry the tool call with the approval_id.",
+    record: { ...record2, status: "approved", confirmation_token: issued.confirmationToken, nonce: issued.nonce, decided_at: nowMs }
+  };
+}
+__name(approveMutationRequest, "approveMutationRequest");
+async function denyMutationRequest(env, approvalId, providedOwnerKey, nowMs = Date.now()) {
+  const ownerKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+  if (!ownerKey || !providedOwnerKey || !constantTimeEqual(providedOwnerKey, ownerKey)) {
+    return { ok: false, status: 403, message: "Invalid owner approval passphrase" };
+  }
+  if (env.OAUTH_STATE) {
+    const res = await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals SET status = 'denied', decided_at = ? WHERE id = ? AND status = 'pending'`
+    ).bind(nowMs, approvalId).run();
+    if ((res.meta.changes ?? 0) === 0) {
+      return { ok: false, status: 409, message: "Approval request is not pending" };
+    }
+  } else {
+    const record2 = memApprovals.get(approvalId);
+    if (!record2 || record2.status !== "pending") {
+      return { ok: false, status: 409, message: "Approval request is not pending" };
+    }
+    record2.status = "denied";
+    record2.decided_at = nowMs;
+  }
+  console.log(JSON.stringify({ event: "mutation_approval_denied", approval_id: approvalId }));
+  return { ok: true, status: 200, message: "Mutation request denied." };
+}
+__name(denyMutationRequest, "denyMutationRequest");
+async function atomicConsumeNonce(db, nonce, argsDigest, expiresAtMs, nowMs) {
+  if (db) {
+    const res = await db.prepare(
+      `INSERT OR IGNORE INTO mutation_nonces (nonce, args_digest, expires_at, consumed_at)
+         VALUES (?, ?, ?, ?)`
+    ).bind(nonce, argsDigest, expiresAtMs, nowMs).run();
+    return res.success && (res.meta.changes ?? 0) === 1;
+  }
+  const existing = memNonces.get(nonce);
+  if (existing !== void 0 && existing > nowMs) return false;
+  memNonces.set(nonce, expiresAtMs);
+  return true;
+}
+__name(atomicConsumeNonce, "atomicConsumeNonce");
+async function atomicClaimDedup(db, argsDigest, toolName, nowMs, dedupWindowMs) {
+  const expiresAt = nowMs + dedupWindowMs;
+  if (db) {
+    await db.prepare(`DELETE FROM mutation_dedup WHERE args_digest = ? AND expires_at <= ?`).bind(argsDigest, nowMs).run();
+    const res = await db.prepare(
+      `INSERT OR IGNORE INTO mutation_dedup (args_digest, tool_name, status, expires_at, updated_at)
+         VALUES (?, ?, 'executing', ?, ?)`
+    ).bind(argsDigest, toolName, expiresAt, nowMs).run();
+    return res.success && (res.meta.changes ?? 0) === 1;
+  }
+  const existing = memDedup.get(argsDigest);
+  if (existing && existing.expiresAt > nowMs) return false;
+  memDedup.set(argsDigest, { status: "executing", expiresAt });
+  return true;
+}
+__name(atomicClaimDedup, "atomicClaimDedup");
+async function recordMutationOutcome(env, approvalId, argsDigest, outcome, nowMs = Date.now()) {
+  if (env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_dedup SET status = ?, updated_at = ? WHERE args_digest = ?`
+    ).bind(outcome, nowMs, argsDigest).run();
+    if (approvalId) {
+      await env.OAUTH_STATE.prepare(
+        `UPDATE mutation_approvals SET status = ?, executed_at = ? WHERE id = ?`
+      ).bind(outcome, nowMs, approvalId).run();
+    }
+  } else {
+    const entry = memDedup.get(argsDigest);
+    if (entry) entry.status = outcome;
+    if (approvalId) {
+      const rec = memApprovals.get(approvalId);
+      if (rec) {
+        rec.status = outcome;
+        rec.executed_at = nowMs;
+      }
+    }
+  }
+}
+__name(recordMutationOutcome, "recordMutationOutcome");
+async function verifyAndConsumeConfirmation(env, toolName, args, confirmationToken, requestId, nowMs = Date.now(), dedupWindowMs = DEFAULT_DEDUP_WINDOW_MS, approvalId) {
+  const normalizedTool = toolName.trim().toLowerCase();
+  const cleanArgs = stripConfirmationArgs(args);
+  const argsDigest = await computeArgsDigest(normalizedTool, cleanArgs);
+  let effectiveToken = confirmationToken;
+  if (!effectiveToken && approvalId) {
+    const record2 = await getApprovalRequest(env, approvalId);
+    if (!record2) {
+      return { valid: false, reason: `Approval request "${approvalId}" not found`, argsDigest, approvalId };
+    }
+    if (record2.tool_name !== normalizedTool || record2.args_digest !== argsDigest) {
+      return {
+        valid: false,
+        reason: "Approved operation or arguments do not match this tool call",
+        argsDigest,
+        approvalId
+      };
+    }
+    if (record2.status !== "approved" || !record2.confirmation_token) {
+      return {
+        valid: false,
+        reason: `Approval request "${approvalId}" is ${record2.status} (not approved for execution)`,
+        argsDigest,
+        approvalId
+      };
+    }
+    effectiveToken = record2.confirmation_token;
+  }
+  const secret = getSigningSecret(env);
+  if (!secret) {
+    return {
+      valid: false,
+      reason: "OWNER_APPROVAL_KEY is not configured; mutation tools are disabled",
+      argsDigest
+    };
+  }
+  if (!effectiveToken || typeof effectiveToken !== "string") {
+    console.log(
+      JSON.stringify({
+        event: "mutation_confirmation_required",
+        request_id: requestId,
+        tool: normalizedTool,
+        args_digest: argsDigest
+      })
+    );
+    return {
+      valid: false,
+      reason: `Explicit owner confirmation required for "${toolName}" (args_digest=${argsDigest})`,
+      argsDigest
+    };
+  }
+  const parts = effectiveToken.trim().split(".");
+  if (parts.length !== 3) {
+    return { valid: false, reason: "Invalid owner confirmation token format", argsDigest };
+  }
+  const [nonce, expiresAtStr, providedSig] = parts;
+  const expiresAtMs = Number.parseInt(expiresAtStr, 10);
+  if (!nonce || !Number.isFinite(expiresAtMs) || !providedSig) {
+    return { valid: false, reason: "Malformed owner confirmation token", argsDigest };
+  }
+  if (nowMs > expiresAtMs) {
+    console.log(JSON.stringify({ event: "mutation_expired", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
+    return { valid: false, reason: "Owner confirmation token has expired", argsDigest, nonce };
+  }
+  const message = `${normalizedTool}|${argsDigest}|${nonce}|${expiresAtMs}`;
+  const expectedSig = await hmacSha256Hex(secret, message);
+  if (!constantTimeEqual(providedSig, expectedSig)) {
+    console.log(JSON.stringify({ event: "mutation_confirmation_denied", request_id: requestId, tool: normalizedTool, nonce, reason: "signature_mismatch", args_digest: argsDigest }));
+    return {
+      valid: false,
+      reason: "Owner confirmation token signature does not match this exact operation and arguments",
+      argsDigest,
+      nonce
+    };
+  }
+  const nonceClaimed = await atomicConsumeNonce(env.OAUTH_STATE, nonce, argsDigest, expiresAtMs, nowMs);
+  if (!nonceClaimed) {
+    console.log(JSON.stringify({ event: "mutation_replayed", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
+    return {
+      valid: false,
+      reason: "Owner confirmation token has already been used (replay blocked)",
+      argsDigest,
+      nonce
+    };
+  }
+  const dedupClaimed = await atomicClaimDedup(env.OAUTH_STATE, argsDigest, normalizedTool, nowMs, dedupWindowMs);
+  if (!dedupClaimed) {
+    console.log(JSON.stringify({ event: "mutation_duplicate_blocked", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
+    return {
+      valid: false,
+      reason: "Duplicate mutation blocked within deduplication window",
+      argsDigest,
+      nonce
+    };
+  }
+  if (approvalId && env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals SET status = 'executing' WHERE id = ? AND status = 'approved'`
+    ).bind(approvalId).run();
+  }
+  console.log(JSON.stringify({ event: "mutation_confirmation_accepted", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
+  return { valid: true, argsDigest, nonce, approvalId };
+}
+__name(verifyAndConsumeConfirmation, "verifyAndConsumeConfirmation");
+
 // src/token-manager.ts
 var MAX_RETRIES = 3;
 var REFRESH_BUFFER_MS = 3e4;
 var DEFAULT_EXPIRES_IN_SECONDS = 300;
 var DEFAULT_TIMEOUT_MS = 1e4;
 var TokenManager = class {
+  static {
+    __name(this, "TokenManager");
+  }
   tokenUrl;
   clientId;
   clientSecret;
@@ -23677,12 +25038,41 @@ var BLOCKED_NAME_PATTERNS = [
   /dispatch/i,
   /assign/i
 ];
-var VERIFIED_READ_ONLY_TOOLS = /* @__PURE__ */ new Set([
+var CORE_READ_ONLY_TOOLS = /* @__PURE__ */ new Set([
   "get-wallet-details",
   "list-client-mappings",
   "lrn-shipment-search",
   "get-shipment-details-by-awb",
   "get-awb-transit-history"
+]);
+var EXPANDED_READ_ONLY_TOOLS = /* @__PURE__ */ new Set([
+  "list-channels",
+  "list-exceptions",
+  "list-starfleet-orders",
+  "bulk-rate-calculator",
+  "list-pickup-requests",
+  "get-pickup-request-details",
+  "list-pickup-locations",
+  "shipment-search",
+  "get-sale-order",
+  "list-sale-orders-es",
+  "list-client-tickets",
+  "get-ticket-details"
+]);
+var VERIFIED_READ_ONLY_TOOLS = /* @__PURE__ */ new Set([
+  ...CORE_READ_ONLY_TOOLS,
+  ...EXPANDED_READ_ONLY_TOOLS
+]);
+var OFFICIAL_MUTATION_TOOLS = /* @__PURE__ */ new Set([
+  "create-sale-order-b2c",
+  "manifest-order-b2c",
+  "edit-pickup-add-awbs",
+  "create-pickup-request",
+  "update-exceptions"
+]);
+var ALL_OFFICIAL_TOOLS = /* @__PURE__ */ new Set([
+  ...VERIFIED_READ_ONLY_TOOLS,
+  ...OFFICIAL_MUTATION_TOOLS
 ]);
 function evaluateToolPolicy(toolName) {
   const normalized = toolName.trim().toLowerCase();
@@ -23705,6 +25095,42 @@ function evaluateToolPolicy(toolName) {
     reason: `Tool "${toolName}" is not in the verified exact-name read-only allowlist`
   };
 }
+__name(evaluateToolPolicy, "evaluateToolPolicy");
+function classifyTool(toolName) {
+  const normalized = toolName.trim().toLowerCase();
+  if (!normalized) {
+    return {
+      classification: "blocked",
+      allowed: false,
+      requiresConfirmation: false,
+      reason: "Empty tool name is not permitted"
+    };
+  }
+  if (OFFICIAL_MUTATION_TOOLS.has(normalized)) {
+    return {
+      classification: "mutation",
+      allowed: false,
+      requiresConfirmation: true,
+      reason: `Tool "${toolName}" is an operational mutation tool and requires explicit owner confirmation`
+    };
+  }
+  const ro = evaluateToolPolicy(normalized);
+  if (ro.allowed) {
+    return {
+      classification: "read_only",
+      allowed: true,
+      requiresConfirmation: false
+    };
+  }
+  const isPatternBlocked = BLOCKED_NAME_PATTERNS.some((p) => p.test(normalized));
+  return {
+    classification: isPatternBlocked ? "blocked" : "unknown",
+    allowed: false,
+    requiresConfirmation: false,
+    reason: ro.reason
+  };
+}
+__name(classifyTool, "classifyTool");
 
 // src/upstream-client.ts
 var TOOLS_CACHE_TTL_MS = 3e5;
@@ -23719,6 +25145,7 @@ function parseSseOrJson(text) {
   }
   return JSON.parse(text);
 }
+__name(parseSseOrJson, "parseSseOrJson");
 function extractUpstreamRequestId(headers, body) {
   for (const name of ["X-Request-ID", "X-Request-Id", "x-request-id", "X-Amzn-RequestId"]) {
     const val = headers.get(name);
@@ -23740,7 +25167,11 @@ function extractUpstreamRequestId(headers, body) {
   }
   return null;
 }
+__name(extractUpstreamRequestId, "extractUpstreamRequestId");
 var UpstreamMcpClient = class {
+  static {
+    __name(this, "UpstreamMcpClient");
+  }
   config;
   tokenManager;
   fetchImpl;
@@ -23888,7 +25319,7 @@ var UpstreamMcpClient = class {
 
 // src/mcp-handler.ts
 var SERVER_NAME = "t-traxx-delhivery-mcp";
-var SERVER_VERSION = "1.2.0";
+var SERVER_VERSION = "1.3.0";
 var cachedKey = "";
 var cachedClient = null;
 function getUpstreamClient(env, fetchImpl) {
@@ -23910,12 +25341,35 @@ function getUpstreamClient(env, fetchImpl) {
   }
   return client;
 }
-function createDelhiveryMcpServer(env, requestId, fetchImpl) {
+__name(getUpstreamClient, "getUpstreamClient");
+function attachMutationConfirmationSchema(rawSchema) {
+  const baseProps = rawSchema?.properties && typeof rawSchema.properties === "object" ? rawSchema.properties : {};
+  const required2 = Array.isArray(rawSchema?.required) ? rawSchema.required.filter((k) => typeof k === "string") : void 0;
+  return {
+    type: "object",
+    properties: {
+      ...baseProps,
+      [APPROVAL_ID_ARG_KEY]: {
+        type: "string",
+        description: "Optional owner approval request ID obtained after the owner approves the exact operation in the browser UI (/approve-mutation). Stripped before calling DelhiveryOne."
+      },
+      [CONFIRMATION_ARG_KEY]: {
+        type: "string",
+        description: "Optional signed owner confirmation token bound to this exact operation and arguments. Stripped before calling DelhiveryOne."
+      }
+    },
+    ...required2 && required2.length > 0 ? { required: required2 } : {}
+  };
+}
+__name(attachMutationConfirmationSchema, "attachMutationConfirmationSchema");
+function createDelhiveryMcpServer(env, requestId, fetchImpl, options = {}) {
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION },
     { capabilities: { tools: { listChanged: false } } }
   );
   const client = getUpstreamClient(env, fetchImpl);
+  const baseUrl = options.baseUrl ?? "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev";
+  const hasWriteScope = options.grantedScopes === void 0 || options.grantedScopes.includes("mcp:write");
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     let allTools;
     try {
@@ -23931,45 +25385,138 @@ function createDelhiveryMcpServer(env, requestId, fetchImpl) {
       );
       throw err2;
     }
-    const allowedTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
+    const exposedTools = allTools.filter((tool) => {
+      const info = classifyTool(tool.name);
+      return info.classification === "read_only" || info.classification === "mutation";
+    });
+    const mutationCount = exposedTools.filter(
+      (tool) => classifyTool(tool.name).classification === "mutation"
+    ).length;
     console.log(
       JSON.stringify({
         event: "mcp_tools_list",
         request_id: requestId,
         upstream_count: allTools.length,
-        allowed_count: allowedTools.length
+        allowed_count: exposedTools.length,
+        read_only_count: exposedTools.length - mutationCount,
+        mutation_count: mutationCount
       })
     );
     return {
-      tools: allowedTools.map((tool) => ({
-        name: tool.name,
-        description: tool.description ?? "",
-        inputSchema: tool.inputSchema ?? {
-          type: "object",
-          properties: {}
-        }
-      }))
+      tools: exposedTools.map((tool) => {
+        const info = classifyTool(tool.name);
+        const baseDesc = tool.description ?? "";
+        const isMutation = info.classification === "mutation";
+        const description = isMutation ? `[REQUIRES OWNER CONFIRMATION] ${baseDesc}`.trim() : baseDesc;
+        return {
+          name: tool.name,
+          description,
+          inputSchema: isMutation ? attachMutationConfirmationSchema(tool.inputSchema) : tool.inputSchema ?? {
+            type: "object",
+            properties: {}
+          }
+        };
+      })
     };
   });
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const toolName = req.params.name;
     const args = req.params.arguments ?? {};
-    const policy = evaluateToolPolicy(toolName);
+    const info = classifyTool(toolName);
     console.log(
       JSON.stringify({
         event: "mcp_tools_call",
         request_id: requestId,
         tool: toolName,
-        allowed: policy.allowed
+        classification: info.classification,
+        allowed: info.allowed,
+        requires_confirmation: info.requiresConfirmation
       })
     );
-    if (!policy.allowed) {
+    if (info.classification === "blocked" || info.classification === "unknown") {
       throw new McpError(
         ErrorCode.InvalidRequest,
-        policy.reason ?? `Tool "${toolName}" is blocked by read-only policy`
+        info.reason ?? `Tool "${toolName}" is blocked by policy`
       );
     }
-    const result = await client.callTool(toolName, args, requestId);
+    let forwardArgs = args;
+    let verifiedDigest;
+    let verifiedApprovalId;
+    if (info.classification === "mutation") {
+      if (!hasWriteScope) {
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          `OAuth grant is read-only (mcp:read) and cannot invoke operational mutation tool "${toolName}". Re-authorize with mcp:write.`
+        );
+      }
+      let upstreamSchema;
+      try {
+        const tools = await client.listTools(requestId);
+        upstreamSchema = tools.find((t) => t.name === toolName)?.inputSchema;
+      } catch {
+      }
+      const validation = validateMutationArgs(toolName, args, upstreamSchema);
+      if (!validation.valid) {
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          validation.reason ?? `Invalid arguments for "${toolName}"`
+        );
+      }
+      const approvalId = typeof args[APPROVAL_ID_ARG_KEY] === "string" ? args[APPROVAL_ID_ARG_KEY] : void 0;
+      const confirmationToken = typeof args[CONFIRMATION_ARG_KEY] === "string" ? args[CONFIRMATION_ARG_KEY] : void 0;
+      if (!approvalId && !confirmationToken) {
+        const created = await createApprovalRequest(env, toolName, args, requestId, baseUrl);
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          `Owner confirmation required for "${toolName}". Ask the owner to open ${created.approvalUrl} and approve (do NOT ask for their passphrase in chat). Once approved, retry this tool with "${APPROVAL_ID_ARG_KEY}": "${created.approvalId}". (args_digest=${created.argsDigest})`
+        );
+      }
+      const check = await verifyAndConsumeConfirmation(
+        env,
+        toolName,
+        args,
+        confirmationToken,
+        requestId,
+        Date.now(),
+        void 0,
+        approvalId
+      );
+      if (!check.valid) {
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          check.reason ?? `Explicit owner confirmation required for "${toolName}"`
+        );
+      }
+      verifiedDigest = check.argsDigest;
+      verifiedApprovalId = check.approvalId;
+      forwardArgs = stripConfirmationArgs(args);
+    }
+    let result;
+    try {
+      result = await client.callTool(toolName, forwardArgs, requestId);
+    } catch (err2) {
+      if (info.classification === "mutation" && verifiedDigest) {
+        await recordMutationOutcome(env, verifiedApprovalId, verifiedDigest, "failed_ambiguous");
+      }
+      throw err2;
+    }
+    if (info.classification === "mutation" && verifiedDigest) {
+      await recordMutationOutcome(
+        env,
+        verifiedApprovalId,
+        verifiedDigest,
+        result?.isError ? "failed_ambiguous" : "completed"
+      );
+      console.log(
+        JSON.stringify({
+          event: "mutation_executed",
+          request_id: requestId,
+          tool: toolName,
+          approval_id: verifiedApprovalId,
+          is_error: Boolean(result?.isError)
+        })
+      );
+    }
     return {
       content: Array.isArray(result?.content) && result.content.length > 0 ? result.content.map((c) => ({ type: "text", text: String(c.text ?? "") })) : [{ type: "text", text: JSON.stringify(result ?? {}) }],
       isError: Boolean(result?.isError)
@@ -23977,8 +25524,10 @@ function createDelhiveryMcpServer(env, requestId, fetchImpl) {
   });
   return server;
 }
-async function handleMcpRequest(request, env, fetchImpl) {
+__name(createDelhiveryMcpServer, "createDelhiveryMcpServer");
+async function handleMcpRequest(request, env, fetchImpl, options = {}) {
   const requestId = crypto.randomUUID();
+  const baseUrl = options.baseUrl ?? new URL(request.url).origin;
   let jsonrpcMethod;
   let protocolVersion = request.headers.get("mcp-protocol-version") ?? void 0;
   if (request.method === "POST") {
@@ -24002,7 +25551,10 @@ async function handleMcpRequest(request, env, fetchImpl) {
     })
   );
   try {
-    const server = createDelhiveryMcpServer(env, requestId, fetchImpl);
+    const server = createDelhiveryMcpServer(env, requestId, fetchImpl, {
+      ...options,
+      baseUrl
+    });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: void 0,
       enableJsonResponse: true
@@ -24052,10 +25604,11 @@ async function handleMcpRequest(request, env, fetchImpl) {
     );
   }
 }
+__name(handleMcpRequest, "handleMcpRequest");
 
 // src/index.ts
 var SERVER_NAME2 = "t-traxx-delhivery-mcp";
-var SERVER_VERSION2 = "1.2.0";
+var SERVER_VERSION2 = "1.3.0";
 var SECURITY_HEADERS = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -24065,7 +25618,10 @@ var SECURITY_HEADERS = {
 function escapeHtml(value) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+__name(escapeHtml, "escapeHtml");
 function renderApprovalPage(actionUrl, clientId, scopes) {
+  const effectiveScopes = scopes.length > 0 ? scopes : ["mcp:read"];
+  const grantsWrite = effectiveScopes.includes("mcp:write");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -24073,31 +25629,86 @@ function renderApprovalPage(actionUrl, clientId, scopes) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Authorize T-TRAXX DelhiveryOne MCP</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px; color: #111; }
+    body { font-family: system-ui, sans-serif; max-width: 460px; margin: 48px auto; padding: 0 16px; color: #111; }
     .card { border: 1px solid #ddd; border-radius: 10px; padding: 24px; }
     label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
     input[type="password"] { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #bbb; border-radius: 6px; }
     button { margin-top: 18px; width: 100%; padding: 10px; background: #111; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .note { font-size: 12px; color: #555; margin-top: 12px; }
+    .note { font-size: 12px; color: #555; margin-top: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Authorize Read-Only Access</h2>
-    <p>Client <code>${escapeHtml(clientId.slice(0, 24))}</code> requests scopes: <code>${escapeHtml(scopes.join(" ") || "mcp:read")}</code>.</p>
+    <h2>Authorize DelhiveryOne MCP Access</h2>
+    <p>Client <code>${escapeHtml(clientId.slice(0, 24))}</code> requests scopes: <code>${escapeHtml(effectiveScopes.join(" "))}</code>.</p>
+    <p class="note"><strong>17 read/calculation tools</strong> (<code>mcp:read</code>) are enabled immediately.<br/>
+    <strong>5 guarded operational tools</strong> (<code>mcp:write</code>) are ${grantsWrite ? "included in this grant, but STILL require separate per-operation owner approval in the browser" : "NOT included in this read-only grant"}.</p>
     <form method="POST" action="${escapeHtml(actionUrl)}">
       <label for="owner_key">Business Owner Approval Passphrase</label>
       <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
-      <button type="submit">Approve Read-Only Access</button>
+      <button type="submit">${grantsWrite ? "Approve Scoped Access" : "Approve Read-Only Access"}</button>
     </form>
-    <p class="note">Only the 5 verified read-only DelhiveryOne tools are exposed.</p>
+    <p class="note">Never share your passphrase in AI chat.</p>
   </div>
 </body>
 </html>`;
 }
+__name(renderApprovalPage, "renderApprovalPage");
+function renderMutationApprovalPage(approvalId, toolName, argsJson, argsDigest, status, expiresAtMs, authenticated) {
+  const isPending = status === "pending";
+  let prettyArgs = argsJson;
+  try {
+    prettyArgs = JSON.stringify(JSON.parse(argsJson), null, 2);
+  } catch {
+  }
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Approve Operation \u2014 T-TRAXX MCP</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #111; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 24px; }
+    pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
+    input[type="password"] { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #bbb; border-radius: 6px; }
+    .actions { display: flex; gap: 12px; margin-top: 18px; }
+    button { flex: 1; padding: 10px; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .approve { background: #111; color: #fff; }
+    .deny { background: #e5e7eb; color: #111; }
+    .meta { font-size: 12px; color: #555; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Review Operational Mutation</h2>
+    <p><strong>Operation:</strong> <code>${escapeHtml(toolName)}</code></p>
+    <p><strong>Status:</strong> <code>${escapeHtml(status)}</code></p>
+    <p><strong>Arguments Digest (SHA-256):</strong> <code>${escapeHtml(argsDigest)}</code></p>
+    <p><strong>Expires At:</strong> <code>${escapeHtml(new Date(expiresAtMs).toISOString())}</code></p>
+    ${authenticated ? `<pre>${escapeHtml(prettyArgs)}</pre>` : `<p class="meta">Customer arguments are protected. Authenticate with your owner passphrase below to view the exact payload before approving.</p>`}
+    ${isPending ? `<form method="POST" action="/approve-mutation?id=${encodeURIComponent(approvalId)}">
+            <label for="owner_key">Business Owner Approval Passphrase</label>
+            <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
+            <div class="actions">
+              ${authenticated ? `<button class="approve" type="submit" name="decision" value="approve">Approve Exact Operation</button>` : `<button class="approve" type="submit" name="decision" value="review">View Exact Arguments</button>`}
+              <button class="deny" type="submit" name="decision" value="deny">Deny</button>
+            </div>
+          </form>
+          <p class="meta">This approval is single-use, expiring, and bound to the exact arguments digest shown above. Never share your passphrase in AI chat.</p>` : `<p class="meta">This request is no longer pending (status: <code>${escapeHtml(status)}</code>).</p>`}
+  </div>
+</body>
+</html>`;
+}
+__name(renderMutationApprovalPage, "renderMutationApprovalPage");
 var apiHandler = {
-  async fetch(request, env) {
-    return handleMcpRequest(request, env);
+  async fetch(request, env, ctx) {
+    const grantedScopes = Array.isArray(ctx?.props?.scopes) ? ctx.props.scopes : ["mcp:read"];
+    return handleMcpRequest(request, env, void 0, {
+      baseUrl: new URL(request.url).origin,
+      grantedScopes
+    });
   }
 };
 var defaultHandler = {
@@ -24112,7 +25723,13 @@ var defaultHandler = {
           service: SERVER_NAME2,
           version: SERVER_VERSION2,
           sdk: "@cloudflare/workers-oauth-provider + @modelcontextprotocol/sdk",
-          mode: "read-only",
+          mode: "read-write-guarded",
+          official_tool_count: 22,
+          read_only_tool_count: 17,
+          mutation_tool_count: 5,
+          scopes_supported: ["mcp:read", "mcp:write"],
+          approval_endpoint: "/approve-mutation",
+          d1_state_bound: Boolean(env.OAUTH_STATE),
           ready: coreReady,
           oauth_kv_bound: Boolean(env.OAUTH_KV),
           owner_key_configured: secrets.OWNER_APPROVAL_KEY,
@@ -24120,6 +25737,66 @@ var defaultHandler = {
         }),
         { status: 200, headers: { "Content-Type": "application/json", ...SECURITY_HEADERS } }
       );
+    }
+    if (url.pathname === "/approve-mutation") {
+      const approvalId = (url.searchParams.get("id") ?? "").trim();
+      if (!approvalId) {
+        return new Response("Missing approval request id", { status: 400, headers: SECURITY_HEADERS });
+      }
+      if (request.method === "GET") {
+        const record2 = await getApprovalRequest(env, approvalId);
+        if (!record2) {
+          return new Response("Approval request not found", { status: 404, headers: SECURITY_HEADERS });
+        }
+        return new Response(
+          renderMutationApprovalPage(
+            record2.id,
+            record2.tool_name,
+            record2.args_json,
+            record2.args_digest,
+            record2.status,
+            record2.expires_at,
+            false
+          ),
+          { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS } }
+        );
+      }
+      if (request.method === "POST") {
+        const form = await request.formData();
+        const ownerKey = String(form.get("owner_key") ?? "");
+        const decision = String(form.get("decision") ?? "review");
+        if (decision === "review") {
+          const configuredKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+          if (!configuredKey || !ownerKey || !constantTimeEqual(ownerKey, configuredKey)) {
+            return new Response("Invalid owner approval passphrase", {
+              status: 403,
+              headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS }
+            });
+          }
+          const record2 = await getApprovalRequest(env, approvalId);
+          if (!record2) {
+            return new Response("Approval request not found", { status: 404, headers: SECURITY_HEADERS });
+          }
+          return new Response(
+            renderMutationApprovalPage(
+              record2.id,
+              record2.tool_name,
+              record2.args_json,
+              record2.args_digest,
+              record2.status,
+              record2.expires_at,
+              true
+            ),
+            { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS } }
+          );
+        }
+        const result = decision === "deny" ? await denyMutationRequest(env, approvalId, ownerKey) : await approveMutationRequest(env, approvalId, ownerKey);
+        return new Response(result.message, {
+          status: result.status,
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS }
+        });
+      }
+      return new Response("Method not allowed", { status: 405, headers: SECURITY_HEADERS });
     }
     if (url.pathname === "/authorize") {
       if (!env.OAUTH_PROVIDER) {
@@ -24165,18 +25842,20 @@ var defaultHandler = {
             headers: SECURITY_HEADERS
           });
         }
+        const grantedScopes = authReq.scope.length > 0 ? authReq.scope : ["mcp:read"];
         const { redirectTo } = await env.OAUTH_PROVIDER.completeAuthorization({
           request: authReq,
           userId: "t-traxx-owner",
           metadata: { label: "T-TRAXX Business Owner" },
-          scope: authReq.scope.length > 0 ? authReq.scope : ["mcp:read"],
-          props: { role: "owner" }
+          scope: grantedScopes,
+          props: { role: "owner", scopes: grantedScopes }
         });
         console.log(
           JSON.stringify({
             event: "oauth_authorize_approved",
             request_id: requestId,
-            client_id_prefix: authReq.clientId.slice(0, 8)
+            client_id_prefix: authReq.clientId.slice(0, 8),
+            scopes: grantedScopes
           })
         );
         return new Response(null, {
@@ -24199,12 +25878,12 @@ var index_default = new oauth_provider_default({
   authorizeEndpoint: "/authorize",
   tokenEndpoint: "/token",
   clientRegistrationEndpoint: "/register",
-  scopesSupported: ["mcp:read"],
+  scopesSupported: ["mcp:read", "mcp:write"],
   allowImplicitFlow: false,
   resourceMetadata: {
     resource: "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev/mcp"
   },
-  onError: (err2) => {
+  onError: /* @__PURE__ */ __name((err2) => {
     console.log(
       JSON.stringify({
         event: "oauth_provider_error",
@@ -24212,7 +25891,7 @@ var index_default = new oauth_provider_default({
         status: err2.status
       })
     );
-  }
+  }, "onError")
 });
 export {
   index_default as default
@@ -24226,3 +25905,4 @@ content-type/index.js:
    * MIT Licensed
    *)
 */
+//# sourceMappingURL=index.js.map

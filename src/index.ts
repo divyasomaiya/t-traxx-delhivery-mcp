@@ -88,7 +88,8 @@ function renderMutationApprovalPage(
   argsJson: string,
   argsDigest: string,
   status: string,
-  expiresAtMs: number
+  expiresAtMs: number,
+  authenticated: boolean
 ): string {
   const isPending = status === "pending";
   let prettyArgs = argsJson;
@@ -123,18 +124,26 @@ function renderMutationApprovalPage(
     <p><strong>Status:</strong> <code>${escapeHtml(status)}</code></p>
     <p><strong>Arguments Digest (SHA-256):</strong> <code>${escapeHtml(argsDigest)}</code></p>
     <p><strong>Expires At:</strong> <code>${escapeHtml(new Date(expiresAtMs).toISOString())}</code></p>
-    <pre>${escapeHtml(prettyArgs)}</pre>
+    ${
+      authenticated
+        ? `<pre>${escapeHtml(prettyArgs)}</pre>`
+        : `<p class="meta">Customer arguments are protected. Authenticate with your owner passphrase below to view the exact payload before approving.</p>`
+    }
     ${
       isPending
         ? `<form method="POST" action="/approve-mutation?id=${encodeURIComponent(approvalId)}">
             <label for="owner_key">Business Owner Approval Passphrase</label>
             <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
             <div class="actions">
-              <button class="approve" type="submit" name="decision" value="approve">Approve Exact Operation</button>
+              ${
+                authenticated
+                  ? `<button class="approve" type="submit" name="decision" value="approve">Approve Exact Operation</button>`
+                  : `<button class="approve" type="submit" name="decision" value="review">View Exact Arguments</button>`
+              }
               <button class="deny" type="submit" name="decision" value="deny">Deny</button>
             </div>
           </form>
-          <p class="meta">This approval is single-use, expiring, and bound to the exact arguments shown above. Never share your passphrase in AI chat.</p>`
+          <p class="meta">This approval is single-use, expiring, and bound to the exact arguments digest shown above. Never share your passphrase in AI chat.</p>`
         : `<p class="meta">This request is no longer pending (status: <code>${escapeHtml(status)}</code>).</p>`
     }
   </div>
@@ -208,7 +217,8 @@ const defaultHandler = {
             record.args_json,
             record.args_digest,
             record.status,
-            record.expires_at
+            record.expires_at,
+            false
           ),
           { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS } }
         );
@@ -216,7 +226,32 @@ const defaultHandler = {
       if (request.method === "POST") {
         const form = await request.formData();
         const ownerKey = String(form.get("owner_key") ?? "");
-        const decision = String(form.get("decision") ?? "approve");
+        const decision = String(form.get("decision") ?? "review");
+        if (decision === "review") {
+          const configuredKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+          if (!configuredKey || !ownerKey || !constantTimeEqual(ownerKey, configuredKey)) {
+            return new Response("Invalid owner approval passphrase", {
+              status: 403,
+              headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS },
+            });
+          }
+          const record = await getApprovalRequest(env, approvalId);
+          if (!record) {
+            return new Response("Approval request not found", { status: 404, headers: SECURITY_HEADERS });
+          }
+          return new Response(
+            renderMutationApprovalPage(
+              record.id,
+              record.tool_name,
+              record.args_json,
+              record.args_digest,
+              record.status,
+              record.expires_at,
+              true
+            ),
+            { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS } }
+          );
+        }
         const result =
           decision === "deny"
             ? await denyMutationRequest(env, approvalId, ownerKey)

@@ -149,6 +149,33 @@ export function validateMutationArgs(
       };
     }
   }
+  const props = inputSchema?.properties;
+  if (props && typeof props === "object") {
+    for (const [key, schemaVal] of Object.entries(props as Record<string, unknown>)) {
+      if (!(key in clean) || clean[key] === undefined) continue;
+      if (!schemaVal || typeof schemaVal !== "object") continue;
+      const expectedType = (schemaVal as Record<string, unknown>).type;
+      const val = clean[key];
+      if (expectedType === "string" && typeof val !== "string") {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a string` };
+      }
+      if (expectedType === "boolean" && typeof val !== "boolean") {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a boolean` };
+      }
+      if (expectedType === "number" && (typeof val !== "number" || !Number.isFinite(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be a number` };
+      }
+      if (expectedType === "integer" && (typeof val !== "number" || !Number.isInteger(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an integer` };
+      }
+      if (expectedType === "array" && !Array.isArray(val)) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an array` };
+      }
+      if (expectedType === "object" && (typeof val !== "object" || val === null || Array.isArray(val))) {
+        return { valid: false, reason: `Argument "${key}" for "${toolName}" must be an object` };
+      }
+    }
+  }
   return { valid: true };
 }
 
