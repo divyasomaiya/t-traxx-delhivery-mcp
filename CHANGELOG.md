@@ -10,4 +10,5 @@
 - Implemented strict denylist-first, allowlist-enforced read-only tool policy blocking cancellations, bookings, NDR mutations, and financial transactions.
 - Added SSE + plain JSON response parsing, 5-minute tool discovery cache, 5 MB response size limit, and sanitized error handling.
 - Added security & protocol test suite (`tests/gateway.test.ts`) — 12/12 passing.
-- Added `wrangler.toml`, `README.md`, `AGENTS.md`, `CURRENT_STATUS.md`, `SECURITY.md`, and `.gitignore`.
+- Added `wrangler.toml`, `README.md`, `AGENTS.md`, `CURRENT_STATUS.md`, `SECURITY.md`, `DEPLOYMENT.md`, `CONNECTOR_SETUP.md`, and `.gitignore`.
+- Documented `GATEWAY_API_KEY` compatibility across Google Antigravity, Claude, and ChatGPT and Cloudflare Worker handover steps.
