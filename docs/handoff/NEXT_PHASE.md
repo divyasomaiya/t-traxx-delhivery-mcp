@@ -1,0 +1,6 @@
+# Next phase — broader Delhivery Q&A
+Live inventory: 22 tools. Five enabled: get-wallet-details, list-client-mappings, lrn-shipment-search, get-shipment-details-by-awb, get-awb-transit-history.
+Twelve additional candidates (verify schemas and side effects first): list-channels, list-exceptions, list-starfleet-orders, bulk-rate-calculator, list-pickup-requests, get-pickup-request-details, list-pickup-locations, shipment-search, get-sale-order, list-sale-orders-es, list-client-tickets, get-ticket-details.
+Five mutations: create-sale-order-b2c, manifest-order-b2c, edit-pickup-add-awbs, create-pickup-request, update-exceptions. Keep disabled until explicit approval workflow, validation and audit controls.
+Use official MCP first. For missing portal capabilities, inspect documented Delhivery APIs and authorized scopes; implement narrow adapters only after verifying contracts. No arbitrary portal scraping or blanket unrestricted access. Q&A coverage depends on available endpoints, pagination, filters and permissions.
+Test each new read tool with real authorized data; distinguish HTTP success from valid business result. Preserve stable version, use isolated branch, test before production deployment. No paid resources without approval.
