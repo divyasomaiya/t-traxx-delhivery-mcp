@@ -1,0 +1,169 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+  McpError,
+  ErrorCode,
+} from "@modelcontextprotocol/sdk/types.js";
+import { loadConfig } from "./config.ts";
+import { TokenManager } from "./token-manager.ts";
+import { evaluateToolPolicy } from "./tool-policy.ts";
+import type { Env } from "./types.ts";
+import { UpstreamMcpClient } from "./upstream-client.ts";
+
+const SERVER_NAME = "t-traxx-delhivery-mcp";
+const SERVER_VERSION = "1.2.0";
+
+// Per-isolate upstream cache
+let cachedKey = "";
+let cachedClient: UpstreamMcpClient | null = null;
+
+function getUpstreamClient(env: Env, fetchImpl?: typeof fetch): UpstreamMcpClient {
+  const config = loadConfig(env);
+  const key = `${config.tokenUrl}|${config.clientId}|${config.clientCms}|${config.mcpUrl}`;
+  if (!fetchImpl && cachedClient && cachedKey === key) {
+    return cachedClient;
+  }
+  const tokenManager = new TokenManager({
+    tokenUrl: config.tokenUrl,
+    clientId: config.clientId,
+    clientSecret: config.clientSecret,
+    fetchImpl,
+  });
+  const client = new UpstreamMcpClient({ config, tokenManager, fetchImpl });
+  if (!fetchImpl) {
+    cachedKey = key;
+    cachedClient = client;
+  }
+  return client;
+}
+
+/**
+ * Create a fresh official MCP SDK Server wired to the DelhiveryOne upstream
+ * client with strict exact-name read-only tool enforcement.
+ */
+export function createDelhiveryMcpServer(
+  env: Env,
+  requestId: string,
+  fetchImpl?: typeof fetch
+): Server {
+  const server = new Server(
+    { name: SERVER_NAME, version: SERVER_VERSION },
+    { capabilities: { tools: { listChanged: false } } }
+  );
+
+  const client = getUpstreamClient(env, fetchImpl);
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    const allTools = await client.listTools(requestId);
+    const allowedTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
+    console.log(
+      JSON.stringify({
+        event: "mcp_tools_list",
+        request_id: requestId,
+        upstream_count: allTools.length,
+        allowed_count: allowedTools.length,
+      })
+    );
+    return {
+      tools: allowedTools.map((tool) => ({
+        name: tool.name,
+        description: tool.description ?? "",
+        inputSchema: (tool.inputSchema as { type: "object"; properties?: Record<string, unknown> }) ?? {
+          type: "object",
+          properties: {},
+        },
+      })),
+    };
+  });
+
+  server.setRequestHandler(CallToolRequestSchema, async (req) => {
+    const toolName = req.params.name;
+    const args = (req.params.arguments ?? {}) as Record<string, unknown>;
+    const policy = evaluateToolPolicy(toolName);
+
+    console.log(
+      JSON.stringify({
+        event: "mcp_tools_call",
+        request_id: requestId,
+        tool: toolName,
+        allowed: policy.allowed,
+      })
+    );
+
+    if (!policy.allowed) {
+      throw new McpError(
+        ErrorCode.InvalidRequest,
+        policy.reason ?? `Tool "${toolName}" is blocked by read-only policy`
+      );
+    }
+
+    const result = (await client.callTool(toolName, args, requestId)) as {
+      content?: Array<{ type: string; text?: string }>;
+      isError?: boolean;
+    };
+
+    return {
+      content: Array.isArray(result?.content) && result.content.length > 0
+        ? result.content.map((c) => ({ type: "text" as const, text: String(c.text ?? "") }))
+        : [{ type: "text" as const, text: JSON.stringify(result ?? {}) }],
+      isError: Boolean(result?.isError),
+    };
+  });
+
+  return server;
+}
+
+/**
+ * Handle an authenticated MCP Streamable HTTP request using the official
+ * `@modelcontextprotocol/sdk` `WebStandardStreamableHTTPServerTransport`.
+ */
+export async function handleMcpRequest(
+  request: Request,
+  env: Env,
+  fetchImpl?: typeof fetch
+): Promise<Response> {
+  const requestId = crypto.randomUUID();
+  console.log(
+    JSON.stringify({
+      event: "mcp_http_request",
+      request_id: requestId,
+      method: request.method,
+      path: new URL(request.url).pathname,
+    })
+  );
+
+  try {
+    const server = createDelhiveryMcpServer(env, requestId, fetchImpl);
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      sessionIdGenerator: undefined,
+      enableJsonResponse: true,
+    });
+    await server.connect(transport);
+    return await transport.handleRequest(request);
+  } catch (err) {
+    console.log(
+      JSON.stringify({
+        event: "mcp_http_error",
+        request_id: requestId,
+        message: err instanceof Error ? err.message : "Internal MCP error",
+      })
+    );
+    return new Response(
+      JSON.stringify({
+        jsonrpc: "2.0",
+        error: {
+          code: -32000,
+          message: err instanceof Error ? err.message : "MCP gateway error",
+          data: { request_id: requestId },
+        },
+        id: null,
+      }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  }
+}

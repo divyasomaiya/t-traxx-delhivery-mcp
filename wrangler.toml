@@ -25,3 +25,10 @@ D1_USER_EMAIL = "--"
 binding = "OAUTH_STATE"
 database_name = "t-traxx-oauth-state"
 database_id = "2266edf3-0a24-47d1-8566-b5c365eea803"
+
+# Required by @cloudflare/workers-oauth-provider (Workers Free tier KV: 100k reads/day, 1k writes/day)
+# Create with: npx wrangler kv namespace create OAUTH_KV
+# Then replace <OAUTH_KV_NAMESPACE_ID> below:
+# [[kv_namespaces]]
+# binding = "OAUTH_KV"
+# id = "<OAUTH_KV_NAMESPACE_ID>"

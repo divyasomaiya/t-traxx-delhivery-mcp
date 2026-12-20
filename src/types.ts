@@ -26,6 +26,7 @@ export interface Env {
   OAUTH_SIGNING_SECRET?: string;
   OWNER_APPROVAL_KEY?: string;
   OAUTH_STATE?: D1DatabaseLike;
+  OAUTH_KV?: unknown;
 }
 
 export interface ValidatedConfig {

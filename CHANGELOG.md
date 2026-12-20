@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0] - 2026-12-20 (`v1.2-sdk` branch)
+
+### Changed
+- Migrated OAuth authorization layer to official `@cloudflare/workers-oauth-provider` (`1.5.0`) using free-tier KV binding `OAUTH_KV` (`authorizeEndpoint: "/authorize"`, `tokenEndpoint: "/token"`, `clientRegistrationEndpoint: "/register"`).
+- Migrated MCP transport and protocol negotiation to official `@modelcontextprotocol/sdk` (`1.32.3`) using `Server` + `WebStandardStreamableHTTPServerTransport` (stateless Streamable HTTP).
+- Restricted `VERIFIED_READ_ONLY_TOOLS` in `src/tool-policy.ts` strictly to the 5 verified DelhiveryOne tools (`get-wallet-details`, `list-client-mappings`, `lrn-shipment-search`, `get-shipment-details-by-awb`, `get-awb-transit-history`); removed all unverified placeholder names.
+- Added sanitized structured JSON diagnostic logging across OAuth and MCP handlers.
+- Added `tests/sdk-integration.test.ts` verifying `initialize`, `tools/list`, allowed `tools/call` (`get-wallet-details`), and blocked mutations (`cancel-shipment`).
+
 ## [1.1.1] - 2026-12-20 (`v1.1-oauth` branch)
 
 ### Security
