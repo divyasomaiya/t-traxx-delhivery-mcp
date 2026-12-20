@@ -45,7 +45,7 @@ export class TokenManager {
     this.tokenUrl = options.tokenUrl;
     this.clientId = options.clientId;
     this.clientSecret = options.clientSecret;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.now = options.now ?? (() => Date.now());
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -116,7 +116,13 @@ export class TokenManager {
           throw new Error(`HTTP ${response.status}`);
         }
 
-        const data = (await response.json()) as Record<string, unknown>;
+        let data: Record<string, unknown>;
+        try {
+          data = (await response.json()) as Record<string, unknown>;
+        } catch {
+          throw new Error("invalid_json");
+        }
+
         const accessToken =
           typeof data.access_token === "string" && data.access_token.trim().length > 0
             ? data.access_token
@@ -124,7 +130,7 @@ export class TokenManager {
 
         if (!accessToken) {
           const keys = Object.keys(data).join(", ");
-          throw new Error(`Auth server returned HTTP 200 without access_token (keys: ${keys})`);
+          throw new Error(`missing_access_token (keys: ${keys})`);
         }
 
         const expiresIn =
@@ -139,17 +145,26 @@ export class TokenManager {
 
         return accessToken;
       } catch (err) {
+        const errName = err instanceof Error ? err.name : "Error";
         lastErrorMessage = err instanceof Error ? err.message : "token mint failure";
+        const errorCategory = lastErrorMessage.startsWith("HTTP ")
+          ? lastErrorMessage
+          : lastErrorMessage === "invalid_json"
+            ? "invalid_json"
+            : lastErrorMessage.startsWith("missing_access_token")
+              ? "missing_access_token"
+              : /illegal invocation/i.test(lastErrorMessage)
+                ? "illegal_invocation"
+                : errName === "AbortError"
+                  ? "timeout"
+                  : "network_error";
         console.log(
           JSON.stringify({
             event: "token_mint_failure",
             request_id: requestId,
             attempt: attempt + 1,
-            error_category: lastErrorMessage.startsWith("HTTP ")
-              ? lastErrorMessage
-              : err instanceof Error && err.name === "AbortError"
-                ? "timeout"
-                : "network_or_parse_error",
+            error_name: errName,
+            error_category: errorCategory,
           })
         );
         if (attempt < MAX_RETRIES - 1) {

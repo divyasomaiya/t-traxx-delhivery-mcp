@@ -69,7 +69,7 @@ export class UpstreamMcpClient {
   constructor(options: UpstreamClientOptions) {
     this.config = options.config;
     this.tokenManager = options.tokenManager;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.now = options.now ?? (() => Date.now());
   }
 

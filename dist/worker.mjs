@@ -23536,7 +23536,7 @@ var TokenManager = class {
     this.tokenUrl = options.tokenUrl;
     this.clientId = options.clientId;
     this.clientSecret = options.clientSecret;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.now = options.now ?? (() => Date.now());
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -23596,11 +23596,16 @@ var TokenManager = class {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
-        const data = await response.json();
+        let data;
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error("invalid_json");
+        }
         const accessToken = typeof data.access_token === "string" && data.access_token.trim().length > 0 ? data.access_token : null;
         if (!accessToken) {
           const keys = Object.keys(data).join(", ");
-          throw new Error(`Auth server returned HTTP 200 without access_token (keys: ${keys})`);
+          throw new Error(`missing_access_token (keys: ${keys})`);
         }
         const expiresIn = typeof data.expires_in === "number" && Number.isFinite(data.expires_in) && data.expires_in > 0 ? data.expires_in : DEFAULT_EXPIRES_IN_SECONDS;
         this.cache = {
@@ -23609,13 +23614,16 @@ var TokenManager = class {
         };
         return accessToken;
       } catch (err2) {
+        const errName = err2 instanceof Error ? err2.name : "Error";
         lastErrorMessage = err2 instanceof Error ? err2.message : "token mint failure";
+        const errorCategory = lastErrorMessage.startsWith("HTTP ") ? lastErrorMessage : lastErrorMessage === "invalid_json" ? "invalid_json" : lastErrorMessage.startsWith("missing_access_token") ? "missing_access_token" : /illegal invocation/i.test(lastErrorMessage) ? "illegal_invocation" : errName === "AbortError" ? "timeout" : "network_error";
         console.log(
           JSON.stringify({
             event: "token_mint_failure",
             request_id: requestId,
             attempt: attempt + 1,
-            error_category: lastErrorMessage.startsWith("HTTP ") ? lastErrorMessage : err2 instanceof Error && err2.name === "AbortError" ? "timeout" : "network_or_parse_error"
+            error_name: errName,
+            error_category: errorCategory
           })
         );
         if (attempt < MAX_RETRIES - 1) {
@@ -23742,7 +23750,7 @@ var UpstreamMcpClient = class {
   constructor(options) {
     this.config = options.config;
     this.tokenManager = options.tokenManager;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
     this.now = options.now ?? (() => Date.now());
   }
   async buildHeaders(requestId) {
