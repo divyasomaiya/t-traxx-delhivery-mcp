@@ -5,7 +5,7 @@ import { handleMcpRequest } from "./mcp-handler.ts";
 import type { Env } from "./types.ts";
 
 const SERVER_NAME = "t-traxx-delhivery-mcp";
-const SERVER_VERSION = "1.2.0";
+const SERVER_VERSION = "1.3.0";
 
 const SECURITY_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
@@ -98,7 +98,10 @@ const defaultHandler = {
           service: SERVER_NAME,
           version: SERVER_VERSION,
           sdk: "@cloudflare/workers-oauth-provider + @modelcontextprotocol/sdk",
-          mode: "read-only",
+          mode: "read-write-guarded",
+          official_tool_count: 22,
+          read_only_tool_count: 17,
+          mutation_tool_count: 5,
           ready: coreReady,
           oauth_kv_bound: Boolean(env.OAUTH_KV),
           owner_key_configured: secrets.OWNER_APPROVAL_KEY,

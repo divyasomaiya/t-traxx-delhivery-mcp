@@ -7,13 +7,18 @@ import {
   ErrorCode,
 } from "@modelcontextprotocol/sdk/types.js";
 import { loadConfig } from "./config.ts";
+import {
+  CONFIRMATION_ARG_KEY,
+  stripConfirmationArg,
+  verifyAndConsumeConfirmation,
+} from "./mutation-guard.ts";
 import { TokenManager } from "./token-manager.ts";
-import { evaluateToolPolicy } from "./tool-policy.ts";
+import { classifyTool } from "./tool-policy.ts";
 import type { Env } from "./types.ts";
 import { UpstreamMcpClient } from "./upstream-client.ts";
 
 const SERVER_NAME = "t-traxx-delhivery-mcp";
-const SERVER_VERSION = "1.2.0";
+const SERVER_VERSION = "1.3.0";
 
 // Per-isolate upstream cache
 let cachedKey = "";
@@ -41,7 +46,7 @@ function getUpstreamClient(env: Env, fetchImpl?: typeof fetch): UpstreamMcpClien
 
 /**
  * Create a fresh official MCP SDK Server wired to the DelhiveryOne upstream
- * client with strict exact-name read-only tool enforcement.
+ * client with full V1.3 22-tool policy (17 read/calc + 5 owner-confirmed mutations).
  */
 export function createDelhiveryMcpServer(
   env: Env,
@@ -76,52 +81,104 @@ export function createDelhiveryMcpServer(
       );
       throw err;
     }
-    const allowedTools = allTools.filter((tool) => evaluateToolPolicy(tool.name).allowed);
+    const exposedTools = allTools.filter((tool) => {
+      const info = classifyTool(tool.name);
+      return info.classification === "read_only" || info.classification === "mutation";
+    });
+    const mutationCount = exposedTools.filter(
+      (tool) => classifyTool(tool.name).classification === "mutation"
+    ).length;
     console.log(
       JSON.stringify({
         event: "mcp_tools_list",
         request_id: requestId,
         upstream_count: allTools.length,
-        allowed_count: allowedTools.length,
+        allowed_count: exposedTools.length,
+        read_only_count: exposedTools.length - mutationCount,
+        mutation_count: mutationCount,
       })
     );
     return {
-      tools: allowedTools.map((tool) => ({
-        name: tool.name,
-        description: tool.description ?? "",
-        inputSchema: (tool.inputSchema as { type: "object"; properties?: Record<string, unknown> }) ?? {
-          type: "object",
-          properties: {},
-        },
-      })),
+      tools: exposedTools.map((tool) => {
+        const info = classifyTool(tool.name);
+        const baseDesc = tool.description ?? "";
+        const description =
+          info.classification === "mutation"
+            ? `[REQUIRES OWNER CONFIRMATION] ${baseDesc}`.trim()
+            : baseDesc;
+        return {
+          name: tool.name,
+          description,
+          inputSchema: (tool.inputSchema as { type: "object"; properties?: Record<string, unknown> }) ?? {
+            type: "object",
+            properties: {},
+          },
+        };
+      }),
     };
   });
 
   server.setRequestHandler(CallToolRequestSchema, async (req) => {
     const toolName = req.params.name;
     const args = (req.params.arguments ?? {}) as Record<string, unknown>;
-    const policy = evaluateToolPolicy(toolName);
+    const info = classifyTool(toolName);
 
     console.log(
       JSON.stringify({
         event: "mcp_tools_call",
         request_id: requestId,
         tool: toolName,
-        allowed: policy.allowed,
+        classification: info.classification,
+        allowed: info.allowed,
+        requires_confirmation: info.requiresConfirmation,
       })
     );
 
-    if (!policy.allowed) {
+    if (info.classification === "blocked" || info.classification === "unknown") {
       throw new McpError(
         ErrorCode.InvalidRequest,
-        policy.reason ?? `Tool "${toolName}" is blocked by read-only policy`
+        info.reason ?? `Tool "${toolName}" is blocked by policy`
       );
     }
 
-    const result = (await client.callTool(toolName, args, requestId)) as {
+    let forwardArgs = args;
+
+    if (info.classification === "mutation") {
+      const confirmationToken =
+        typeof args[CONFIRMATION_ARG_KEY] === "string"
+          ? (args[CONFIRMATION_ARG_KEY] as string)
+          : undefined;
+      const check = await verifyAndConsumeConfirmation(
+        env,
+        toolName,
+        args,
+        confirmationToken,
+        requestId
+      );
+      if (!check.valid) {
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          check.reason ?? `Explicit owner confirmation required for "${toolName}"`
+        );
+      }
+      forwardArgs = stripConfirmationArg(args);
+    }
+
+    const result = (await client.callTool(toolName, forwardArgs, requestId)) as {
       content?: Array<{ type: string; text?: string }>;
       isError?: boolean;
     };
+
+    if (info.classification === "mutation") {
+      console.log(
+        JSON.stringify({
+          event: "mutation_executed",
+          request_id: requestId,
+          tool: toolName,
+          is_error: Boolean(result?.isError),
+        })
+      );
+    }
 
     return {
       content: Array.isArray(result?.content) && result.content.length > 0

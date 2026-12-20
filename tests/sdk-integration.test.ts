@@ -80,19 +80,14 @@ function mcpPost(payload: unknown): Request {
 }
 
 describe("V1.2 Official MCP SDK Streamable HTTP integration", () => {
-  it("exposes ONLY the 5 verified DelhiveryOne tools and removes placeholders", () => {
-    assert.deepEqual(
-      [...VERIFIED_READ_ONLY_TOOLS].sort(),
-      [
-        "get-awb-transit-history",
-        "get-shipment-details-by-awb",
-        "get-wallet-details",
-        "list-client-mappings",
-        "lrn-shipment-search",
-      ]
-    );
+  it("exposes all 17 verified read-only tools and blocks placeholders/unknowns", () => {
+    assert.equal(VERIFIED_READ_ONLY_TOOLS.size, 17);
+    assert.equal(evaluateToolPolicy("get-wallet-details").allowed, true);
+    assert.equal(evaluateToolPolicy("list-channels").allowed, true);
+    assert.equal(evaluateToolPolicy("bulk-rate-calculator").allowed, true);
     assert.equal(evaluateToolPolicy("get_wallet_balance").allowed, false);
     assert.equal(evaluateToolPolicy("cancel-shipment").allowed, false);
+    assert.equal(evaluateToolPolicy("create-sale-order-b2c").allowed, false);
   });
 
   it("handles initialize, tools/list, allowed tools/call, and blocks mutations", async () => {
@@ -114,7 +109,7 @@ describe("V1.2 Official MCP SDK Streamable HTTP integration", () => {
     assert.equal(initRes.status, 200);
     const initBody = (await initRes.json()) as { result: { serverInfo: { name: string; version: string } } };
     assert.equal(initBody.result.serverInfo.name, "t-traxx-delhivery-mcp");
-    assert.equal(initBody.result.serverInfo.version, "1.2.0");
+    assert.equal(initBody.result.serverInfo.version, "1.3.0");
 
     // 2. tools/list
     const listRes = await handleMcpRequest(
