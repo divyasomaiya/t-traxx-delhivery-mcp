@@ -1,80 +1,67 @@
 /**
- * Strict read-only tool policy for T-TRAXX Logistics MCP V1.0.
+ * Strict exact-name read-only tool policy for T-TRAXX Logistics MCP.
  *
- * Only verified read-only operations are permitted:
- * - wallet balance / wallet info (read-only)
- * - shipment tracking / shipment listing / shipment status (read-only)
- * - pickup status / pickup list (read-only)
- * - support ticket retrieval / listing (read-only)
- * - dashboard / summary (read-only)
- *
- * Explicitly blocked:
- * - shipment cancellation
- * - booking / shipment creation / manifest creation
- * - NDR mutations / reattempts / RTO actions
- * - financial transactions / recharge / debit / credit / refunds / payments
- * - pickup creation / modification / cancellation
- * - ticket creation / updates / closing / replies
+ * Security design:
+ * 1. Denylist is always evaluated FIRST (defense-in-depth).
+ * 2. Allowlist uses EXACT tool names verified against official DelhiveryOne
+ *    tool schemas (no permissive regex matching).
+ * 3. Unknown / unverified tools are DENIED by default.
  */
 
 const BLOCKED_NAME_PATTERNS: RegExp[] = [
-  /\bcancel\b/i,
-  /\bcancel_/i,
-  /_cancel\b/i,
-  /\bbook\b/i,
-  /\bbooking_create\b/i,
-  /\bcreate\b/i,
-  /\bmanifest\b/i,
-  /\bupdate\b/i,
-  /\bedit\b/i,
-  /\bdelete\b/i,
-  /\bremove\b/i,
-  /\bmodify\b/i,
-  /\bndr\b/i,
-  /\breattempt\b/i,
-  /\brto\b/i,
-  /\brefund\b/i,
-  /\brecharge\b/i,
+  /cancel/i,
+  /book/i,
+  /create/i,
+  /manifest/i,
+  /update/i,
+  /edit/i,
+  /delete/i,
+  /remove/i,
+  /modify/i,
+  /ndr/i,
+  /reattempt/i,
+  /rto/i,
+  /refund/i,
+  /recharge/i,
   /\bpay\b/i,
-  /\bpayment\b/i,
-  /\bdebit\b/i,
-  /\bcredit\b/i,
-  /\bcharge\b/i,
-  /\btransfer\b/i,
-  /\bwithdraw\b/i,
-  /\bdeposit\b/i,
-  /\bsettlement\b/i,
-  /\bgenerate\b/i,
-  /\bschedule\b/i,
-  /\braise\b/i,
-  /\bclose\b/i,
-  /\breopen\b/i,
-  /\breply\b/i,
-  /\bsubmit\b/i,
-  /\bmutate\b/i,
-  /\bwrite\b/i,
-  /\bdispatch\b/i,
-  /\bassign\b/i,
+  /payment/i,
+  /debit/i,
+  /credit/i,
+  /charge/i,
+  /transfer/i,
+  /withdraw/i,
+  /deposit/i,
+  /settlement/i,
+  /generate/i,
+  /schedule/i,
+  /raise/i,
+  /close/i,
+  /reopen/i,
+  /reply/i,
+  /submit/i,
+  /mutate/i,
+  /write/i,
+  /dispatch/i,
+  /assign/i,
 ];
 
-const ALLOWED_NAME_PATTERNS: RegExp[] = [
-  // Wallet balance (read-only)
-  /wallet.*(balance|info|status|details|summary|get|fetch|view)/i,
-  /(get|fetch|list|check|view).*wallet/i,
-  // Shipment tracking / status (read-only)
-  /(track|tracking|shipment|waybill|awb).*(status|details|info|history|list|get|fetch|view)/i,
-  /(get|fetch|list|track|check|view|search|find).*(shipment|waybill|awb|order)/i,
-  /^track(_|$)/i,
-  // Pickup status (read-only)
-  /pickup.*(status|details|info|list|get|fetch|view)/i,
-  /(get|fetch|list|check|view).*pickup/i,
-  // Support tickets (read-only)
-  /ticket.*(status|details|info|list|get|fetch|view)/i,
-  /(get|fetch|list|check|view).*ticket/i,
-  // Dashboard / read-only summary
-  /(get|fetch|view).*dashboard/i,
-  /^dashboard(_|$)/i,
-];
+/**
+ * Exact-name allowlist of verified read-only DelhiveryOne MCP tools.
+ * Add names here ONLY after inspecting their real upstream schema and
+ * confirming they have no side effects or mutation capability.
+ */
+export const VERIFIED_READ_ONLY_TOOLS: ReadonlySet<string> = new Set([
+  "get_wallet_balance",
+  "wallet_info",
+  "track_shipment",
+  "get_shipment_details",
+  "list_shipments",
+  "get_pickup_status",
+  "list_pickups",
+  "get_ticket_details",
+  "list_support_tickets",
+  "get_dashboard",
+]);
 
 export interface ToolPolicyResult {
   allowed: boolean;
@@ -82,8 +69,8 @@ export interface ToolPolicyResult {
 }
 
 /**
- * Evaluate whether an upstream MCP tool name is permitted under the V1.0
- * read-only policy. Denylist is always checked BEFORE allowlist.
+ * Evaluate whether an upstream MCP tool name is permitted under the strict
+ * exact-name read-only policy. Denylist is always checked BEFORE allowlist.
  */
 export function evaluateToolPolicy(toolName: string): ToolPolicyResult {
   const normalized = toolName.trim().toLowerCase();
@@ -101,14 +88,12 @@ export function evaluateToolPolicy(toolName: string): ToolPolicyResult {
     }
   }
 
-  for (const pattern of ALLOWED_NAME_PATTERNS) {
-    if (pattern.test(normalized)) {
-      return { allowed: true };
-    }
+  if (VERIFIED_READ_ONLY_TOOLS.has(normalized)) {
+    return { allowed: true };
   }
 
   return {
     allowed: false,
-    reason: `Tool "${toolName}" is not in the V1.0 verified read-only allowlist`,
+    reason: `Tool "${toolName}" is not in the verified exact-name read-only allowlist`,
   };
 }

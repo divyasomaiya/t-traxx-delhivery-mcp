@@ -1,7 +1,9 @@
 import { constantTimeEqual } from "./auth.ts";
+import type { D1DatabaseLike } from "./types.ts";
 
 /**
- * Stateless OAuth 2.1 Authorization Server for Cloudflare Workers Free Tier (₹0/month).
+ * Stateless-token OAuth 2.1 Authorization Server backed by atomic Cloudflare D1
+ * single-use replay protection (`OAUTH_STATE` binding -> `oauth_consumed` table).
  *
  * Implements:
  * - RFC 9728 Protected Resource Metadata (`/.well-known/oauth-protected-resource`)
@@ -11,29 +13,24 @@ import { constantTimeEqual } from "./auth.ts";
  * - Token Endpoint (`POST /oauth/token`) supporting `authorization_code` and `refresh_token`
  * - Business-owner authorization gate via `OWNER_APPROVAL_KEY` (constant-time check)
  *
- * Zero paid storage (KV/D1/DO) is required: client registrations, authorization codes,
- * access tokens, and refresh tokens are HMAC-SHA256 signed with `OAUTH_SIGNING_SECRET`.
- * Note: single-use auth-code replay protection is enforced per isolate in memory.
+ * Security invariants:
+ * - Fails closed if D1 (`OAUTH_STATE`) is missing or unavailable.
+ * - Never falls back to in-memory replay protection.
+ * - Validates signatures, expiration, client_id, redirect_uri, audience, and PKCE
+ *   BEFORE atomically consuming single-use authorization codes or refresh tokens.
+ * - Requires `client_id` binding on refresh_token requests.
+ * - Advertises only implemented client auth methods (`["none"]`).
  */
 
 const ACCESS_TOKEN_TTL_SECONDS = 3600; // 1 hour
 const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 3600; // 30 days
 const AUTH_CODE_TTL_SECONDS = 60; // 1 minute
 const SUPPORTED_SCOPE = "mcp:read";
+// RFC 7636 code_verifier: 43..128 unreserved ASCII characters
+const PKCE_VERIFIER_RE = /^[A-Za-z0-9\-._~]{43,128}$/;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-// Bounded in-isolate replay cache for authorization codes (jti -> expSec)
-const usedAuthCodes = new Map<string, number>();
-
-function pruneUsedCodes(nowSec: number): void {
-  for (const [jti, exp] of usedAuthCodes.entries()) {
-    if (exp <= nowSec) {
-      usedAuthCodes.delete(jti);
-    }
-  }
-}
 
 function base64UrlEncode(bytes: Uint8Array): string {
   let binary = "";
@@ -105,6 +102,10 @@ export async function computePkceChallenge(verifier: string): Promise<string> {
   return base64UrlEncode(new Uint8Array(digest));
 }
 
+export function isValidPkceVerifier(verifier: string): boolean {
+  return PKCE_VERIFIER_RE.test(verifier);
+}
+
 export function isAllowedRedirectUri(uri: string): boolean {
   try {
     const parsed = new URL(uri);
@@ -120,6 +121,40 @@ export function isAllowedRedirectUri(uri: string): boolean {
     return false;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Atomically consume a single-use token or authorization code JTI in D1.
+ * Returns true ONLY if this exact JTI had never been inserted before.
+ */
+export async function consumeToken(
+  db: D1DatabaseLike,
+  jti: string,
+  expiresAt: number
+): Promise<boolean> {
+  if (!jti || !Number.isFinite(expiresAt)) {
+    return false;
+  }
+  const result = await db
+    .prepare("INSERT OR IGNORE INTO oauth_consumed (jti, expires_at) VALUES (?, ?)")
+    .bind(jti, expiresAt)
+    .run();
+  return result.success && result.meta.changes === 1;
+}
+
+/**
+ * Best-effort cleanup of expired consumed JTIs. Never fails token issuance if
+ * cleanup encounters a transient error.
+ */
+async function cleanupExpiredTokens(db: D1DatabaseLike, nowSec: number): Promise<void> {
+  try {
+    await db
+      .prepare("DELETE FROM oauth_consumed WHERE expires_at <= ?")
+      .bind(nowSec)
+      .run();
+  } catch {
+    // Non-fatal: expired rows do not affect correctness.
   }
 }
 
@@ -150,19 +185,22 @@ export function getAuthorizationServerMetadata(origin: string): Record<string, u
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     code_challenge_methods_supported: ["S256"],
-    token_endpoint_auth_methods_supported: ["none", "client_secret_post"],
+    token_endpoint_auth_methods_supported: ["none"],
     scopes_supported: [SUPPORTED_SCOPE],
   };
 }
 
 export async function verifyOAuthAccessToken(
   token: string,
-  signingSecret: string
+  signingSecret: string,
+  expectedAudience?: string
 ): Promise<boolean> {
   if (!signingSecret) return false;
   const payload = await verifyPayload(token, signingSecret);
   if (!payload) return false;
-  return payload.typ === "access" && payload.scope === SUPPORTED_SCOPE;
+  if (payload.typ !== "access" || payload.scope !== SUPPORTED_SCOPE) return false;
+  if (expectedAudience && payload.aud !== expectedAudience) return false;
+  return true;
 }
 
 export async function handleRegister(
@@ -181,9 +219,12 @@ export async function handleRegister(
   }
 
   const rawUris = body.redirect_uris;
-  if (!Array.isArray(rawUris) || rawUris.length === 0) {
+  if (!Array.isArray(rawUris) || rawUris.length === 0 || rawUris.length > 10) {
     return new Response(
-      JSON.stringify({ error: "invalid_redirect_uri", error_description: "redirect_uris required" }),
+      JSON.stringify({
+        error: "invalid_redirect_uri",
+        error_description: "redirect_uris must contain 1 to 10 entries",
+      }),
       { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
     );
   }
@@ -236,6 +277,7 @@ export async function handleAuthorizeGet(
   const state = url.searchParams.get("state") ?? "";
   const codeChallenge = url.searchParams.get("code_challenge") ?? "";
   const codeChallengeMethod = url.searchParams.get("code_challenge_method") ?? "";
+  const resource = url.searchParams.get("resource") ?? `${url.origin}/mcp`;
 
   if (responseType !== "code") {
     return new Response("Unsupported response_type (must be code)", {
@@ -245,6 +287,12 @@ export async function handleAuthorizeGet(
   }
   if (codeChallengeMethod !== "S256" || !codeChallenge) {
     return new Response("PKCE S256 code_challenge is required", {
+      status: 400,
+      headers: securityHeaders,
+    });
+  }
+  if (resource !== `${url.origin}/mcp`) {
+    return new Response("Invalid resource parameter", {
       status: 400,
       headers: securityHeaders,
     });
@@ -282,13 +330,14 @@ export async function handleAuthorizeGet(
       <input type="hidden" name="client_id" value="${escapeHtml(clientId)}" />
       <input type="hidden" name="redirect_uri" value="${escapeHtml(redirectUri)}" />
       <input type="hidden" name="state" value="${escapeHtml(state)}" />
+      <input type="hidden" name="resource" value="${escapeHtml(resource)}" />
       <input type="hidden" name="code_challenge" value="${escapeHtml(codeChallenge)}" />
       <input type="hidden" name="code_challenge_method" value="S256" />
       <label for="owner_key">Business Owner Approval Passphrase</label>
       <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
       <button type="submit">Approve Read-Only Access</button>
     </form>
-    <p class="note">Only verified read-only tools are permitted (wallet balance, shipment tracking, pickup status, tickets).</p>
+    <p class="note">Only verified read-only tools are permitted (mutation tools are blocked).</p>
   </div>
 </body>
 </html>`;
@@ -305,16 +354,22 @@ export async function handleAuthorizePost(
   ownerApprovalKey: string,
   securityHeaders: Record<string, string>
 ): Promise<Response> {
+  const url = new URL(request.url);
+  const expectedResource = `${url.origin}/mcp`;
   const form = await request.formData();
   const clientId = String(form.get("client_id") ?? "");
   const redirectUri = String(form.get("redirect_uri") ?? "");
   const state = String(form.get("state") ?? "");
+  const resource = String(form.get("resource") ?? expectedResource);
   const codeChallenge = String(form.get("code_challenge") ?? "");
   const codeChallengeMethod = String(form.get("code_challenge_method") ?? "");
   const ownerKey = String(form.get("owner_key") ?? "");
 
   if (codeChallengeMethod !== "S256" || !codeChallenge) {
     return new Response("PKCE S256 required", { status: 400, headers: securityHeaders });
+  }
+  if (resource !== expectedResource) {
+    return new Response("Invalid resource parameter", { status: 400, headers: securityHeaders });
   }
 
   const client = await verifyPayload(clientId, signingSecret);
@@ -339,6 +394,7 @@ export async function handleAuthorizePost(
       client_id: clientId,
       redirect_uri: redirectUri,
       code_challenge: codeChallenge,
+      aud: expectedResource,
       scope: SUPPORTED_SCOPE,
       jti: crypto.randomUUID(),
       exp,
@@ -361,8 +417,23 @@ export async function handleAuthorizePost(
 export async function handleToken(
   request: Request,
   signingSecret: string,
+  oauthStateDb: D1DatabaseLike | undefined,
   securityHeaders: Record<string, string>
 ): Promise<Response> {
+  // Fail closed if persistent D1 replay-protection database is unavailable.
+  if (!oauthStateDb) {
+    return new Response(
+      JSON.stringify({
+        error: "server_error",
+        error_description: "OAuth state store unavailable",
+      }),
+      { status: 503, headers: { "Content-Type": "application/json", ...securityHeaders } }
+    );
+  }
+
+  const url = new URL(request.url);
+  const expectedAudience = `${url.origin}/mcp`;
+
   let params: URLSearchParams;
   const contentType = request.headers.get("Content-Type") ?? "";
   if (contentType.includes("application/json")) {
@@ -374,7 +445,6 @@ export async function handleToken(
 
   const grantType = params.get("grant_type") ?? "";
   const nowSec = Math.floor(Date.now() / 1000);
-  pruneUsedCodes(nowSec);
 
   if (grantType === "authorization_code") {
     const code = params.get("code") ?? "";
@@ -382,6 +452,7 @@ export async function handleToken(
     const redirectUri = params.get("redirect_uri") ?? "";
     const codeVerifier = params.get("code_verifier") ?? "";
 
+    // 1. Validate code signature, expiration, type, and audience
     const payload = await verifyPayload(code, signingSecret);
     if (!payload || payload.typ !== "code") {
       return new Response(JSON.stringify({ error: "invalid_grant" }), {
@@ -389,47 +460,83 @@ export async function handleToken(
         headers: { "Content-Type": "application/json", ...securityHeaders },
       });
     }
-
-    const jti = String(payload.jti ?? "");
-    if (!jti || usedAuthCodes.has(jti)) {
-      return new Response(
-        JSON.stringify({ error: "invalid_grant", error_description: "Authorization code already used" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
-      );
+    if (payload.aud !== expectedAudience) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Invalid audience" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...securityHeaders },
+      });
     }
 
-    if (payload.client_id !== clientId || payload.redirect_uri !== redirectUri) {
+    // 2. Validate client binding & redirect_uri
+    if (!clientId || payload.client_id !== clientId || payload.redirect_uri !== redirectUri) {
       return new Response(JSON.stringify({ error: "invalid_grant" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...securityHeaders },
       });
     }
 
-    if (!codeVerifier) {
-      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "code_verifier required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...securityHeaders },
-      });
+    // 3. Validate PKCE verifier format & S256 challenge BEFORE consuming
+    if (!codeVerifier || !isValidPkceVerifier(codeVerifier)) {
+      return new Response(
+        JSON.stringify({ error: "invalid_grant", error_description: "Invalid PKCE code_verifier" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
     }
 
     const computedChallenge = await computePkceChallenge(codeVerifier);
     if (!constantTimeEqual(computedChallenge, String(payload.code_challenge ?? ""))) {
-      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "PKCE verification failed" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...securityHeaders },
-      });
+      return new Response(
+        JSON.stringify({ error: "invalid_grant", error_description: "PKCE verification failed" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
     }
 
-    usedAuthCodes.set(jti, Number(payload.exp ?? nowSec + AUTH_CODE_TTL_SECONDS));
+    // 4. Atomically consume authorization code JTI in D1 (fail closed on DB error)
+    const jti = String(payload.jti ?? "");
+    const exp = Number(payload.exp ?? 0);
+    let consumed = false;
+    try {
+      consumed = await consumeToken(oauthStateDb, jti, exp);
+    } catch {
+      return new Response(
+        JSON.stringify({
+          error: "server_error",
+          error_description: "OAuth state store error",
+        }),
+        { status: 503, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
+    }
+    if (!consumed) {
+      return new Response(
+        JSON.stringify({ error: "invalid_grant", error_description: "Authorization code already used" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
+    }
 
     const accessToken = await signPayload(
-      { typ: "access", client_id: clientId, scope: SUPPORTED_SCOPE, jti: crypto.randomUUID(), exp: nowSec + ACCESS_TOKEN_TTL_SECONDS },
+      {
+        typ: "access",
+        client_id: clientId,
+        aud: expectedAudience,
+        scope: SUPPORTED_SCOPE,
+        jti: crypto.randomUUID(),
+        exp: nowSec + ACCESS_TOKEN_TTL_SECONDS,
+      },
       signingSecret
     );
     const refreshToken = await signPayload(
-      { typ: "refresh", client_id: clientId, scope: SUPPORTED_SCOPE, jti: crypto.randomUUID(), exp: nowSec + REFRESH_TOKEN_TTL_SECONDS },
+      {
+        typ: "refresh",
+        client_id: clientId,
+        aud: expectedAudience,
+        scope: SUPPORTED_SCOPE,
+        jti: crypto.randomUUID(),
+        exp: nowSec + REFRESH_TOKEN_TTL_SECONDS,
+      },
       signingSecret
     );
+
+    await cleanupExpiredTokens(oauthStateDb, nowSec);
 
     return new Response(
       JSON.stringify({
@@ -446,19 +553,62 @@ export async function handleToken(
   if (grantType === "refresh_token") {
     const refreshToken = params.get("refresh_token") ?? "";
     const clientId = params.get("client_id") ?? "";
-    const payload = await verifyPayload(refreshToken, signingSecret);
 
-    if (!payload || payload.typ !== "refresh" || (clientId && payload.client_id !== clientId)) {
+    // Require client_id binding on refresh requests
+    if (!clientId) {
+      return new Response(
+        JSON.stringify({ error: "invalid_request", error_description: "client_id is required" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
+    }
+
+    const payload = await verifyPayload(refreshToken, signingSecret);
+    if (!payload || payload.typ !== "refresh") {
       return new Response(JSON.stringify({ error: "invalid_grant" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...securityHeaders },
       });
     }
+    if (payload.client_id !== clientId) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Client mismatch" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...securityHeaders },
+      });
+    }
+    if (payload.aud !== expectedAudience) {
+      return new Response(JSON.stringify({ error: "invalid_grant", error_description: "Invalid audience" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...securityHeaders },
+      });
+    }
+
+    // Atomically consume single-use refresh token JTI in D1 (fail closed on DB error)
+    const jti = String(payload.jti ?? "");
+    const exp = Number(payload.exp ?? 0);
+    let consumed = false;
+    try {
+      consumed = await consumeToken(oauthStateDb, jti, exp);
+    } catch {
+      return new Response(
+        JSON.stringify({
+          error: "server_error",
+          error_description: "OAuth state store error",
+        }),
+        { status: 503, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
+    }
+    if (!consumed) {
+      return new Response(
+        JSON.stringify({ error: "invalid_grant", error_description: "Refresh token already used" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...securityHeaders } }
+      );
+    }
 
     const newAccessToken = await signPayload(
       {
         typ: "access",
-        client_id: payload.client_id,
+        client_id: clientId,
+        aud: expectedAudience,
         scope: SUPPORTED_SCOPE,
         jti: crypto.randomUUID(),
         exp: nowSec + ACCESS_TOKEN_TTL_SECONDS,
@@ -468,13 +618,16 @@ export async function handleToken(
     const newRefreshToken = await signPayload(
       {
         typ: "refresh",
-        client_id: payload.client_id,
+        client_id: clientId,
+        aud: expectedAudience,
         scope: SUPPORTED_SCOPE,
         jti: crypto.randomUUID(),
         exp: nowSec + REFRESH_TOKEN_TTL_SECONDS,
       },
       signingSecret
     );
+
+    await cleanupExpiredTokens(oauthStateDb, nowSec);
 
     return new Response(
       JSON.stringify({

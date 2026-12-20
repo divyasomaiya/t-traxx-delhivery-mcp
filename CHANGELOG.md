@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.1] - 2026-12-20 (`v1.1-oauth` branch)
+
+### Security
+- Replaced in-memory `usedAuthCodes` map with atomic Cloudflare D1 replay protection (`OAUTH_STATE` -> `t-traxx-oauth-state`, `2266edf3-0a24-47d1-8566-b5c365eea803`, table `oauth_consumed`).
+- Added reproducible migration `migrations/0001_oauth_consumed.sql`.
+- Enforced fail-closed `503` behavior whenever D1 is missing or throws (never falls back to in-memory replay protection).
+- Added atomic single-use consumption and required `client_id` binding for `refresh_token` rotation.
+- Added strict RFC 7636 PKCE verifier format validation and `aud` (resource) validation on auth codes, refresh tokens, and access tokens before consuming any code.
+- Advertised only implemented client auth method (`token_endpoint_auth_methods_supported: ["none"]`).
+- Replaced regex-based tool allowlist in `src/tool-policy.ts` with strict exact-name `VERIFIED_READ_ONLY_TOOLS` allowlist plus underscore-safe mutation denylist.
+- Upgraded `tests/oauth.test.ts` to use real `node:sqlite` D1-compatible testing — **19/19 tests passing** (7 suites).
+
 ## [1.1.0] - 2026-12-20 (`v1.1-oauth` branch)
 
 ### Added

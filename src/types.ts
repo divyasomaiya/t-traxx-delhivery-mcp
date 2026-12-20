@@ -1,3 +1,19 @@
+export interface D1RunResult {
+  success: boolean;
+  meta: {
+    changes?: number;
+  };
+}
+
+export interface D1PreparedStatementLike {
+  bind(...values: unknown[]): D1PreparedStatementLike;
+  run(): Promise<D1RunResult>;
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+}
+
 export interface Env {
   D1_AUTH_URL: string;
   D1_MCP_URL: string;
@@ -9,6 +25,7 @@ export interface Env {
   GATEWAY_API_KEY?: string;
   OAUTH_SIGNING_SECRET?: string;
   OWNER_APPROVAL_KEY?: string;
+  OAUTH_STATE?: D1DatabaseLike;
 }
 
 export interface ValidatedConfig {

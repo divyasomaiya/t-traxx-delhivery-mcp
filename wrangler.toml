@@ -4,15 +4,24 @@ compatibility_date = "2025-04-01"
 account_id = "28748f971cad5e6d18e79dc53a2298e9"
 workers_dev = true
 
+# Do NOT configure custom domain routes or modify t-traxx.com DNS/nameservers.
+# Do NOT add paid bindings (Durable Objects, R2, etc.) — target cost is ₹0/month.
+
 [vars]
 D1_AUTH_URL = "https://ucp-auth.delhivery.com/holyknight"
 D1_MCP_URL = "https://mcp-client.delhivery.com/mcp"
 D1_USER_EMAIL = "--"
 
+# Confidential secrets MUST be set via `npx wrangler secret put <NAME>`:
+#   - D1_CLIENT_ID
+#   - D1_CLIENT_SECRET
+#   - D1_REALM
+#   - D1_CLIENT_CMS
+#   - GATEWAY_API_KEY
+#   - OAUTH_SIGNING_SECRET
+#   - OWNER_APPROVAL_KEY
+
 [[d1_databases]]
 binding = "OAUTH_STATE"
 database_name = "t-traxx-oauth-state"
 database_id = "2266edf3-0a24-47d1-8566-b5c365eea803"
-
-# Configure confidential values using Worker Secrets.
-# Never store actual credentials in this file.

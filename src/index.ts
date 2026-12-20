@@ -120,7 +120,9 @@ export async function handleRequest(
       secrets.D1_CLIENT_SECRET &&
       secrets.D1_CLIENT_CMS &&
       secrets.GATEWAY_API_KEY;
-    const oauthEnabled = Boolean(secrets.OAUTH_SIGNING_SECRET && secrets.OWNER_APPROVAL_KEY);
+    const oauthEnabled = Boolean(
+      secrets.OAUTH_SIGNING_SECRET && secrets.OWNER_APPROVAL_KEY && env.OAUTH_STATE
+    );
     return jsonResponse({
       service: SERVER_NAME,
       version: SERVER_VERSION,
@@ -128,6 +130,7 @@ export async function handleRequest(
       protocol_reference: "d1-mcp-mint==1.0.7",
       ready: coreReady,
       oauth_enabled: oauthEnabled,
+      oauth_state_bound: Boolean(env.OAUTH_STATE),
       secrets_configured: secrets,
       request_id: requestId,
     });
@@ -143,9 +146,10 @@ export async function handleRequest(
     return jsonResponse(getAuthorizationServerMetadata(origin));
   }
 
-  // OAuth 2.1 endpoints (require OAUTH_SIGNING_SECRET, plus OWNER_APPROVAL_KEY for authorize POST)
+  // OAuth 2.1 endpoints (require OAUTH_SIGNING_SECRET, OWNER_APPROVAL_KEY, and D1 OAUTH_STATE)
   const oauthSigningSecret = (env.OAUTH_SIGNING_SECRET ?? "").trim();
   const ownerApprovalKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+  const oauthStateDb = env.OAUTH_STATE;
 
   if (url.pathname === "/oauth/register" && request.method === "POST") {
     if (!oauthSigningSecret) {
@@ -154,7 +158,7 @@ export async function handleRequest(
     return handleRegister(request, oauthSigningSecret, SECURITY_HEADERS);
   }
   if (url.pathname === "/oauth/authorize") {
-    if (!oauthSigningSecret || !ownerApprovalKey) {
+    if (!oauthSigningSecret || !ownerApprovalKey || !oauthStateDb) {
       return jsonResponse({ error: "oauth_not_configured", request_id: requestId }, 503);
     }
     if (request.method === "GET") {
@@ -166,10 +170,10 @@ export async function handleRequest(
     return jsonResponse({ error: "Method not allowed", request_id: requestId }, 405);
   }
   if (url.pathname === "/oauth/token" && request.method === "POST") {
-    if (!oauthSigningSecret) {
+    if (!oauthSigningSecret || !oauthStateDb) {
       return jsonResponse({ error: "oauth_not_configured", request_id: requestId }, 503);
     }
-    return handleToken(request, oauthSigningSecret, SECURITY_HEADERS);
+    return handleToken(request, oauthSigningSecret, oauthStateDb, SECURITY_HEADERS);
   }
 
   if (url.pathname !== "/mcp") {
@@ -206,7 +210,7 @@ export async function handleRequest(
   const apiKeyOk = isAuthorized(request, gatewayApiKey);
   const oauthOk =
     !apiKeyOk && bearerToken && oauthSigningSecret
-      ? await verifyOAuthAccessToken(bearerToken, oauthSigningSecret)
+      ? await verifyOAuthAccessToken(bearerToken, oauthSigningSecret, `${origin}/mcp`)
       : false;
 
   if (!apiKeyOk && !oauthOk) {
