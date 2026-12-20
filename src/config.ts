@@ -83,5 +83,7 @@ export function getSecretStatus(env: Env): Record<string, boolean> {
     D1_CLIENT_SECRET: Boolean((env.D1_CLIENT_SECRET ?? "").trim()),
     D1_CLIENT_CMS: Boolean((env.D1_CLIENT_CMS ?? "").trim()),
     GATEWAY_API_KEY: Boolean((env.GATEWAY_API_KEY ?? "").trim()),
+    OAUTH_SIGNING_SECRET: Boolean((env.OAUTH_SIGNING_SECRET ?? "").trim()),
+    OWNER_APPROVAL_KEY: Boolean((env.OWNER_APPROVAL_KEY ?? "").trim()),
   };
 }

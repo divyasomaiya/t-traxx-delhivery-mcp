@@ -1,24 +1,23 @@
-# Current Status — T-TRAXX Logistics MCP V1.0
+# Current Status — T-TRAXX Logistics MCP V1.1 (`v1.1-oauth`)
 
 **Last updated**: 2026-12-20
 
-## Completed
+## Completed (Locally Verified on `v1.1-oauth`)
 
-- [x] **Phase 1 — Upstream package inspection**: Inspected `d1-mcp-mint==1.0.7` (`server.py`, `token_manager.py`, `__init__.py`, `METADATA`). Verified exact OpenID Connect token URL, headers, retry/backoff, SSE parsing, and 5-minute tool cache.
-- [x] **Phase 2 — Secure remote MCP gateway**: Implemented zero-dependency TypeScript Cloudflare Worker in `src/` with HTTPS enforcement, constant-time `GATEWAY_API_KEY` auth, token caching, strict denylist-first read-only tool filtering, and sanitized errors.
-- [x] **Security & protocol tests**: `npm test` — **12/12 passing** (5 suites).
-- [x] **Handover documentation**: Added `README.md`, `AGENTS.md`, `CHANGELOG.md`, `CURRENT_STATUS.md`, `SECURITY.md`, `DEPLOYMENT.md`, and `CONNECTOR_SETUP.md`.
-- [x] **Authentication compatibility review**: Documented `GATEWAY_API_KEY` compatibility across Google Antigravity (supported), Claude Code/Desktop (supported), claude.ai web (OAuth recommended), and ChatGPT web (OAuth required — no unauthenticated workaround permitted).
+- [x] Preserved V1.0 on `main` (`965f6fe`).
+- [x] Created `v1.1-oauth` branch with stateless OAuth 2.1 Authorization Server (`src/oauth.ts`) on Cloudflare Workers Free tier (₹0/month, no KV/D1/DO required).
+- [x] Implemented RFC 9728 (`/.well-known/oauth-protected-resource`), RFC 8414 (`/.well-known/oauth-authorization-server`), RFC 7591 (`POST /oauth/register`), PKCE `S256` (`GET/POST /oauth/authorize`), and `POST /oauth/token` (`authorization_code` + `refresh_token`).
+- [x] Implemented business-owner approval gate (`OWNER_APPROVAL_KEY`, constant-time check) — never auto-approves arbitrary users.
+- [x] Preserved `GATEWAY_API_KEY` compatibility for coding agents, DelhiveryOne auth, tool filtering, and read-only restrictions.
+- [x] Test suite: `npm test` — **16/16 passing** (7 suites: 12 V1.0 regression + 4 new OAuth 2.1 tests).
 
-## Known Limitations
+## Storage Decision (Free Tier)
 
-- **OAuth 2.0**: Not yet implemented in V1.0. Required in V1.1 for ChatGPT and claude.ai web custom connectors.
-- **SSE on `GET /mcp`**: Gateway currently supports stateless `POST /mcp` JSON-RPC 2.0 responses only.
-- **Live upstream tool names**: Read-only allowlist/denylist has been verified against synthetic tool names; real DelhiveryOne tool names/schemas must be verified once live credentials are provisioned.
+- **Zero persistent storage required** for V1.1 stateless OAuth (`OAUTH_SIGNING_SECRET` HMAC-SHA256 signed client IDs, auth codes, access tokens, and refresh tokens).
+- **Trade-off**: Authorization code single-use replay protection is enforced per isolate in memory. Cross-isolate global revocation or persistent client lists would require **Cloudflare KV** (Free tier: 100k reads/day, 1k writes/day) or **D1 / Durable Objects** in a future release.
 
-## Remaining Manual Steps (Handover)
+## Pending External Verification (Not Yet Deployed)
 
-1. **Deploy Worker via ChatGPT's Cloudflare connection** to account `28748f971cad5e6d18e79dc53a2298e9` (`t-traxx-delhivery-mcp.chhedadivya19.workers.dev`) — see `DEPLOYMENT.md`.
-2. **Set 5 Worker-scoped secrets**: `D1_CLIENT_ID`, `D1_CLIENT_SECRET`, `D1_REALM`, `D1_CLIENT_CMS`, `GATEWAY_API_KEY`.
-3. **Run live smoke checks**: `/health`, unauthorized `401` check, `tools/list`, and one read-only DelhiveryOne call.
-4. **Update Notion documentation** separately (no Notion plugin connected in this environment).
+- Production deployment to `t-traxx-delhivery-mcp.chhedadivya19.workers.dev` has **not** been executed yet.
+- Provision 7 Worker-scoped secrets: `D1_CLIENT_ID`, `D1_CLIENT_SECRET`, `D1_REALM`, `D1_CLIENT_CMS`, `GATEWAY_API_KEY`, `OAUTH_SIGNING_SECRET`, `OWNER_APPROVAL_KEY`.
+- Verify live OAuth handshake in ChatGPT and Claude mobile/web apps and verify real read-only DelhiveryOne responses.
