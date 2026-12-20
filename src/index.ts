@@ -198,6 +198,9 @@ export default new OAuthProvider({
   clientRegistrationEndpoint: "/register",
   scopesSupported: ["mcp:read"],
   allowImplicitFlow: false,
+  resourceMetadata: {
+    resource: "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev/mcp",
+  },
   onError: (err) => {
     console.log(
       JSON.stringify({

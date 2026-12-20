@@ -125,12 +125,31 @@ export async function handleMcpRequest(
   fetchImpl?: typeof fetch
 ): Promise<Response> {
   const requestId = crypto.randomUUID();
+  let jsonrpcMethod: string | undefined;
+  let protocolVersion = request.headers.get("mcp-protocol-version") ?? undefined;
+  if (request.method === "POST") {
+    try {
+      const peek = (await request.clone().json()) as {
+        method?: string;
+        params?: { protocolVersion?: string };
+      };
+      if (typeof peek?.method === "string") jsonrpcMethod = peek.method;
+      if (typeof peek?.params?.protocolVersion === "string") {
+        protocolVersion = peek.params.protocolVersion;
+      }
+    } catch {
+      // Ignore non-JSON body during diagnostic peek
+    }
+  }
+
   console.log(
     JSON.stringify({
       event: "mcp_http_request",
       request_id: requestId,
       method: request.method,
       path: new URL(request.url).pathname,
+      jsonrpc_method: jsonrpcMethod,
+      protocol_version: protocolVersion,
     })
   );
 
@@ -141,7 +160,16 @@ export async function handleMcpRequest(
       enableJsonResponse: true,
     });
     await server.connect(transport);
-    return await transport.handleRequest(request);
+    const response = await transport.handleRequest(request);
+    console.log(
+      JSON.stringify({
+        event: "mcp_http_response",
+        request_id: requestId,
+        jsonrpc_method: jsonrpcMethod,
+        status: response.status,
+      })
+    );
+    return response;
   } catch (err) {
     console.log(
       JSON.stringify({

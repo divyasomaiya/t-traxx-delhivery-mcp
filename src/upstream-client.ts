@@ -108,6 +108,15 @@ export class UpstreamMcpClient {
         signal: controller.signal,
       });
 
+      console.log(
+        JSON.stringify({
+          event: "upstream_rpc_response",
+          request_id: requestId,
+          method,
+          upstream_status: response.status,
+        })
+      );
+
       if (!response.ok) {
         if (response.status === 401) {
           this.tokenManager.invalidate();
@@ -145,7 +154,23 @@ export class UpstreamMcpClient {
       return this.toolsCache;
     }
 
-    const { data } = await this.postRpc("tools/list", {}, requestId);
+    const { data, upstreamRequestId } = await this.postRpc("tools/list", {}, requestId);
+    if (data.error && typeof data.error === "object") {
+      const errObj = data.error as Record<string, unknown>;
+      const code = errObj.code ?? "unknown";
+      console.log(
+        JSON.stringify({
+          event: "upstream_tools_list_error",
+          request_id: requestId,
+          upstream_request_id: upstreamRequestId,
+          error_code: code,
+        })
+      );
+      throw new Error(
+        `Upstream tools/list returned JSON-RPC error code=${String(code)} (request_id=${requestId})`
+      );
+    }
+
     const result = (data.result ?? {}) as Record<string, unknown>;
     const rawTools = Array.isArray(result.tools) ? result.tools : [];
 
@@ -159,6 +184,16 @@ export class UpstreamMcpClient {
             ? (tool.inputSchema as Record<string, unknown>)
             : { type: "object", properties: {} },
       }));
+
+    console.log(
+      JSON.stringify({
+        event: "upstream_tools_list",
+        request_id: requestId,
+        upstream_request_id: upstreamRequestId,
+        tool_count: tools.length,
+        tool_names: tools.map((t) => t.name),
+      })
+    );
 
     this.toolsCache = tools;
     this.toolsFetchedAtMs = this.now();

@@ -23742,6 +23742,14 @@ var UpstreamMcpClient = class {
         }),
         signal: controller.signal
       });
+      console.log(
+        JSON.stringify({
+          event: "upstream_rpc_response",
+          request_id: requestId,
+          method,
+          upstream_status: response.status
+        })
+      );
       if (!response.ok) {
         if (response.status === 401) {
           this.tokenManager.invalidate();
@@ -23774,7 +23782,22 @@ var UpstreamMcpClient = class {
     if (this.toolsCache && this.now() - this.toolsFetchedAtMs < TOOLS_CACHE_TTL_MS) {
       return this.toolsCache;
     }
-    const { data } = await this.postRpc("tools/list", {}, requestId);
+    const { data, upstreamRequestId } = await this.postRpc("tools/list", {}, requestId);
+    if (data.error && typeof data.error === "object") {
+      const errObj = data.error;
+      const code = errObj.code ?? "unknown";
+      console.log(
+        JSON.stringify({
+          event: "upstream_tools_list_error",
+          request_id: requestId,
+          upstream_request_id: upstreamRequestId,
+          error_code: code
+        })
+      );
+      throw new Error(
+        `Upstream tools/list returned JSON-RPC error code=${String(code)} (request_id=${requestId})`
+      );
+    }
     const result = data.result ?? {};
     const rawTools = Array.isArray(result.tools) ? result.tools : [];
     const tools = rawTools.filter((item) => Boolean(item && typeof item === "object" && typeof item.name === "string")).map((tool) => ({
@@ -23782,6 +23805,15 @@ var UpstreamMcpClient = class {
       description: typeof tool.description === "string" ? tool.description : "",
       inputSchema: tool.inputSchema && typeof tool.inputSchema === "object" ? tool.inputSchema : { type: "object", properties: {} }
     }));
+    console.log(
+      JSON.stringify({
+        event: "upstream_tools_list",
+        request_id: requestId,
+        upstream_request_id: upstreamRequestId,
+        tool_count: tools.length,
+        tool_names: tools.map((t) => t.name)
+      })
+    );
     this.toolsCache = tools;
     this.toolsFetchedAtMs = this.now();
     return tools;
@@ -23875,12 +23907,26 @@ function createDelhiveryMcpServer(env, requestId, fetchImpl) {
 }
 async function handleMcpRequest(request, env, fetchImpl) {
   const requestId = crypto.randomUUID();
+  let jsonrpcMethod;
+  let protocolVersion = request.headers.get("mcp-protocol-version") ?? void 0;
+  if (request.method === "POST") {
+    try {
+      const peek = await request.clone().json();
+      if (typeof peek?.method === "string") jsonrpcMethod = peek.method;
+      if (typeof peek?.params?.protocolVersion === "string") {
+        protocolVersion = peek.params.protocolVersion;
+      }
+    } catch {
+    }
+  }
   console.log(
     JSON.stringify({
       event: "mcp_http_request",
       request_id: requestId,
       method: request.method,
-      path: new URL(request.url).pathname
+      path: new URL(request.url).pathname,
+      jsonrpc_method: jsonrpcMethod,
+      protocol_version: protocolVersion
     })
   );
   try {
@@ -23890,7 +23936,16 @@ async function handleMcpRequest(request, env, fetchImpl) {
       enableJsonResponse: true
     });
     await server.connect(transport);
-    return await transport.handleRequest(request);
+    const response = await transport.handleRequest(request);
+    console.log(
+      JSON.stringify({
+        event: "mcp_http_response",
+        request_id: requestId,
+        jsonrpc_method: jsonrpcMethod,
+        status: response.status
+      })
+    );
+    return response;
   } catch (err2) {
     console.log(
       JSON.stringify({
@@ -24065,6 +24120,9 @@ var index_default = new oauth_provider_default({
   clientRegistrationEndpoint: "/register",
   scopesSupported: ["mcp:read"],
   allowImplicitFlow: false,
+  resourceMetadata: {
+    resource: "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev/mcp"
+  },
   onError: (err2) => {
     console.log(
       JSON.stringify({
