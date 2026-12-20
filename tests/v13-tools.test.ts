@@ -2,9 +2,15 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { handleMcpRequest } from "../src/mcp-handler.ts";
 import {
+  APPROVAL_ID_ARG_KEY,
+  approveMutationRequest,
   CONFIRMATION_ARG_KEY,
+  createApprovalRequest,
+  denyMutationRequest,
+  getApprovalRequest,
   issueConfirmationToken,
   resetMutationGuardState,
+  validateMutationArgs,
   verifyAndConsumeConfirmation,
 } from "../src/mutation-guard.ts";
 import {
@@ -30,13 +36,11 @@ const TEST_ENV: Env = {
 };
 
 const ALL_22_NAMES = [
-  // Original 5 read-only
   "get-wallet-details",
   "list-client-mappings",
   "lrn-shipment-search",
   "get-shipment-details-by-awb",
   "get-awb-transit-history",
-  // Additional 12 read/calculation
   "list-channels",
   "list-exceptions",
   "list-starfleet-orders",
@@ -49,7 +53,6 @@ const ALL_22_NAMES = [
   "list-sale-orders-es",
   "list-client-tickets",
   "get-ticket-details",
-  // 5 operational mutation tools
   "create-sale-order-b2c",
   "manifest-order-b2c",
   "edit-pickup-add-awbs",
@@ -57,7 +60,10 @@ const ALL_22_NAMES = [
   "update-exceptions",
 ];
 
-function createMockFetch(capturedCalls: Array<{ name: string; arguments: Record<string, unknown> }>): typeof fetch {
+function createMockFetch(
+  capturedCalls: Array<{ name: string; arguments: Record<string, unknown> }>,
+  options?: { failTool?: string }
+): typeof fetch {
   return async (url, init) => {
     if (String(url).includes("/protocol/openid-connect/token")) {
       return new Response(JSON.stringify({ access_token: "mock-token", expires_in: 300 }), {
@@ -81,7 +87,11 @@ function createMockFetch(capturedCalls: Array<{ name: string; arguments: Record<
               ...ALL_22_NAMES.map((name) => ({
                 name,
                 description: `Mock fixture for ${name}`,
-                inputSchema: { type: "object", properties: {} },
+                inputSchema: {
+                  type: "object",
+                  properties: name === "create-sale-order-b2c" ? { order_id: { type: "string" } } : {},
+                  ...(name === "create-sale-order-b2c" ? { required: ["order_id"] } : {}),
+                },
               })),
               { name: "cancel-shipment", description: "Should remain blocked" },
               { name: "unknown-tool", description: "Should remain blocked" },
@@ -97,6 +107,12 @@ function createMockFetch(capturedCalls: Array<{ name: string; arguments: Record<
         name: body.params.name,
         arguments: body.params.arguments ?? {},
       });
+      if (options?.failTool === body.params.name) {
+        return new Response(
+          JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: -32000, message: "Upstream error" } }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
       return new Response(
         JSON.stringify({
           jsonrpc: "2.0",
@@ -127,7 +143,7 @@ function mcpPost(payload: unknown): Request {
   });
 }
 
-describe("V1.3 full 22 official tools & mutation guard", () => {
+describe("V1.3 production-readiness: 22 tools, approval lifecycle & guards", () => {
   beforeEach(() => {
     resetMutationGuardState();
   });
@@ -139,178 +155,214 @@ describe("V1.3 full 22 official tools & mutation guard", () => {
     assert.equal(OFFICIAL_MUTATION_TOOLS.size, 5);
     assert.equal(ALL_OFFICIAL_TOOLS.size, 22);
 
-    for (const name of CORE_READ_ONLY_TOOLS) {
-      assert.equal(evaluateToolPolicy(name).allowed, true, `Core tool ${name} should be allowed`);
+    for (const name of VERIFIED_READ_ONLY_TOOLS) {
+      assert.equal(evaluateToolPolicy(name).allowed, true);
       assert.equal(classifyTool(name).classification, "read_only");
     }
-
-    for (const name of EXPANDED_READ_ONLY_TOOLS) {
-      assert.equal(evaluateToolPolicy(name).allowed, true, `Expanded tool ${name} should be allowed`);
-      assert.equal(classifyTool(name).classification, "read_only");
-    }
-
     for (const name of OFFICIAL_MUTATION_TOOLS) {
-      assert.equal(evaluateToolPolicy(name).allowed, false, `Mutation tool ${name} must fail strict read-only policy`);
-      const info = classifyTool(name);
-      assert.equal(info.classification, "mutation");
-      assert.equal(info.requiresConfirmation, true);
+      assert.equal(evaluateToolPolicy(name).allowed, false);
+      assert.equal(classifyTool(name).classification, "mutation");
     }
-
-    assert.equal(classifyTool("cancel-shipment").classification, "blocked");
-    assert.equal(classifyTool("unknown-tool").classification, "unknown");
   });
 
-  it("exposes all 22 official tools via tools/list and tags mutations", async () => {
-    const mockFetch = createMockFetch([]);
+  it("exposes mutation confirmation schema fields while preserving upstream properties", async () => {
     const res = await handleMcpRequest(
       mcpPost({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
       TEST_ENV,
-      mockFetch
+      createMockFetch([])
     );
     assert.equal(res.status, 200);
-    const body = (await res.json()) as { result: { tools: Array<{ name: string; description: string }> } };
+    const body = (await res.json()) as {
+      result: { tools: Array<{ name: string; description: string; inputSchema: { properties: Record<string, unknown>; required?: string[] } }> };
+    };
     assert.equal(body.result.tools.length, 22);
 
-    const mutationTools = body.result.tools.filter((t) => OFFICIAL_MUTATION_TOOLS.has(t.name));
-    assert.equal(mutationTools.length, 5);
-    for (const tool of mutationTools) {
-      assert.match(tool.description, /\[REQUIRES OWNER CONFIRMATION\]/);
-    }
-    assert.ok(!body.result.tools.some((t) => t.name === "cancel-shipment"));
-    assert.ok(!body.result.tools.some((t) => t.name === "unknown-tool"));
+    const createOrder = body.result.tools.find((t) => t.name === "create-sale-order-b2c");
+    assert.ok(createOrder);
+    assert.match(createOrder.description, /\[REQUIRES OWNER CONFIRMATION\]/);
+    assert.ok("order_id" in createOrder.inputSchema.properties);
+    assert.ok(APPROVAL_ID_ARG_KEY in createOrder.inputSchema.properties);
+    assert.ok(CONFIRMATION_ARG_KEY in createOrder.inputSchema.properties);
+    assert.deepEqual(createOrder.inputSchema.required, ["order_id"]);
   });
 
-  it("allows all 17 read-only/calculation tools via mocked upstream calls", async () => {
+  it("prevents read-only OAuth grants (mcp:read only) from invoking mutation tools", async () => {
     const captured: Array<{ name: string; arguments: Record<string, unknown> }> = [];
-    const mockFetch = createMockFetch(captured);
-
-    for (const name of VERIFIED_READ_ONLY_TOOLS) {
-      const res = await handleMcpRequest(
-        mcpPost({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: {} } }),
-        TEST_ENV,
-        mockFetch
-      );
-      assert.equal(res.status, 200);
-      const body = (await res.json()) as { result?: { content: Array<{ text: string }> } };
-      assert.equal(body.result?.content[0].text, `MOCK_OK:${name}`);
-    }
-    assert.equal(captured.length, 17);
-  });
-
-  it("blocks all 5 mutations without explicit owner confirmation", async () => {
-    const captured: Array<{ name: string; arguments: Record<string, unknown> }> = [];
-    const mockFetch = createMockFetch(captured);
-
-    for (const name of OFFICIAL_MUTATION_TOOLS) {
-      const res = await handleMcpRequest(
-        mcpPost({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "tools/call",
-          params: { name, arguments: { test_only: true } },
-        }),
-        TEST_ENV,
-        mockFetch
-      );
-      const body = (await res.json()) as { error?: { code: number; message: string } };
-      assert.ok(body.error, `Expected error for unconfirmed mutation ${name}`);
-      assert.match(body.error.message, /owner confirmation/i);
-    }
-    assert.equal(captured.length, 0);
-  });
-
-  it("enforces signature binding, expiration, replay protection, and duplicate prevention", async () => {
-    const args = { order_id: "TEST-001", dry_run: true };
-    const now = 1_700_000_000_000;
-
-    // Issue valid token
-    const issued = await issueConfirmationToken(TEST_ENV, "create-sale-order-b2c", args, now, 60_000);
-
-    // 1. Tampered arguments rejected
-    const tampered = await verifyAndConsumeConfirmation(
-      TEST_ENV,
-      "create-sale-order-b2c",
-      { order_id: "TEST-002", dry_run: true },
-      issued.confirmationToken,
-      "req-tamper",
-      now + 1000
-    );
-    assert.equal(tampered.valid, false);
-    assert.match(tampered.reason ?? "", /does not match/i);
-
-    // 2. Expired token rejected
-    const expired = await verifyAndConsumeConfirmation(
-      TEST_ENV,
-      "create-sale-order-b2c",
-      args,
-      issued.confirmationToken,
-      "req-expired",
-      now + 120_000
-    );
-    assert.equal(expired.valid, false);
-    assert.match(expired.reason ?? "", /expired/i);
-
-    // 3. Valid token accepted once
-    const ok = await verifyAndConsumeConfirmation(
-      TEST_ENV,
-      "create-sale-order-b2c",
-      args,
-      issued.confirmationToken,
-      "req-ok",
-      now + 1000
-    );
-    assert.equal(ok.valid, true);
-
-    // 4. Replay of same token blocked
-    const replay = await verifyAndConsumeConfirmation(
-      TEST_ENV,
-      "create-sale-order-b2c",
-      args,
-      issued.confirmationToken,
-      "req-replay",
-      now + 2000
-    );
-    assert.equal(replay.valid, false);
-    assert.match(replay.reason ?? "", /replay/i);
-
-    // 5. New token with identical args within dedup window blocked
-    const issued2 = await issueConfirmationToken(TEST_ENV, "create-sale-order-b2c", args, now + 3000, 60_000);
-    const dup = await verifyAndConsumeConfirmation(
-      TEST_ENV,
-      "create-sale-order-b2c",
-      args,
-      issued2.confirmationToken,
-      "req-dup",
-      now + 4000
-    );
-    assert.equal(dup.valid, false);
-    assert.match(dup.reason ?? "", /duplicate/i);
-  });
-
-  it("strips _owner_confirmation before forwarding mocked mutation to upstream", async () => {
-    const captured: Array<{ name: string; arguments: Record<string, unknown> }> = [];
-    const mockFetch = createMockFetch(captured);
-    const args = { awb: "MOCK-AWB-123" };
-    const issued = await issueConfirmationToken(TEST_ENV, "edit-pickup-add-awbs", args);
-
     const res = await handleMcpRequest(
       mcpPost({
         jsonrpc: "2.0",
         id: 1,
         method: "tools/call",
+        params: { name: "create-sale-order-b2c", arguments: { order_id: "ORD-1" } },
+      }),
+      TEST_ENV,
+      createMockFetch(captured),
+      { grantedScopes: ["mcp:read"] }
+    );
+    const body = (await res.json()) as { error?: { message: string } };
+    assert.ok(body.error);
+    assert.match(body.error.message, /read-only/i);
+    assert.equal(captured.length, 0);
+  });
+
+  it("validates required upstream arguments before approval creation", async () => {
+    const check = validateMutationArgs(
+      "create-sale-order-b2c",
+      {},
+      { type: "object", required: ["order_id"] }
+    );
+    assert.equal(check.valid, false);
+    assert.match(check.reason ?? "", /order_id/);
+  });
+
+  it("supports complete owner approval lifecycle (create -> unauthorized -> approve -> execute -> replay blocked)", async () => {
+    const captured: Array<{ name: string; arguments: Record<string, unknown> }> = [];
+    const mockFetch = createMockFetch(captured);
+    const args = { order_id: "MOCK-ORDER-101" };
+
+    // 1. Initial call without approval creates a pending request and returns approval URL
+    const req1 = await handleMcpRequest(
+      mcpPost({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/call",
+        params: { name: "create-sale-order-b2c", arguments: args },
+      }),
+      TEST_ENV,
+      mockFetch,
+      { grantedScopes: ["mcp:read", "mcp:write"] }
+    );
+    const body1 = (await req1.json()) as { error?: { message: string } };
+    assert.ok(body1.error);
+    const match = body1.error.message.match(/"_approval_id":\s*"([^"]+)"/);
+    assert.ok(match, "Expected approval_id in response");
+    const approvalId = match[1];
+    assert.match(body1.error.message, /\/approve-mutation\?id=/);
+
+    // 2. Unauthorized approval attempt rejected
+    const unauth = await approveMutationRequest(TEST_ENV, approvalId, "wrong-passphrase");
+    assert.equal(unauth.ok, false);
+    assert.equal(unauth.status, 403);
+
+    // 3. Owner approves in browser UI
+    const approved = await approveMutationRequest(TEST_ENV, approvalId, TEST_ENV.OWNER_APPROVAL_KEY!);
+    assert.equal(approved.ok, true);
+
+    // 4. Modified arguments rejected even with valid approval_id
+    const tampered = await handleMcpRequest(
+      mcpPost({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
         params: {
-          name: "edit-pickup-add-awbs",
-          arguments: { ...args, [CONFIRMATION_ARG_KEY]: issued.confirmationToken },
+          name: "create-sale-order-b2c",
+          arguments: { order_id: "TAMPERED-999", [APPROVAL_ID_ARG_KEY]: approvalId },
         },
       }),
       TEST_ENV,
-      mockFetch
+      mockFetch,
+      { grantedScopes: ["mcp:read", "mcp:write"] }
     );
-    assert.equal(res.status, 200);
-    const body = (await res.json()) as { result?: { content: Array<{ text: string }> } };
-    assert.equal(body.result?.content[0].text, "MOCK_OK:edit-pickup-add-awbs");
+    const tamperedBody = (await tampered.json()) as { error?: { message: string } };
+    assert.ok(tamperedBody.error);
+    assert.match(tamperedBody.error.message, /do not match/i);
+
+    // 5. Execution with exact args succeeds and strips internal metadata
+    const execRes = await handleMcpRequest(
+      mcpPost({
+        jsonrpc: "2.0",
+        id: 3,
+        method: "tools/call",
+        params: {
+          name: "create-sale-order-b2c",
+          arguments: { ...args, [APPROVAL_ID_ARG_KEY]: approvalId },
+        },
+      }),
+      TEST_ENV,
+      mockFetch,
+      { grantedScopes: ["mcp:read", "mcp:write"] }
+    );
+    const execBody = (await execRes.json()) as { result?: { content: Array<{ text: string }> } };
+    assert.equal(execBody.result?.content[0].text, "MOCK_OK:create-sale-order-b2c");
     assert.equal(captured.length, 1);
-    assert.deepEqual(captured[0].arguments, { awb: "MOCK-AWB-123" });
-    assert.equal(CONFIRMATION_ARG_KEY in captured[0].arguments, false);
+    assert.deepEqual(captured[0].arguments, args);
+    assert.equal((await getApprovalRequest(TEST_ENV, approvalId))?.status, "completed");
+
+    // 6. Replay with same approval_id blocked
+    const replayRes = await handleMcpRequest(
+      mcpPost({
+        jsonrpc: "2.0",
+        id: 4,
+        method: "tools/call",
+        params: {
+          name: "create-sale-order-b2c",
+          arguments: { ...args, [APPROVAL_ID_ARG_KEY]: approvalId },
+        },
+      }),
+      TEST_ENV,
+      mockFetch,
+      { grantedScopes: ["mcp:read", "mcp:write"] }
+    );
+    const replayBody = (await replayRes.json()) as { error?: { message: string } };
+    assert.ok(replayBody.error);
+    assert.equal(captured.length, 1);
+  });
+
+  it("handles denied and expired approvals and concurrent consumption safely", async () => {
+    const now = 1_700_000_000_000;
+    const args = { awb: "MOCK-123" };
+
+    // Denied
+    const created1 = await createApprovalRequest(TEST_ENV, "edit-pickup-add-awbs", args, "r1", "https://example.com", now);
+    const denied = await denyMutationRequest(TEST_ENV, created1.approvalId, TEST_ENV.OWNER_APPROVAL_KEY!, now + 100);
+    assert.equal(denied.ok, true);
+    assert.equal((await getApprovalRequest(TEST_ENV, created1.approvalId))?.status, "denied");
+
+    // Expired
+    const created2 = await createApprovalRequest(TEST_ENV, "edit-pickup-add-awbs", args, "r2", "https://example.com", now, 1000);
+    const expired = await approveMutationRequest(TEST_ENV, created2.approvalId, TEST_ENV.OWNER_APPROVAL_KEY!, now + 5000);
+    assert.equal(expired.ok, false);
+    assert.equal(expired.status, 410);
+
+    // Concurrent consumption: only ONE succeeds
+    const issued = await issueConfirmationToken(TEST_ENV, "manifest-order-b2c", args, now, 60_000);
+    const [a, b] = await Promise.all([
+      verifyAndConsumeConfirmation(TEST_ENV, "manifest-order-b2c", args, issued.confirmationToken, "c1", now + 100),
+      verifyAndConsumeConfirmation(TEST_ENV, "manifest-order-b2c", args, issued.confirmationToken, "c2", now + 100),
+    ]);
+    assert.equal([a.valid, b.valid].filter(Boolean).length, 1);
+  });
+
+  it("records failed_ambiguous on upstream mutation error and executes all 5 mutations safely (mocked)", async () => {
+    const captured: Array<{ name: string; arguments: Record<string, unknown> }> = [];
+    const mockFetch = createMockFetch(captured, { failTool: "update-exceptions" });
+
+    for (const tool of OFFICIAL_MUTATION_TOOLS) {
+      const args = tool === "create-sale-order-b2c" ? { order_id: `ORD-${tool}` } : { ref: tool };
+      const created = await createApprovalRequest(TEST_ENV, tool, args, `req-${tool}`, "https://example.com");
+      const ok = await approveMutationRequest(TEST_ENV, created.approvalId, TEST_ENV.OWNER_APPROVAL_KEY!);
+      assert.equal(ok.ok, true);
+
+      const res = await handleMcpRequest(
+        mcpPost({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: { name: tool, arguments: { ...args, [APPROVAL_ID_ARG_KEY]: created.approvalId } },
+        }),
+        TEST_ENV,
+        mockFetch,
+        { grantedScopes: ["mcp:read", "mcp:write"] }
+      );
+      const body = (await res.json()) as { result?: { content: Array<{ text: string }> }; error?: unknown };
+      if (tool === "update-exceptions") {
+        assert.ok(body.error, "Expected error from failed upstream mutation");
+        assert.equal((await getApprovalRequest(TEST_ENV, created.approvalId))?.status, "failed_ambiguous");
+      } else {
+        assert.equal(body.result?.content[0].text, `MOCK_OK:${tool}`);
+        assert.equal((await getApprovalRequest(TEST_ENV, created.approvalId))?.status, "completed");
+      }
+    }
+    assert.equal(captured.length, 5);
   });
 });

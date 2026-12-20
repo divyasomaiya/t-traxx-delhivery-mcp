@@ -2,6 +2,11 @@ import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { constantTimeEqual } from "./auth.ts";
 import { getSecretStatus } from "./config.ts";
 import { handleMcpRequest } from "./mcp-handler.ts";
+import {
+  approveMutationRequest,
+  denyMutationRequest,
+  getApprovalRequest,
+} from "./mutation-guard.ts";
 import type { Env } from "./types.ts";
 
 const SERVER_NAME = "t-traxx-delhivery-mcp";
@@ -43,6 +48,8 @@ function escapeHtml(value: string): string {
 }
 
 function renderApprovalPage(actionUrl: string, clientId: string, scopes: string[]): string {
+  const effectiveScopes = scopes.length > 0 ? scopes : ["mcp:read"];
+  const grantsWrite = effectiveScopes.includes("mcp:write");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -50,32 +57,102 @@ function renderApprovalPage(actionUrl: string, clientId: string, scopes: string[
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Authorize T-TRAXX DelhiveryOne MCP</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 48px auto; padding: 0 16px; color: #111; }
+    body { font-family: system-ui, sans-serif; max-width: 460px; margin: 48px auto; padding: 0 16px; color: #111; }
     .card { border: 1px solid #ddd; border-radius: 10px; padding: 24px; }
     label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
     input[type="password"] { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #bbb; border-radius: 6px; }
     button { margin-top: 18px; width: 100%; padding: 10px; background: #111; color: #fff; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    .note { font-size: 12px; color: #555; margin-top: 12px; }
+    .note { font-size: 12px; color: #555; margin-top: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h2>Authorize Read-Only Access</h2>
-    <p>Client <code>${escapeHtml(clientId.slice(0, 24))}</code> requests scopes: <code>${escapeHtml(scopes.join(" ") || "mcp:read")}</code>.</p>
+    <h2>Authorize DelhiveryOne MCP Access</h2>
+    <p>Client <code>${escapeHtml(clientId.slice(0, 24))}</code> requests scopes: <code>${escapeHtml(effectiveScopes.join(" "))}</code>.</p>
+    <p class="note"><strong>17 read/calculation tools</strong> (<code>mcp:read</code>) are enabled immediately.<br/>
+    <strong>5 guarded operational tools</strong> (<code>mcp:write</code>) are ${grantsWrite ? "included in this grant, but STILL require separate per-operation owner approval in the browser" : "NOT included in this read-only grant"}.</p>
     <form method="POST" action="${escapeHtml(actionUrl)}">
       <label for="owner_key">Business Owner Approval Passphrase</label>
       <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
-      <button type="submit">Approve Read-Only Access</button>
+      <button type="submit">${grantsWrite ? "Approve Scoped Access" : "Approve Read-Only Access"}</button>
     </form>
-    <p class="note">Only the 5 verified read-only DelhiveryOne tools are exposed.</p>
+    <p class="note">Never share your passphrase in AI chat.</p>
+  </div>
+</body>
+</html>`;
+}
+
+function renderMutationApprovalPage(
+  approvalId: string,
+  toolName: string,
+  argsJson: string,
+  argsDigest: string,
+  status: string,
+  expiresAtMs: number
+): string {
+  const isPending = status === "pending";
+  let prettyArgs = argsJson;
+  try {
+    prettyArgs = JSON.stringify(JSON.parse(argsJson), null, 2);
+  } catch {
+    // Keep raw JSON string
+  }
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Approve Operation — T-TRAXX MCP</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; color: #111; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 24px; }
+    pre { background: #f6f8fa; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+    label { display: block; margin-top: 16px; font-weight: 600; font-size: 14px; }
+    input[type="password"] { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 6px; border: 1px solid #bbb; border-radius: 6px; }
+    .actions { display: flex; gap: 12px; margin-top: 18px; }
+    button { flex: 1; padding: 10px; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .approve { background: #111; color: #fff; }
+    .deny { background: #e5e7eb; color: #111; }
+    .meta { font-size: 12px; color: #555; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Review Operational Mutation</h2>
+    <p><strong>Operation:</strong> <code>${escapeHtml(toolName)}</code></p>
+    <p><strong>Status:</strong> <code>${escapeHtml(status)}</code></p>
+    <p><strong>Arguments Digest (SHA-256):</strong> <code>${escapeHtml(argsDigest)}</code></p>
+    <p><strong>Expires At:</strong> <code>${escapeHtml(new Date(expiresAtMs).toISOString())}</code></p>
+    <pre>${escapeHtml(prettyArgs)}</pre>
+    ${
+      isPending
+        ? `<form method="POST" action="/approve-mutation?id=${encodeURIComponent(approvalId)}">
+            <label for="owner_key">Business Owner Approval Passphrase</label>
+            <input id="owner_key" name="owner_key" type="password" required autocomplete="off" />
+            <div class="actions">
+              <button class="approve" type="submit" name="decision" value="approve">Approve Exact Operation</button>
+              <button class="deny" type="submit" name="decision" value="deny">Deny</button>
+            </div>
+          </form>
+          <p class="meta">This approval is single-use, expiring, and bound to the exact arguments shown above. Never share your passphrase in AI chat.</p>`
+        : `<p class="meta">This request is no longer pending (status: <code>${escapeHtml(status)}</code>).</p>`
+    }
   </div>
 </body>
 </html>`;
 }
 
 const apiHandler = {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    return handleMcpRequest(request, env);
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx?: { props?: { scopes?: string[]; role?: string } }
+  ): Promise<Response> {
+    const grantedScopes = Array.isArray(ctx?.props?.scopes) ? ctx.props.scopes : ["mcp:read"];
+    return handleMcpRequest(request, env, undefined, {
+      baseUrl: new URL(request.url).origin,
+      grantedScopes,
+    });
   },
 };
 
@@ -102,6 +179,9 @@ const defaultHandler = {
           official_tool_count: 22,
           read_only_tool_count: 17,
           mutation_tool_count: 5,
+          scopes_supported: ["mcp:read", "mcp:write"],
+          approval_endpoint: "/approve-mutation",
+          d1_state_bound: Boolean(env.OAUTH_STATE),
           ready: coreReady,
           oauth_kv_bound: Boolean(env.OAUTH_KV),
           owner_key_configured: secrets.OWNER_APPROVAL_KEY,
@@ -109,6 +189,44 @@ const defaultHandler = {
         }),
         { status: 200, headers: { "Content-Type": "application/json", ...SECURITY_HEADERS } }
       );
+    }
+
+    if (url.pathname === "/approve-mutation") {
+      const approvalId = (url.searchParams.get("id") ?? "").trim();
+      if (!approvalId) {
+        return new Response("Missing approval request id", { status: 400, headers: SECURITY_HEADERS });
+      }
+      if (request.method === "GET") {
+        const record = await getApprovalRequest(env, approvalId);
+        if (!record) {
+          return new Response("Approval request not found", { status: 404, headers: SECURITY_HEADERS });
+        }
+        return new Response(
+          renderMutationApprovalPage(
+            record.id,
+            record.tool_name,
+            record.args_json,
+            record.args_digest,
+            record.status,
+            record.expires_at
+          ),
+          { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", ...SECURITY_HEADERS } }
+        );
+      }
+      if (request.method === "POST") {
+        const form = await request.formData();
+        const ownerKey = String(form.get("owner_key") ?? "");
+        const decision = String(form.get("decision") ?? "approve");
+        const result =
+          decision === "deny"
+            ? await denyMutationRequest(env, approvalId, ownerKey)
+            : await approveMutationRequest(env, approvalId, ownerKey);
+        return new Response(result.message, {
+          status: result.status,
+          headers: { "Content-Type": "text/plain; charset=utf-8", ...SECURITY_HEADERS },
+        });
+      }
+      return new Response("Method not allowed", { status: 405, headers: SECURITY_HEADERS });
     }
 
     if (url.pathname === "/authorize") {
@@ -160,12 +278,13 @@ const defaultHandler = {
           });
         }
 
+        const grantedScopes = authReq.scope.length > 0 ? authReq.scope : ["mcp:read"];
         const { redirectTo } = await env.OAUTH_PROVIDER.completeAuthorization({
           request: authReq,
           userId: "t-traxx-owner",
           metadata: { label: "T-TRAXX Business Owner" },
-          scope: authReq.scope.length > 0 ? authReq.scope : ["mcp:read"],
-          props: { role: "owner" },
+          scope: grantedScopes,
+          props: { role: "owner", scopes: grantedScopes },
         });
 
         console.log(
@@ -173,6 +292,7 @@ const defaultHandler = {
             event: "oauth_authorize_approved",
             request_id: requestId,
             client_id_prefix: authReq.clientId.slice(0, 8),
+            scopes: grantedScopes,
           })
         );
 
@@ -199,7 +319,7 @@ export default new OAuthProvider({
   authorizeEndpoint: "/authorize",
   tokenEndpoint: "/token",
   clientRegistrationEndpoint: "/register",
-  scopesSupported: ["mcp:read"],
+  scopesSupported: ["mcp:read", "mcp:write"],
   allowImplicitFlow: false,
   resourceMetadata: {
     resource: "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev/mcp",

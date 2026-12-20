@@ -1,7 +1,7 @@
 import { constantTimeEqual } from "./auth.ts";
-import type { Env } from "./types.ts";
+import type { D1DatabaseLike, Env } from "./types.ts";
 
-/** Default confirmation token TTL: 5 minutes. */
+/** Default confirmation token & approval request TTL: 5 minutes. */
 export const DEFAULT_CONFIRMATION_TTL_MS = 5 * 60 * 1000;
 
 /** Duplicate mutation prevention window: 10 minutes. */
@@ -9,6 +9,33 @@ export const DEFAULT_DEDUP_WINDOW_MS = 10 * 60 * 1000;
 
 /** Argument key carrying the owner confirmation token (stripped before upstream call). */
 export const CONFIRMATION_ARG_KEY = "_owner_confirmation";
+
+/** Argument key carrying an approval request ID (stripped before upstream call). */
+export const APPROVAL_ID_ARG_KEY = "_approval_id";
+
+export type ApprovalStatus =
+  | "pending"
+  | "approved"
+  | "denied"
+  | "expired"
+  | "executing"
+  | "completed"
+  | "failed_ambiguous";
+
+export interface ApprovalRequestRecord {
+  id: string;
+  tool_name: string;
+  args_json: string;
+  args_digest: string;
+  status: ApprovalStatus;
+  confirmation_token: string | null;
+  nonce: string | null;
+  created_at: number;
+  expires_at: number;
+  decided_at: number | null;
+  executed_at: number | null;
+  request_id: string;
+}
 
 export interface ConfirmationTokenInfo {
   confirmationToken: string;
@@ -22,30 +49,20 @@ export interface ConfirmationCheckResult {
   reason?: string;
   argsDigest?: string;
   nonce?: string;
+  approvalId?: string;
 }
 
-/** In-memory replay protection & duplicate prevention state per Worker isolate. */
-const consumedNonces = new Map<string, number>();
-const executedFingerprints = new Map<string, number>();
+/** Fallback in-memory stores used ONLY when `env.OAUTH_STATE` D1 is unbound (e.g. unit tests). */
+const memApprovals = new Map<string, ApprovalRequestRecord>();
+const memNonces = new Map<string, number>();
+const memDedup = new Map<string, { status: string; expiresAt: number }>();
 
-function pruneMap(map: Map<string, number>, nowMs: number): void {
-  for (const [key, expiresAt] of map.entries()) {
-    if (expiresAt <= nowMs) {
-      map.delete(key);
-    }
-  }
-}
-
-/** Reset in-memory guard state (for unit tests only). */
 export function resetMutationGuardState(): void {
-  consumedNonces.clear();
-  executedFingerprints.clear();
+  memApprovals.clear();
+  memNonces.clear();
+  memDedup.clear();
 }
 
-/**
- * Deterministic canonical JSON serialization with sorted keys so confirmation
- * digests match regardless of argument key order.
- */
 export function canonicalizeArgs(value: unknown): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value);
@@ -55,7 +72,7 @@ export function canonicalizeArgs(value: unknown): string {
   }
   const record = value as Record<string, unknown>;
   const keys = Object.keys(record)
-    .filter((k) => k !== CONFIRMATION_ARG_KEY && record[k] !== undefined)
+    .filter((k) => k !== CONFIRMATION_ARG_KEY && k !== APPROVAL_ID_ARG_KEY && record[k] !== undefined)
     .sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalizeArgs(record[k])}`).join(",")}}`;
 }
@@ -86,33 +103,55 @@ function getSigningSecret(env: Env): string {
   return (env.OWNER_APPROVAL_KEY ?? env.OAUTH_SIGNING_SECRET ?? "").trim();
 }
 
-/** Compute SHA-256 digest bound to the exact tool name and canonicalized arguments. */
 export async function computeArgsDigest(
   toolName: string,
   args: Record<string, unknown>
 ): Promise<string> {
-  const payload = `${toolName.trim().toLowerCase()}:${canonicalizeArgs(args)}`;
-  return sha256Hex(payload);
+  return sha256Hex(`${toolName.trim().toLowerCase()}:${canonicalizeArgs(args)}`);
 }
 
-/**
- * Strip the internal `_owner_confirmation` token before forwarding arguments
- * to the upstream DelhiveryOne MCP server.
- */
-export function stripConfirmationArg(args: Record<string, unknown>): Record<string, unknown> {
+export function stripConfirmationArgs(args: Record<string, unknown>): Record<string, unknown> {
   const clean: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(args)) {
-    if (k !== CONFIRMATION_ARG_KEY) {
+    if (k !== CONFIRMATION_ARG_KEY && k !== APPROVAL_ID_ARG_KEY) {
       clean[k] = v;
     }
   }
   return clean;
 }
 
+/** Backwards-compatible alias. */
+export const stripConfirmationArg = stripConfirmationArgs;
+
 /**
- * Issue a signed, expiring, single-use owner confirmation token bound to the
- * exact mutation tool name and arguments.
+ * Validate that mutation arguments are a non-null JSON object before approval
+ * or execution. When an upstream `inputSchema` with `required` keys is available,
+ * enforce that all required keys are present.
  */
+export function validateMutationArgs(
+  toolName: string,
+  args: Record<string, unknown>,
+  inputSchema?: Record<string, unknown>
+): { valid: boolean; reason?: string } {
+  const clean = stripConfirmationArgs(args);
+  if (!clean || typeof clean !== "object" || Array.isArray(clean)) {
+    return { valid: false, reason: `Invalid arguments for "${toolName}": expected JSON object` };
+  }
+  const required = inputSchema?.required;
+  if (Array.isArray(required)) {
+    const missing = required.filter(
+      (key): key is string => typeof key === "string" && !(key in clean)
+    );
+    if (missing.length > 0) {
+      return {
+        valid: false,
+        reason: `Missing required upstream arguments for "${toolName}": ${missing.join(", ")}`,
+      };
+    }
+  }
+  return { valid: true };
+}
+
 export async function issueConfirmationToken(
   env: Env,
   toolName: string,
@@ -124,18 +163,15 @@ export async function issueConfirmationToken(
   if (!secret) {
     throw new Error("OWNER_APPROVAL_KEY is not configured; mutation confirmations cannot be issued");
   }
-
   const normalizedTool = toolName.trim().toLowerCase();
-  const cleanArgs = stripConfirmationArg(args);
+  const cleanArgs = stripConfirmationArgs(args);
   const argsDigest = await computeArgsDigest(normalizedTool, cleanArgs);
   const nonce = crypto.randomUUID();
   const expiresAtMs = nowMs + ttlMs;
   const message = `${normalizedTool}|${argsDigest}|${nonce}|${expiresAtMs}`;
   const signature = await hmacSha256Hex(secret, message);
-  const confirmationToken = `${nonce}.${expiresAtMs}.${signature}`;
-
   return {
-    confirmationToken,
+    confirmationToken: `${nonce}.${expiresAtMs}.${signature}`,
     nonce,
     expiresAtMs,
     argsDigest,
@@ -143,15 +179,286 @@ export async function issueConfirmationToken(
 }
 
 /**
- * Verify and consume an owner confirmation token.
- * Enforces:
- * 1. Secret configured
- * 2. Token format `<nonce>.<expiresAtMs>.<hmacHex>`
- * 3. Expiration check
- * 4. Constant-time HMAC-SHA256 signature bound to exact toolName + argsDigest
- * 5. Replay protection (single-use nonce)
- * 6. Duplicate prevention (same toolName + argsDigest blocked within dedup window)
+ * Create a persistent `pending` owner approval request for a mutation call.
+ * The AI client receives only the `approval_id` and owner approval URL — never
+ * the owner passphrase.
  */
+export async function createApprovalRequest(
+  env: Env,
+  toolName: string,
+  args: Record<string, unknown>,
+  requestId: string,
+  baseUrl: string,
+  nowMs: number = Date.now(),
+  ttlMs: number = DEFAULT_CONFIRMATION_TTL_MS
+): Promise<{ approvalId: string; approvalUrl: string; argsDigest: string; expiresAtMs: number }> {
+  const normalizedTool = toolName.trim().toLowerCase();
+  const cleanArgs = stripConfirmationArgs(args);
+  const argsJson = canonicalizeArgs(cleanArgs);
+  const argsDigest = await sha256Hex(`${normalizedTool}:${argsJson}`);
+  const approvalId = crypto.randomUUID();
+  const expiresAtMs = nowMs + ttlMs;
+
+  const record: ApprovalRequestRecord = {
+    id: approvalId,
+    tool_name: normalizedTool,
+    args_json: argsJson,
+    args_digest: argsDigest,
+    status: "pending",
+    confirmation_token: null,
+    nonce: null,
+    created_at: nowMs,
+    expires_at: expiresAtMs,
+    decided_at: null,
+    executed_at: null,
+    request_id: requestId,
+  };
+
+  if (env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `INSERT INTO mutation_approvals
+        (id, tool_name, args_json, args_digest, status, confirmation_token, nonce, created_at, expires_at, decided_at, executed_at, request_id)
+       VALUES (?, ?, ?, ?, 'pending', NULL, NULL, ?, ?, NULL, NULL, ?)`
+    )
+      .bind(approvalId, normalizedTool, argsJson, argsDigest, nowMs, expiresAtMs, requestId)
+      .run();
+  } else {
+    memApprovals.set(approvalId, record);
+  }
+
+  console.log(
+    JSON.stringify({
+      event: "mutation_approval_created",
+      request_id: requestId,
+      approval_id: approvalId,
+      tool: normalizedTool,
+      args_digest: argsDigest,
+      expires_at: expiresAtMs,
+    })
+  );
+
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  return {
+    approvalId,
+    approvalUrl: `${cleanBase}/approve-mutation?id=${encodeURIComponent(approvalId)}`,
+    argsDigest,
+    expiresAtMs,
+  };
+}
+
+export async function getApprovalRequest(
+  env: Env,
+  approvalId: string
+): Promise<ApprovalRequestRecord | null> {
+  if (env.OAUTH_STATE?.prepare) {
+    const stmt = env.OAUTH_STATE.prepare(
+      `SELECT id, tool_name, args_json, args_digest, status, confirmation_token, nonce, created_at, expires_at, decided_at, executed_at, request_id
+       FROM mutation_approvals WHERE id = ?`
+    ).bind(approvalId);
+    if (typeof stmt.first === "function") {
+      return stmt.first<ApprovalRequestRecord>();
+    }
+  }
+  return memApprovals.get(approvalId) ?? null;
+}
+
+/**
+ * Owner approves a pending mutation request directly in the browser UI.
+ * Authenticates the owner via `OWNER_APPROVAL_KEY` (never shared in AI chat).
+ */
+export async function approveMutationRequest(
+  env: Env,
+  approvalId: string,
+  providedOwnerKey: string,
+  nowMs: number = Date.now()
+): Promise<{ ok: boolean; status: number; message: string; record?: ApprovalRequestRecord }> {
+  const ownerKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+  if (!ownerKey || !providedOwnerKey || !constantTimeEqual(providedOwnerKey, ownerKey)) {
+    return { ok: false, status: 403, message: "Invalid owner approval passphrase" };
+  }
+
+  const record = await getApprovalRequest(env, approvalId);
+  if (!record) {
+    return { ok: false, status: 404, message: "Approval request not found" };
+  }
+  if (nowMs > record.expires_at) {
+    if (env.OAUTH_STATE) {
+      await env.OAUTH_STATE.prepare(
+        `UPDATE mutation_approvals SET status = 'expired', decided_at = ? WHERE id = ? AND status = 'pending'`
+      )
+        .bind(nowMs, approvalId)
+        .run();
+    } else {
+      record.status = "expired";
+      record.decided_at = nowMs;
+    }
+    return { ok: false, status: 410, message: "Approval request has expired" };
+  }
+  if (record.status !== "pending") {
+    return { ok: false, status: 409, message: `Approval request is already ${record.status}` };
+  }
+
+  const args = JSON.parse(record.args_json) as Record<string, unknown>;
+  const issued = await issueConfirmationToken(
+    env,
+    record.tool_name,
+    args,
+    nowMs,
+    Math.max(1000, record.expires_at - nowMs)
+  );
+
+  if (env.OAUTH_STATE) {
+    const res = await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals
+       SET status = 'approved', confirmation_token = ?, nonce = ?, decided_at = ?
+       WHERE id = ? AND status = 'pending' AND expires_at >= ?`
+    )
+      .bind(issued.confirmationToken, issued.nonce, nowMs, approvalId, nowMs)
+      .run();
+    if (!res.success || (res.meta.changes ?? 0) === 0) {
+      return { ok: false, status: 409, message: "Approval request could not be updated (concurrent decision)" };
+    }
+  } else {
+    record.status = "approved";
+    record.confirmation_token = issued.confirmationToken;
+    record.nonce = issued.nonce;
+    record.decided_at = nowMs;
+  }
+
+  console.log(
+    JSON.stringify({
+      event: "mutation_approval_approved",
+      approval_id: approvalId,
+      tool: record.tool_name,
+      nonce: issued.nonce,
+      args_digest: record.args_digest,
+    })
+  );
+
+  return {
+    ok: true,
+    status: 200,
+    message: "Approved. Return to your AI client and retry the tool call with the approval_id.",
+    record: { ...record, status: "approved", confirmation_token: issued.confirmationToken, nonce: issued.nonce, decided_at: nowMs },
+  };
+}
+
+export async function denyMutationRequest(
+  env: Env,
+  approvalId: string,
+  providedOwnerKey: string,
+  nowMs: number = Date.now()
+): Promise<{ ok: boolean; status: number; message: string }> {
+  const ownerKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+  if (!ownerKey || !providedOwnerKey || !constantTimeEqual(providedOwnerKey, ownerKey)) {
+    return { ok: false, status: 403, message: "Invalid owner approval passphrase" };
+  }
+  if (env.OAUTH_STATE) {
+    const res = await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals SET status = 'denied', decided_at = ? WHERE id = ? AND status = 'pending'`
+    )
+      .bind(nowMs, approvalId)
+      .run();
+    if ((res.meta.changes ?? 0) === 0) {
+      return { ok: false, status: 409, message: "Approval request is not pending" };
+    }
+  } else {
+    const record = memApprovals.get(approvalId);
+    if (!record || record.status !== "pending") {
+      return { ok: false, status: 409, message: "Approval request is not pending" };
+    }
+    record.status = "denied";
+    record.decided_at = nowMs;
+  }
+  console.log(JSON.stringify({ event: "mutation_approval_denied", approval_id: approvalId }));
+  return { ok: true, status: 200, message: "Mutation request denied." };
+}
+
+async function atomicConsumeNonce(
+  db: D1DatabaseLike | undefined,
+  nonce: string,
+  argsDigest: string,
+  expiresAtMs: number,
+  nowMs: number
+): Promise<boolean> {
+  if (db) {
+    const res = await db
+      .prepare(
+        `INSERT OR IGNORE INTO mutation_nonces (nonce, args_digest, expires_at, consumed_at)
+         VALUES (?, ?, ?, ?)`
+      )
+      .bind(nonce, argsDigest, expiresAtMs, nowMs)
+      .run();
+    return res.success && (res.meta.changes ?? 0) === 1;
+  }
+  const existing = memNonces.get(nonce);
+  if (existing !== undefined && existing > nowMs) return false;
+  memNonces.set(nonce, expiresAtMs);
+  return true;
+}
+
+async function atomicClaimDedup(
+  db: D1DatabaseLike | undefined,
+  argsDigest: string,
+  toolName: string,
+  nowMs: number,
+  dedupWindowMs: number
+): Promise<boolean> {
+  const expiresAt = nowMs + dedupWindowMs;
+  if (db) {
+    // Delete expired entries first so re-execution after the window is allowed
+    await db
+      .prepare(`DELETE FROM mutation_dedup WHERE args_digest = ? AND expires_at <= ?`)
+      .bind(argsDigest, nowMs)
+      .run();
+    const res = await db
+      .prepare(
+        `INSERT OR IGNORE INTO mutation_dedup (args_digest, tool_name, status, expires_at, updated_at)
+         VALUES (?, ?, 'executing', ?, ?)`
+      )
+      .bind(argsDigest, toolName, expiresAt, nowMs)
+      .run();
+    return res.success && (res.meta.changes ?? 0) === 1;
+  }
+  const existing = memDedup.get(argsDigest);
+  if (existing && existing.expiresAt > nowMs) return false;
+  memDedup.set(argsDigest, { status: "executing", expiresAt });
+  return true;
+}
+
+export async function recordMutationOutcome(
+  env: Env,
+  approvalId: string | undefined,
+  argsDigest: string,
+  outcome: "completed" | "failed_ambiguous",
+  nowMs: number = Date.now()
+): Promise<void> {
+  if (env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_dedup SET status = ?, updated_at = ? WHERE args_digest = ?`
+    )
+      .bind(outcome, nowMs, argsDigest)
+      .run();
+    if (approvalId) {
+      await env.OAUTH_STATE.prepare(
+        `UPDATE mutation_approvals SET status = ?, executed_at = ? WHERE id = ?`
+      )
+        .bind(outcome, nowMs, approvalId)
+        .run();
+    }
+  } else {
+    const entry = memDedup.get(argsDigest);
+    if (entry) entry.status = outcome;
+    if (approvalId) {
+      const rec = memApprovals.get(approvalId);
+      if (rec) {
+        rec.status = outcome;
+        rec.executed_at = nowMs;
+      }
+    }
+  }
+}
+
 export async function verifyAndConsumeConfirmation(
   env: Env,
   toolName: string,
@@ -159,26 +466,42 @@ export async function verifyAndConsumeConfirmation(
   confirmationToken: string | undefined,
   requestId: string,
   nowMs: number = Date.now(),
-  dedupWindowMs: number = DEFAULT_DEDUP_WINDOW_MS
+  dedupWindowMs: number = DEFAULT_DEDUP_WINDOW_MS,
+  approvalId?: string
 ): Promise<ConfirmationCheckResult> {
-  pruneMap(consumedNonces, nowMs);
-  pruneMap(executedFingerprints, nowMs);
-
   const normalizedTool = toolName.trim().toLowerCase();
-  const cleanArgs = stripConfirmationArg(args);
+  const cleanArgs = stripConfirmationArgs(args);
   const argsDigest = await computeArgsDigest(normalizedTool, cleanArgs);
+
+  let effectiveToken = confirmationToken;
+
+  // If caller passed an approval_id (from browser approval UI), load its issued token
+  if (!effectiveToken && approvalId) {
+    const record = await getApprovalRequest(env, approvalId);
+    if (!record) {
+      return { valid: false, reason: `Approval request "${approvalId}" not found`, argsDigest, approvalId };
+    }
+    if (record.tool_name !== normalizedTool || record.args_digest !== argsDigest) {
+      return {
+        valid: false,
+        reason: "Approved operation or arguments do not match this tool call",
+        argsDigest,
+        approvalId,
+      };
+    }
+    if (record.status !== "approved" || !record.confirmation_token) {
+      return {
+        valid: false,
+        reason: `Approval request "${approvalId}" is ${record.status} (not approved for execution)`,
+        argsDigest,
+        approvalId,
+      };
+    }
+    effectiveToken = record.confirmation_token;
+  }
 
   const secret = getSigningSecret(env);
   if (!secret) {
-    console.log(
-      JSON.stringify({
-        event: "mutation_confirmation_denied",
-        request_id: requestId,
-        tool: normalizedTool,
-        reason: "owner_key_not_configured",
-        args_digest: argsDigest,
-      })
-    );
     return {
       valid: false,
       reason: "OWNER_APPROVAL_KEY is not configured; mutation tools are disabled",
@@ -186,7 +509,7 @@ export async function verifyAndConsumeConfirmation(
     };
   }
 
-  if (!confirmationToken || typeof confirmationToken !== "string") {
+  if (!effectiveToken || typeof effectiveToken !== "string") {
     console.log(
       JSON.stringify({
         event: "mutation_confirmation_required",
@@ -202,7 +525,7 @@ export async function verifyAndConsumeConfirmation(
     };
   }
 
-  const parts = confirmationToken.trim().split(".");
+  const parts = effectiveToken.trim().split(".");
   if (parts.length !== 3) {
     return { valid: false, reason: "Invalid owner confirmation token format", argsDigest };
   }
@@ -214,31 +537,14 @@ export async function verifyAndConsumeConfirmation(
   }
 
   if (nowMs > expiresAtMs) {
-    console.log(
-      JSON.stringify({
-        event: "mutation_expired",
-        request_id: requestId,
-        tool: normalizedTool,
-        nonce,
-        args_digest: argsDigest,
-      })
-    );
+    console.log(JSON.stringify({ event: "mutation_expired", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
     return { valid: false, reason: "Owner confirmation token has expired", argsDigest, nonce };
   }
 
   const message = `${normalizedTool}|${argsDigest}|${nonce}|${expiresAtMs}`;
   const expectedSig = await hmacSha256Hex(secret, message);
   if (!constantTimeEqual(providedSig, expectedSig)) {
-    console.log(
-      JSON.stringify({
-        event: "mutation_confirmation_denied",
-        request_id: requestId,
-        tool: normalizedTool,
-        nonce,
-        reason: "signature_mismatch",
-        args_digest: argsDigest,
-      })
-    );
+    console.log(JSON.stringify({ event: "mutation_confirmation_denied", request_id: requestId, tool: normalizedTool, nonce, reason: "signature_mismatch", args_digest: argsDigest }));
     return {
       valid: false,
       reason: "Owner confirmation token signature does not match this exact operation and arguments",
@@ -247,16 +553,9 @@ export async function verifyAndConsumeConfirmation(
     };
   }
 
-  if (consumedNonces.has(nonce)) {
-    console.log(
-      JSON.stringify({
-        event: "mutation_replayed",
-        request_id: requestId,
-        tool: normalizedTool,
-        nonce,
-        args_digest: argsDigest,
-      })
-    );
+  const nonceClaimed = await atomicConsumeNonce(env.OAUTH_STATE, nonce, argsDigest, expiresAtMs, nowMs);
+  if (!nonceClaimed) {
+    console.log(JSON.stringify({ event: "mutation_replayed", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
     return {
       valid: false,
       reason: "Owner confirmation token has already been used (replay blocked)",
@@ -265,16 +564,9 @@ export async function verifyAndConsumeConfirmation(
     };
   }
 
-  if (executedFingerprints.has(argsDigest)) {
-    console.log(
-      JSON.stringify({
-        event: "mutation_duplicate_blocked",
-        request_id: requestId,
-        tool: normalizedTool,
-        nonce,
-        args_digest: argsDigest,
-      })
-    );
+  const dedupClaimed = await atomicClaimDedup(env.OAUTH_STATE, argsDigest, normalizedTool, nowMs, dedupWindowMs);
+  if (!dedupClaimed) {
+    console.log(JSON.stringify({ event: "mutation_duplicate_blocked", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
     return {
       valid: false,
       reason: "Duplicate mutation blocked within deduplication window",
@@ -283,18 +575,14 @@ export async function verifyAndConsumeConfirmation(
     };
   }
 
-  consumedNonces.set(nonce, expiresAtMs);
-  executedFingerprints.set(argsDigest, nowMs + dedupWindowMs);
+  if (approvalId && env.OAUTH_STATE) {
+    await env.OAUTH_STATE.prepare(
+      `UPDATE mutation_approvals SET status = 'executing' WHERE id = ? AND status = 'approved'`
+    )
+      .bind(approvalId)
+      .run();
+  }
 
-  console.log(
-    JSON.stringify({
-      event: "mutation_confirmation_accepted",
-      request_id: requestId,
-      tool: normalizedTool,
-      nonce,
-      args_digest: argsDigest,
-    })
-  );
-
-  return { valid: true, argsDigest, nonce };
+  console.log(JSON.stringify({ event: "mutation_confirmation_accepted", request_id: requestId, tool: normalizedTool, nonce, args_digest: argsDigest }));
+  return { valid: true, argsDigest, nonce, approvalId };
 }

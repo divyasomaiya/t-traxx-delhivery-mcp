@@ -8,6 +8,7 @@ export interface D1RunResult {
 export interface D1PreparedStatementLike {
   bind(...values: unknown[]): D1PreparedStatementLike;
   run(): Promise<D1RunResult>;
+  first?<T = Record<string, unknown>>(): Promise<T | null>;
 }
 
 export interface D1DatabaseLike {

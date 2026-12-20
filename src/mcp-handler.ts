@@ -8,8 +8,12 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { loadConfig } from "./config.ts";
 import {
+  APPROVAL_ID_ARG_KEY,
   CONFIRMATION_ARG_KEY,
-  stripConfirmationArg,
+  createApprovalRequest,
+  recordMutationOutcome,
+  stripConfirmationArgs,
+  validateMutationArgs,
   verifyAndConsumeConfirmation,
 } from "./mutation-guard.ts";
 import { TokenManager } from "./token-manager.ts";
@@ -44,6 +48,43 @@ function getUpstreamClient(env: Env, fetchImpl?: typeof fetch): UpstreamMcpClien
   return client;
 }
 
+export interface McpRequestOptions {
+  /** Base origin URL used to build `/approve-mutation?id=...` links. */
+  baseUrl?: string;
+  /** Granted OAuth scopes for this caller. Existing read-only grants do not include `mcp:write`. */
+  grantedScopes?: string[];
+}
+
+function attachMutationConfirmationSchema(
+  rawSchema: Record<string, unknown> | undefined
+): { type: "object"; properties?: Record<string, unknown>; required?: string[] } {
+  const baseProps =
+    rawSchema?.properties && typeof rawSchema.properties === "object"
+      ? (rawSchema.properties as Record<string, unknown>)
+      : {};
+  const required = Array.isArray(rawSchema?.required)
+    ? rawSchema.required.filter((k): k is string => typeof k === "string")
+    : undefined;
+
+  return {
+    type: "object",
+    properties: {
+      ...baseProps,
+      [APPROVAL_ID_ARG_KEY]: {
+        type: "string",
+        description:
+          "Optional owner approval request ID obtained after the owner approves the exact operation in the browser UI (/approve-mutation). Stripped before calling DelhiveryOne.",
+      },
+      [CONFIRMATION_ARG_KEY]: {
+        type: "string",
+        description:
+          "Optional signed owner confirmation token bound to this exact operation and arguments. Stripped before calling DelhiveryOne.",
+      },
+    },
+    ...(required && required.length > 0 ? { required } : {}),
+  };
+}
+
 /**
  * Create a fresh official MCP SDK Server wired to the DelhiveryOne upstream
  * client with full V1.3 22-tool policy (17 read/calc + 5 owner-confirmed mutations).
@@ -51,7 +92,8 @@ function getUpstreamClient(env: Env, fetchImpl?: typeof fetch): UpstreamMcpClien
 export function createDelhiveryMcpServer(
   env: Env,
   requestId: string,
-  fetchImpl?: typeof fetch
+  fetchImpl?: typeof fetch,
+  options: McpRequestOptions = {}
 ): Server {
   const server = new Server(
     { name: SERVER_NAME, version: SERVER_VERSION },
@@ -59,6 +101,9 @@ export function createDelhiveryMcpServer(
   );
 
   const client = getUpstreamClient(env, fetchImpl);
+  const baseUrl = options.baseUrl ?? "https://t-traxx-delhivery-mcp.chhedadivya19.workers.dev";
+  const hasWriteScope =
+    options.grantedScopes === undefined || options.grantedScopes.includes("mcp:write");
 
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     let allTools;
@@ -102,17 +147,19 @@ export function createDelhiveryMcpServer(
       tools: exposedTools.map((tool) => {
         const info = classifyTool(tool.name);
         const baseDesc = tool.description ?? "";
-        const description =
-          info.classification === "mutation"
-            ? `[REQUIRES OWNER CONFIRMATION] ${baseDesc}`.trim()
-            : baseDesc;
+        const isMutation = info.classification === "mutation";
+        const description = isMutation
+          ? `[REQUIRES OWNER CONFIRMATION] ${baseDesc}`.trim()
+          : baseDesc;
         return {
           name: tool.name,
           description,
-          inputSchema: (tool.inputSchema as { type: "object"; properties?: Record<string, unknown> }) ?? {
-            type: "object",
-            properties: {},
-          },
+          inputSchema: isMutation
+            ? attachMutationConfirmationSchema(tool.inputSchema)
+            : ((tool.inputSchema as { type: "object"; properties?: Record<string, unknown> }) ?? {
+                type: "object",
+                properties: {},
+              }),
         };
       }),
     };
@@ -142,18 +189,60 @@ export function createDelhiveryMcpServer(
     }
 
     let forwardArgs = args;
+    let verifiedDigest: string | undefined;
+    let verifiedApprovalId: string | undefined;
 
     if (info.classification === "mutation") {
+      if (!hasWriteScope) {
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          `OAuth grant is read-only (mcp:read) and cannot invoke operational mutation tool "${toolName}". Re-authorize with mcp:write.`
+        );
+      }
+
+      // Inspect cached/upstream schema if available to validate required arguments
+      let upstreamSchema: Record<string, unknown> | undefined;
+      try {
+        const tools = await client.listTools(requestId);
+        upstreamSchema = tools.find((t) => t.name === toolName)?.inputSchema;
+      } catch {
+        // Proceed with basic object validation if upstream list is temporarily unavailable
+      }
+      const validation = validateMutationArgs(toolName, args, upstreamSchema);
+      if (!validation.valid) {
+        throw new McpError(
+          ErrorCode.InvalidParams,
+          validation.reason ?? `Invalid arguments for "${toolName}"`
+        );
+      }
+
+      const approvalId =
+        typeof args[APPROVAL_ID_ARG_KEY] === "string"
+          ? (args[APPROVAL_ID_ARG_KEY] as string)
+          : undefined;
       const confirmationToken =
         typeof args[CONFIRMATION_ARG_KEY] === "string"
           ? (args[CONFIRMATION_ARG_KEY] as string)
           : undefined;
+
+      // If neither approval ID nor token is supplied, create a pending browser approval request
+      if (!approvalId && !confirmationToken) {
+        const created = await createApprovalRequest(env, toolName, args, requestId, baseUrl);
+        throw new McpError(
+          ErrorCode.InvalidRequest,
+          `Owner confirmation required for "${toolName}". Ask the owner to open ${created.approvalUrl} and approve (do NOT ask for their passphrase in chat). Once approved, retry this tool with "${APPROVAL_ID_ARG_KEY}": "${created.approvalId}". (args_digest=${created.argsDigest})`
+        );
+      }
+
       const check = await verifyAndConsumeConfirmation(
         env,
         toolName,
         args,
         confirmationToken,
-        requestId
+        requestId,
+        Date.now(),
+        undefined,
+        approvalId
       );
       if (!check.valid) {
         throw new McpError(
@@ -161,20 +250,37 @@ export function createDelhiveryMcpServer(
           check.reason ?? `Explicit owner confirmation required for "${toolName}"`
         );
       }
-      forwardArgs = stripConfirmationArg(args);
+      verifiedDigest = check.argsDigest;
+      verifiedApprovalId = check.approvalId;
+      forwardArgs = stripConfirmationArgs(args);
     }
 
-    const result = (await client.callTool(toolName, forwardArgs, requestId)) as {
-      content?: Array<{ type: string; text?: string }>;
-      isError?: boolean;
-    };
+    let result: { content?: Array<{ type: string; text?: string }>; isError?: boolean };
+    try {
+      result = (await client.callTool(toolName, forwardArgs, requestId)) as {
+        content?: Array<{ type: string; text?: string }>;
+        isError?: boolean;
+      };
+    } catch (err) {
+      if (info.classification === "mutation" && verifiedDigest) {
+        await recordMutationOutcome(env, verifiedApprovalId, verifiedDigest, "failed_ambiguous");
+      }
+      throw err;
+    }
 
-    if (info.classification === "mutation") {
+    if (info.classification === "mutation" && verifiedDigest) {
+      await recordMutationOutcome(
+        env,
+        verifiedApprovalId,
+        verifiedDigest,
+        result?.isError ? "failed_ambiguous" : "completed"
+      );
       console.log(
         JSON.stringify({
           event: "mutation_executed",
           request_id: requestId,
           tool: toolName,
+          approval_id: verifiedApprovalId,
           is_error: Boolean(result?.isError),
         })
       );
@@ -198,9 +304,11 @@ export function createDelhiveryMcpServer(
 export async function handleMcpRequest(
   request: Request,
   env: Env,
-  fetchImpl?: typeof fetch
+  fetchImpl?: typeof fetch,
+  options: McpRequestOptions = {}
 ): Promise<Response> {
   const requestId = crypto.randomUUID();
+  const baseUrl = options.baseUrl ?? new URL(request.url).origin;
   let jsonrpcMethod: string | undefined;
   let protocolVersion = request.headers.get("mcp-protocol-version") ?? undefined;
   if (request.method === "POST") {
@@ -230,7 +338,10 @@ export async function handleMcpRequest(
   );
 
   try {
-    const server = createDelhiveryMcpServer(env, requestId, fetchImpl);
+    const server = createDelhiveryMcpServer(env, requestId, fetchImpl, {
+      ...options,
+      baseUrl,
+    });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
