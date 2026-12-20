@@ -7,6 +7,8 @@ export interface Env {
   D1_REALM?: string;
   D1_CLIENT_CMS?: string;
   GATEWAY_API_KEY?: string;
+  OAUTH_SIGNING_SECRET?: string;
+  OWNER_APPROVAL_KEY?: string;
 }
 
 export interface ValidatedConfig {

@@ -43,6 +43,8 @@ npx wrangler secret put D1_CLIENT_SECRET
 npx wrangler secret put D1_REALM
 npx wrangler secret put D1_CLIENT_CMS
 npx wrangler secret put GATEWAY_API_KEY
+npx wrangler secret put OAUTH_SIGNING_SECRET
+npx wrangler secret put OWNER_APPROVAL_KEY
 ```
 
 Non-secret vars already configured in `wrangler.toml`:

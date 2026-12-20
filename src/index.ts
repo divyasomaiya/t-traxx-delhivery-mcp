@@ -1,12 +1,21 @@
-import { isAuthorized } from "./auth.ts";
+import { extractApiKey, isAuthorized } from "./auth.ts";
 import { getSecretStatus, loadConfig } from "./config.ts";
+import {
+  getAuthorizationServerMetadata,
+  getProtectedResourceMetadata,
+  handleAuthorizeGet,
+  handleAuthorizePost,
+  handleRegister,
+  handleToken,
+  verifyOAuthAccessToken,
+} from "./oauth.ts";
 import { TokenManager } from "./token-manager.ts";
 import { evaluateToolPolicy } from "./tool-policy.ts";
 import type { Env, JsonRpcRequest, JsonRpcResponse } from "./types.ts";
 import { UpstreamMcpClient } from "./upstream-client.ts";
 
 const SERVER_NAME = "t-traxx-delhivery-mcp";
-const SERVER_VERSION = "1.0.0";
+const SERVER_VERSION = "1.1.0";
 const MCP_PROTOCOL_VERSION = "2024-11-05";
 
 const SECURITY_HEADERS: Record<string, string> = {
@@ -103,16 +112,64 @@ export async function handleRequest(
 
   if (url.pathname === "/health" && request.method === "GET") {
     const secrets = getSecretStatus(env);
-    const ready = Object.values(secrets).every(Boolean);
+    const coreReady =
+      secrets.D1_AUTH_URL &&
+      secrets.D1_MCP_URL &&
+      secrets.D1_REALM &&
+      secrets.D1_CLIENT_ID &&
+      secrets.D1_CLIENT_SECRET &&
+      secrets.D1_CLIENT_CMS &&
+      secrets.GATEWAY_API_KEY;
+    const oauthEnabled = Boolean(secrets.OAUTH_SIGNING_SECRET && secrets.OWNER_APPROVAL_KEY);
     return jsonResponse({
       service: SERVER_NAME,
       version: SERVER_VERSION,
       mode: "read-only",
       protocol_reference: "d1-mcp-mint==1.0.7",
-      ready,
+      ready: coreReady,
+      oauth_enabled: oauthEnabled,
       secrets_configured: secrets,
       request_id: requestId,
     });
+  }
+
+  const origin = url.origin;
+
+  // OAuth 2.1 discovery metadata (RFC 9728 & RFC 8414)
+  if (url.pathname === "/.well-known/oauth-protected-resource" && request.method === "GET") {
+    return jsonResponse(getProtectedResourceMetadata(origin));
+  }
+  if (url.pathname === "/.well-known/oauth-authorization-server" && request.method === "GET") {
+    return jsonResponse(getAuthorizationServerMetadata(origin));
+  }
+
+  // OAuth 2.1 endpoints (require OAUTH_SIGNING_SECRET, plus OWNER_APPROVAL_KEY for authorize POST)
+  const oauthSigningSecret = (env.OAUTH_SIGNING_SECRET ?? "").trim();
+  const ownerApprovalKey = (env.OWNER_APPROVAL_KEY ?? "").trim();
+
+  if (url.pathname === "/oauth/register" && request.method === "POST") {
+    if (!oauthSigningSecret) {
+      return jsonResponse({ error: "oauth_not_configured", request_id: requestId }, 503);
+    }
+    return handleRegister(request, oauthSigningSecret, SECURITY_HEADERS);
+  }
+  if (url.pathname === "/oauth/authorize") {
+    if (!oauthSigningSecret || !ownerApprovalKey) {
+      return jsonResponse({ error: "oauth_not_configured", request_id: requestId }, 503);
+    }
+    if (request.method === "GET") {
+      return handleAuthorizeGet(request, oauthSigningSecret, SECURITY_HEADERS);
+    }
+    if (request.method === "POST") {
+      return handleAuthorizePost(request, oauthSigningSecret, ownerApprovalKey, SECURITY_HEADERS);
+    }
+    return jsonResponse({ error: "Method not allowed", request_id: requestId }, 405);
+  }
+  if (url.pathname === "/oauth/token" && request.method === "POST") {
+    if (!oauthSigningSecret) {
+      return jsonResponse({ error: "oauth_not_configured", request_id: requestId }, 503);
+    }
+    return handleToken(request, oauthSigningSecret, SECURITY_HEADERS);
   }
 
   if (url.pathname !== "/mcp") {
@@ -144,11 +201,21 @@ export async function handleRequest(
     );
   }
 
-  // Authenticate incoming MCP client before processing any JSON-RPC method
-  if (!isAuthorized(request, gatewayApiKey)) {
+  // Authenticate incoming MCP client via GATEWAY_API_KEY OR valid OAuth 2.1 access token
+  const bearerToken = extractApiKey(request);
+  const apiKeyOk = isAuthorized(request, gatewayApiKey);
+  const oauthOk =
+    !apiKeyOk && bearerToken && oauthSigningSecret
+      ? await verifyOAuthAccessToken(bearerToken, oauthSigningSecret)
+      : false;
+
+  if (!apiKeyOk && !oauthOk) {
     return jsonResponse(
-      rpcError(null, -32001, "Unauthorized: invalid or missing API key", requestId),
-      401
+      rpcError(null, -32001, "Unauthorized: invalid or missing API key or OAuth token", requestId),
+      401,
+      {
+        "WWW-Authenticate": `Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
+      }
     );
   }
 
